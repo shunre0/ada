@@ -21,6 +21,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffd84a;outline-offse
 #top{top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;pointer-events:none}
 #temp{font-size:13px;font-weight:600}
 #cond{display:flex;flex-wrap:wrap;gap:4px}#cond span{font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.14)}#cond .bad{background:#c94040}#cond .warn{background:#c98a2a}#cond .ok{background:#2f8f5a}
+#loreP{position:fixed;inset:0;z-index:14;display:none;place-items:center;background:rgba(10,10,20,.55)}#loreP .lbox{background:#f3e7c9;color:#3a2a18;max-width:min(520px,92vw);border-radius:14px;padding:22px 24px;box-shadow:0 10px 40px rgba(0,0,0,.4);font-family:Georgia,serif}#loreP h2{margin:0 0 10px;font-size:22px}#loreP p{white-space:pre-line;line-height:1.55;font-size:16px;font-style:italic}#loreP small{display:block;margin:8px 0 12px;color:#7a5a38}#loreP button{width:100%;background:#3a2a18;color:#fff}
 #fxv{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity 1s}
 #stats{background:var(--panel);border-radius:16px;padding:8px 12px;display:grid;gap:5px;width:min(200px,44vw);pointer-events:none}
 .bar{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center;font-size:13px}
@@ -215,6 +216,7 @@ body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;fon
         <dt>Yapıyı taşı</dt><dd>Yanındayken G, sonra elindeyken sol tıkla kur</dd>
         <dt>Sargı / merhem</dt><dd>Elindeyken F</dd>
         <dt>Uyu / Uyan</dt><dd>Z (barınak ya da hamak yanında sol tık)</dd>
+        <dt>Sal</dt><dd>Bitince yanında sol tık: bin. Kıyıda sol tık: in</dd>
         <dt>Slot yerini değiştir</dt><dd>Eşyayı tutup başka slota sürükle</dd>
         <dt>Ayarlar</dt><dd>Esc</dd>
       </dl></div>
@@ -223,6 +225,7 @@ body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;fon
   </div>
 </div>
 <div id="fxv"></div>
+<div id="loreP"><div class="lbox"><h2 id="loreT"></h2><p id="loreB"></p><small id="loreN"></small><button id="loreX">Kapat</button></div></div>
 <div id="sleepO"><div><h2 style="font-size:30px;margin:0">Uyuyorsun…</h2><p id="sleepTxt"></p><button id="wake">Uyan</button></div></div>
 <div id="dead"><div><h2 style="font-size:32px;margin:0">Bayıldın</h2><p id="deadWhy">Aç ya da susuz kaldın. Kumsalda uyanacaksın.</p><button id="revive">Uyan</button></div></div>
 
@@ -733,11 +736,12 @@ const ICON = {
   tutsu: '<path d="M6 18 Q4 8 14 7 Q26 6 26 16 Q26 25 15 25 Q8 25 6 18Z" fill="#5a2e1a"/><path d="M9 13 L23 11 M8 18 L24 16 M10 22 L22 21" stroke="#2e160a" stroke-width="1.8"/>',
   curuk: '<path d="M6 18 Q4 8 14 7 Q26 6 26 16 Q26 25 15 25 Q8 25 6 18Z" fill="#6f7a3a"/><circle cx="12" cy="14" r="2.2" fill="#3e4a1c"/><circle cx="20" cy="19" r="2.8" fill="#3e4a1c"/><path d="M13 3 Q15 6 13 8 M19 2 Q21 5 19 7" stroke="#9aa65a" stroke-width="1.5" fill="none"/>',
   bile: '<path d="M8 27 L20 8" stroke="#9a6a3a" stroke-width="4" stroke-linecap="round"/><path d="M16 6 Q27 4 27 13 Q21 12 18 14Z" fill="#c8d0d0"/><path d="M22 18 L28 24" stroke="#fff" stroke-width="2"/>',
+  sal: '<path d="M3 22 L29 22 L26 27 L6 27Z" fill="#8b5a2b"/><path d="M16 4 L16 22" stroke="#6b4423" stroke-width="2"/><path d="M17 5 Q26 12 17 20Z" fill="#e8d9a8"/>',
   hamak: '<path d="M4 6 L4 28 M28 6 L28 28" stroke="#8b5a2b" stroke-width="3"/><path d="M4 10 Q16 26 28 10" stroke="#d9c08a" stroke-width="5" fill="none"/>',
   barinak: '<path d="M3 27 L16 6 L29 27Z" fill="#8b5a2b"/><path d="M8 27 L16 13 L24 27Z" fill="#6cbf4f"/>',
 };
-const NAMES = { hamak: 'Hamak', curuk: 'Bozuk yiyecek', tutsu: 'Tütsülenmiş et', sapka: 'Hasır şapka', pelerin: 'Yaprak pelerin', sargi: 'Sargı', ot: 'Şifalı ot', merhem: 'Bitki merhemi', ates: 'Kamp ateşi', toplayici: 'Su toplayıcı', aritici: 'Su arıtıcı', barinak: 'Barınak', kova: 'Boş kova', tuzlu: 'Kova: deniz suyu', temiz: 'Kova: temiz su', et: 'Çiğ et', pismis: 'Pişmiş et', cubuk: 'Çubuk', tas: 'Taş', yaprak: 'Yaprak', ip: 'İp', kutuk: 'Kütük', ceviz: 'Hindistan cevizi', meyve: 'Böğürtlen', balta: 'Taş balta' };
-const ORDER = ['cubuk', 'tas', 'yaprak', 'ip', 'kutuk', 'ceviz', 'meyve', 'balta', 'et', 'pismis', 'kova', 'tuzlu', 'temiz', 'ates', 'toplayici', 'aritici', 'barinak', 'sapka', 'pelerin', 'sargi', 'ot', 'merhem', 'tutsu', 'curuk', 'hamak'];
+const NAMES = { sal: 'Sal', hamak: 'Hamak', curuk: 'Bozuk yiyecek', tutsu: 'Tütsülenmiş et', sapka: 'Hasır şapka', pelerin: 'Yaprak pelerin', sargi: 'Sargı', ot: 'Şifalı ot', merhem: 'Bitki merhemi', ates: 'Kamp ateşi', toplayici: 'Su toplayıcı', aritici: 'Su arıtıcı', barinak: 'Barınak', kova: 'Boş kova', tuzlu: 'Kova: deniz suyu', temiz: 'Kova: temiz su', et: 'Çiğ et', pismis: 'Pişmiş et', cubuk: 'Çubuk', tas: 'Taş', yaprak: 'Yaprak', ip: 'İp', kutuk: 'Kütük', ceviz: 'Hindistan cevizi', meyve: 'Böğürtlen', balta: 'Taş balta' };
+const ORDER = ['cubuk', 'tas', 'yaprak', 'ip', 'kutuk', 'ceviz', 'meyve', 'balta', 'et', 'pismis', 'kova', 'tuzlu', 'temiz', 'ates', 'toplayici', 'aritici', 'barinak', 'sapka', 'pelerin', 'sargi', 'ot', 'merhem', 'tutsu', 'curuk', 'hamak', 'sal'];
 const FOOD = { ceviz: { fd: 12, wt: 28 }, meyve: { fd: 14, wt: 4 }, et: { fd: 8, wt: 0, hp: -6 }, pismis: { fd: 38, wt: 0, hp: 6 }, tutsu: { fd: 30, wt: -4, hp: 3 }, curuk: { fd: 6, wt: 0, hp: -10 }, temiz: { fd: 0, wt: 50 } };
 const RECIPES = [
   { id: 'ip', name: 'İp', desc: 'Yaprakları örerek sağlam bir ip yap.', need: { yaprak: 3 }, give: 'ip' },
@@ -754,14 +758,15 @@ const RECIPES = [
   { id: 'tutsu', name: 'Et tütsüle', desc: 'Ateşin dumanında kurutulan et hiç bozulmaz.', need: { et: 2, yaprak: 2 }, give: 'tutsu', amt: 2, near: 'ates' },
   { id: 'bile', name: 'Baltayı bile', desc: 'Körelmiş baltayı taşla bileyip sağlamlaştır.', need: { tas: 2 }, sharpen: true },
   { id: 'hamak', name: 'Hamak', desc: 'Üzerinde uyursan çok daha iyi dinlenirsin.', need: { ip: 3, yaprak: 4, cubuk: 4 }, build: 'hamak' },
-  { id: 'barinak', name: 'Barınak', desc: 'Bayılırsan burada uyanırsın.', need: { kutuk: 6, yaprak: 8, ip: 2 }, build: 'barinak' },
+  { id: 'barinak', name: 'Barınak iskeleti', desc: 'Önce iskeleti kur, sonra yanına gidip kaburgaları ve çatıyı ekle. Bitince gölge verir, içinde uyursun, bayılırsan burada uyanırsın.', need: { kutuk: 2, ip: 1 }, build: 'barinak', stage: true },
+  { id: 'sal', name: 'Sal tabanı', desc: 'Kıyıda kütüklerden bir taban kur. Güverte, direk ve yelkeni ekleyince sala binip denize açılabilirsin.', need: { kutuk: 4, ip: 2 }, build: 'sal', stage: true },
 ];
 const svg = (k, s = 32) => `<svg viewBox="0 0 32 32" width="${s}" height="${s}" aria-hidden="true">${ICON[k] || ''}</svg>`;
 
 /* ---------- held items & inventory ---------- */
 const USABLE = new Set(['tuzlu', 'sargi', 'merhem', 'ot']);
 const canUse = k => !!(k && (FOOD[k] || USABLE.has(k)));
-const DESC = { hamak: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', curuk: 'Bozulmuş. Yersen zehirlenirsin.', tutsu: 'Dumanda kurutulmuş et. Hiç bozulmaz.', sapka: 'Çantanda oldukça giyersin. Öğlen güneşinde vücudun daha az ısınır.', pelerin: 'Çantanda oldukça giyersin. Gece daha az üşürsün (ıslakken işe yaramaz).', sargi: 'Kanamayı durdurur. Bir süre sonra kirlenir, yenisiyle değiştir.', ot: 'Eğrelti otlarından bulunur. Çiğnersen enfeksiyonu biraz azaltır.', merhem: 'Enfeksiyonu büyük ölçüde temizler ve yaranın iyileşmesini hızlandırır.', ates: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', toplayici: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', aritici: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', barinak: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', kova: 'Elindeyken denize ya da su toplayıcıya git ve sol tıkla.', tuzlu: 'Tuzlu, içilmez. Su arıtıcıya dök.', temiz: 'İçilebilir. Elindeyken F ile iç, kova boşalır.', et: 'Çiğ yenirse az doyurur ve biraz hasta eder. Ateşte pişir.', pismis: 'Çok doyurur, sağlığı da biraz artırır.', cubuk: 'Üretimde kullanılır.', tas: 'Üretimde kullanılır.', yaprak: 'İp örmek ve yapılar için.', ip: 'Balta, su toplayıcı ve barınak için.', kutuk: 'Kamp ateşi ve barınak için.', ceviz: 'İçince susuzluğu giderir, biraz da doyurur.', meyve: 'Yiyince doyurur.', balta: 'Elindeyken ağaç kesebilirsin.' };
+const DESC = { sal: 'Taşıyorsun. Kıyıda sol tıkla ve suya bırak.', hamak: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', curuk: 'Bozulmuş. Yersen zehirlenirsin.', tutsu: 'Dumanda kurutulmuş et. Hiç bozulmaz.', sapka: 'Çantanda oldukça giyersin. Öğlen güneşinde vücudun daha az ısınır.', pelerin: 'Çantanda oldukça giyersin. Gece daha az üşürsün (ıslakken işe yaramaz).', sargi: 'Kanamayı durdurur. Bir süre sonra kirlenir, yenisiyle değiştir.', ot: 'Eğrelti otlarından bulunur. Çiğnersen enfeksiyonu biraz azaltır.', merhem: 'Enfeksiyonu büyük ölçüde temizler ve yaranın iyileşmesini hızlandırır.', ates: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', toplayici: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', aritici: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', barinak: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', kova: 'Elindeyken denize ya da su toplayıcıya git ve sol tıkla.', tuzlu: 'Tuzlu, içilmez. Su arıtıcıya dök.', temiz: 'İçilebilir. Elindeyken F ile iç, kova boşalır.', et: 'Çiğ yenirse az doyurur ve biraz hasta eder. Ateşte pişir.', pismis: 'Çok doyurur, sağlığı da biraz artırır.', cubuk: 'Üretimde kullanılır.', tas: 'Üretimde kullanılır.', yaprak: 'İp örmek ve yapılar için.', ip: 'Balta, su toplayıcı ve barınak için.', kutuk: 'Kamp ateşi ve barınak için.', ceviz: 'İçince susuzluğu giderir, biraz da doyurur.', meyve: 'Yiyince doyurur.', balta: 'Elindeyken ağaç kesebilirsin.' };
 function makeHeld(k) {
   const g = new T.Group(); const S_ = (c, r = .8) => new T.MeshStandardMaterial({ color: c, roughness: r });
   if (k === 'balta') { const h = new T.Mesh(new T.CylinderGeometry(.03, .035, .7, 6), new T.MeshStandardMaterial({ map: TEX.bark })); h.position.y = .2; const b = new T.Mesh(lumpy(.12, 1, .4, 5), new T.MeshStandardMaterial({ map: TEX.rock, color: '#bbb' })); b.scale.set(.45, 1.1, 1.4); b.position.set(0, .48, .1); const tie = new T.Mesh(new T.TorusGeometry(.05, .015, 5, 10), S_('#c9a46a')); tie.rotation.x = Math.PI / 2; tie.position.y = .44; g.add(h, b, tie); }
@@ -804,7 +809,7 @@ function openBag() { renderBag(); renderSlots(); $('bagP').style.display = 'grid
 function closeBag() { $('bagP').style.display = 'none'; }
 
 /* ---------- game state ---------- */
-const st = { inv: {}, hp: 100, fd: 100, wt: 100, home: null, sel: null, order: null, tmp: 37, wet: 0, bleed: 0, wound: 0, band: 0, heal: 0, inf: 0, pois: 0, en: 100, dur: 100, fresh: {} };
+const st = { inv: {}, hp: 100, fd: 100, wt: 100, home: null, sel: null, order: null, tmp: 37, wet: 0, bleed: 0, wound: 0, band: 0, heal: 0, inf: 0, pois: 0, en: 100, dur: 100, fresh: {}, lore: [] };
 const BODY_KEYS = ['tmp', 'wet', 'bleed', 'wound', 'band', 'heal', 'inf', 'pois', 'en', 'dur'];
 const PERISH = { et: 300, pismis: 720, meyve: 540 };
 let spoilT = 0;
@@ -949,16 +954,38 @@ function makeStructure(type) {
     for (let i = 0; i < 6; i++) { const d_ = new T.Mesh(new T.SphereGeometry(.025, 5, 4), new T.MeshBasicMaterial({ color: '#bfe8ff', transparent: true, opacity: .8 })); d_.userData.a = i / 6 * Math.PI * 2; d_.visible = false; g.add(d_); (g.userData.drops = g.userData.drops || []).push(d_); }
   } else if (type === 'barinak') {
     const wood = L('#8b5a2b'), leaf = L('#5aa845');
-    const roofL = new T.Mesh(new T.BoxGeometry(.12, 2.6, 3.2), leaf); roofL.position.set(-.75, 1.05, 0); roofL.rotation.z = -.62; g.add(roofL);
-    const roofR = new T.Mesh(new T.BoxGeometry(.12, 2.6, 3.2), leaf); roofR.position.set(.75, 1.05, 0); roofR.rotation.z = .62; g.add(roofR);
-    const ridge = new T.Mesh(new T.CylinderGeometry(.09, .09, 3.6, 6), wood); ridge.rotation.x = Math.PI / 2; ridge.position.y = 2.1; g.add(ridge);
-    for (const z of [-1.6, 1.6]) for (const s of [-1, 1]) { const p = new T.Mesh(new T.CylinderGeometry(.07, .07, 2.5, 5), wood); p.position.set(s * .7, 1.05, z); p.rotation.z = s * .6; g.add(p); }
-    const bed = new T.Mesh(new T.BoxGeometry(1, .12, 2.2), L('#c9b07a')); bed.position.y = .06; g.add(bed);
+    const st0 = [], st1 = [], st2 = [];
+    const roofL = new T.Mesh(new T.BoxGeometry(.12, 2.6, 3.2), leaf); roofL.position.set(-.75, 1.05, 0); roofL.rotation.z = -.62; g.add(roofL); st2.push(roofL);
+    const roofR = new T.Mesh(new T.BoxGeometry(.12, 2.6, 3.2), leaf); roofR.position.set(.75, 1.05, 0); roofR.rotation.z = .62; g.add(roofR); st2.push(roofR);
+    const ridge = new T.Mesh(new T.CylinderGeometry(.09, .09, 3.6, 6), wood); ridge.rotation.x = Math.PI / 2; ridge.position.y = 2.1; g.add(ridge); st0.push(ridge);
+    for (const z of [-1.6, 1.6]) for (const s of [-1, 1]) { const p = new T.Mesh(new T.CylinderGeometry(.07, .07, 2.5, 5), wood); p.position.set(s * .7, 1.05, z); p.rotation.z = s * .6; g.add(p); st0.push(p); }
+    for (const z of [-.8, 0, .8]) for (const s of [-1, 1]) { const p = new T.Mesh(new T.CylinderGeometry(.045, .045, 2.45, 5), wood); p.position.set(s * .68, 1.05, z); p.rotation.z = s * .6; g.add(p); st1.push(p); }
+    for (const y of [.6, 1.2]) for (const s of [-1, 1]) { const p = new T.Mesh(new T.CylinderGeometry(.035, .035, 3.3, 5), wood); p.rotation.x = Math.PI / 2; p.position.set(s * (1.38 - y * .66), y, 0); g.add(p); st1.push(p); }
+    const bed = new T.Mesh(new T.BoxGeometry(1, .12, 2.2), L('#c9b07a')); bed.position.y = .06; g.add(bed); st2.push(bed);
+    g.userData.stages = [st0, st1, st2];
+  } else if (type === 'sal') {
+    const wood = new T.MeshStandardMaterial({ map: TEX.bark, color: '#b08a5a', roughness: .95 }), rope = L('#c9a46a');
+    const st0 = [], st1 = [], st2 = [], st3 = [];
+    for (let i = 0; i < 6; i++) { const l = new T.Mesh(new T.CylinderGeometry(.17, .17, 3.4, 8), wood); l.rotation.x = Math.PI / 2; l.position.set(-.85 + i * .34, .17, (i % 2) * .1); g.add(l); st0.push(l); }
+    for (const z of [-1.2, 0, 1.2]) { const b_ = new T.Mesh(new T.BoxGeometry(2.1, .08, .2), wood); b_.position.set(0, .37, z); g.add(b_); st1.push(b_); for (const x of [-.85, .85]) { const r_ = new T.Mesh(new T.TorusGeometry(.19, .03, 4, 10), rope); r_.position.set(x, .2, z); r_.rotation.y = Math.PI / 2; g.add(r_); st1.push(r_); } }
+    const mast = new T.Mesh(new T.CylinderGeometry(.06, .08, 3, 6), wood); mast.position.set(0, 1.85, .3); g.add(mast); st2.push(mast);
+    const boom = new T.Mesh(new T.CylinderGeometry(.04, .04, 1.8, 5), wood); boom.rotation.x = Math.PI / 2; boom.position.set(0, .9, -.5); g.add(boom); st2.push(boom);
+    const sail = new T.Mesh(new T.PlaneGeometry(1.7, 2.1, 4, 4), new T.MeshStandardMaterial({ map: TEX.leaves, color: '#e8d9a8', side: T.DoubleSide, roughness: .95 }));
+    { const pa = sail.geometry.attributes.position; for (let i = 0; i < pa.count; i++) pa.setZ(i, Math.sin((pa.getX(i) / 1.7 + .5) * Math.PI) * .18); sail.geometry.computeVertexNormals(); }
+    sail.rotation.y = Math.PI / 2; sail.position.set(.08, 2, -.45); g.add(sail); st3.push(sail);
+    g.userData.stages = [st0, st1, st2, st3];
   }
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return g;
 }
-const BRAD = { ates: .7, toplayici: .6, barinak: 1.2, aritici: .8, hamak: 1 };
+const BRAD = { ates: .7, toplayici: .6, barinak: 1.2, aritici: .8, hamak: 1, sal: 1.4 };
+const STAGES = {
+  barinak: [{ name: 'Kaburgaları çak', need: { kutuk: 2, ip: 1 } }, { name: 'Çatıyı yaprakla kapla', need: { yaprak: 8 } }],
+  sal: [{ name: 'Güverteyi bağla', need: { kutuk: 3, ip: 2 } }, { name: 'Direği dik', need: { cubuk: 3, ip: 1 } }, { name: 'Yelkeni ger', need: { yaprak: 10, ip: 2 } }],
+};
+const isDone = b => !STAGES[b.type] || !isFinite(b.d.s) || b.d.s >= STAGES[b.type].length;
+function applyStage(b) { const sg = b.obj.userData.stages; if (!sg) return; const n = isDone(b) ? 99 : b.d.s; sg.forEach((arr, i) => arr.forEach(m => m.visible = i <= n)); }
+const needStr = need => Object.entries(need).map(([k, n]) => `${n} ${NAMES[k]}`).join(', ');
 const PURIFY_MS = 45000;
 function purState(b) { const w = +b.d.w || 0; return !w ? 'empty' : Date.now() >= w ? 'ready' : 'busy'; }
 function setPurifier(id, w) { const b = builds[id]; if (!b || b.type !== 'aritici') return; b.d.w = w; }
@@ -969,19 +996,93 @@ function animPurifiers(t) {
 }
 function addBuild(id, d) {
   if (builds[id] || !BRAD[d.t] || !isFinite(d.x) || !isFinite(d.z)) return;
-  const obj = makeStructure(d.t); obj.position.set(d.x, getH(d.x, d.z), d.z); obj.rotation.y = +d.r || 0; scene.add(obj);
-  builds[id] = { type: d.t, x: d.x, z: d.z, obj, d: { t: d.t, x: +d.x, z: +d.z, r: +d.r || 0, by: String(d.by || '').slice(0, 16), w: isFinite(d.w) ? +d.w : 0 } };
+  const obj = makeStructure(d.t); obj.position.set(d.x, d.t === 'sal' ? Math.max(getH(d.x, d.z), -.12) : getH(d.x, d.z), d.z); obj.rotation.y = +d.r || 0; scene.add(obj);
+  builds[id] = { type: d.t, x: d.x, z: d.z, obj, d: { t: d.t, x: +d.x, z: +d.z, r: +d.r || 0, by: String(d.by || '').slice(0, 16), w: isFinite(d.w) ? +d.w : 0, ...(isFinite(d.s) ? { s: +d.s } : {}) } };
+  applyStage(builds[id]);
   colliders.push({ x: d.x, z: d.z, r: BRAD[d.t], build: id });
 }
 let lastDrink = 0;
 // try to place a structure in front of the player; returns true on success
-function placeBuild(type) {
-  const fx = me.pos.x + Math.sin(me.yaw) * 2.6, fz = me.pos.z + Math.cos(me.yaw) * 2.6;
-  if (getH(fx, fz) < .2) { toast('Suya kurulamaz, karaya dön'); return false; }
+function placeBuild(type, stage) {
+  const fx = me.pos.x + Math.sin(me.yaw) * 2.6, fz = me.pos.z + Math.cos(me.yaw) * 2.6, h = getH(fx, fz);
+  if (type === 'sal') { if (h > 1.6 || h < -.8) { toast('Salı kıyıda, suyun kenarında kur'); return false; } }
+  else if (h < .2) { toast('Suya kurulamaz, karaya dön'); return false; }
   for (const id in builds) { const b = builds[id]; if (Math.hypot(b.x - fx, b.z - fz) < BRAD[b.type] + BRAD[type] + .2) { toast('Burası dolu, biraz öteye geç'); return false; } }
-  saveBuild({ t: type, x: +fx.toFixed(2), z: +fz.toFixed(2), r: +me.yaw.toFixed(2), by: myName });
-  if (type === 'barinak') st.home = [fx + Math.sin(me.yaw) * 2, fz + Math.cos(me.yaw) * 2];
+  saveBuild({ t: type, x: +fx.toFixed(2), z: +fz.toFixed(2), r: +me.yaw.toFixed(2), by: myName, ...(stage !== undefined ? { s: stage } : {}) });
+  if (type === 'barinak' && stage === undefined) st.home = [fx + Math.sin(me.yaw) * 2, fz + Math.cos(me.yaw) * 2];
   return true;
+}
+/* ---------- environmental story: someone was here before ---------- */
+const LORE_DEF = [
+  { id: 'kamp', name: 'Eski kampın külleri', ang: 2.25, lo: 1.5, hi: 6, kind: 'camp', title: 'Günlük, 1. sayfa',
+    text: '3. gün.\nTeknemiz gece resife çarptı. Kıyıya çıkabilen bir tek ben varım galiba.\nAteşi ancak akşamüstü tutturabildim. Kül olmasın diye her saat başı odun atıyorum.\nBurada uzun kalmayacağım. Kalmamalıyım.' },
+  { id: 'pusula', name: 'Kırık pusula', ang: 2.25, lo: 1.5, hi: 6, off: 1.8, kind: 'compass', title: 'Kırık pusula',
+    text: 'Camı çatlamış, iğnesi yerinden fırlamış bir pirinç pusula.\nKapağının içine özenle kazınmış: "M. için, eve giden yolu hep bulasın diye."' },
+  { id: 'sandik', name: 'Kıyıya vurmuş sandık', ang: 4.05, lo: .15, hi: .9, kind: 'crate', title: 'Günlük, 2. sayfa',
+    text: '11. gün.\nSusuzluktan deniz suyu içtim. Bütün gece kustum, sabah eskisinden de susuzdum. Bir daha asla.\nYapraklarla bir çanak kurdum, güneş suyu buharlaştırıp tuzu bırakıyor. Az ama temiz.' },
+  { id: 'centik', name: 'Çentikli kütük', ang: 5.35, lo: 4, hi: 14, kind: 'stump', title: 'Günlük, 3. sayfa',
+    text: 'Kütüğün üstünde yan yana 27 çentik var. Altına bir sayfa sıkıştırılmış:\n\n"Domuzlara yaklaşma. Biri bacağımı yardı, sardım ama yara kokmaya başladı.\nEğreltilerin arasındaki mor çiçekli otları ezip sürünce ateşim düştü."' },
+  { id: 'sos', name: 'Kuma dizilmiş taşlar', ang: .95, lo: .2, hi: 1.1, kind: 'sos', title: 'Günlük, 4. sayfa',
+    text: 'Taşlar kumun üstüne kocaman harflerle dizilmiş: S O S.\nYanlarında rüzgârda yıpranmış bir sayfa:\n\n"40. gün. Uzakta bir gemi gördüm, beni görmedi. Bir sal yapıyorum.\nGüneşin doğduğu yöne gidersem gemi yoluna çıkarım belki."' },
+  { id: 'enkaz', name: 'Yarım kalmış sal', ang: 3.15, lo: .1, hi: .8, kind: 'wreck', title: 'Günlük, son sayfa',
+    text: 'Yarım kalmış bir salın kütükleri, iplerin çoğu çürümüş.\n\n"Yarın denize açılıyorum. Bu satırları kim bulursa:\nateşini hiç söndürme, suyunu her zaman arıt, ve yalnız kalma."' },
+];
+const LORE = [];
+function findSpot(ang, lo, hi) { for (let r = LIMIT - 5; r > 5; r -= 1) { const x = Math.sin(ang) * r, z = Math.cos(ang) * r, h = getH(x, z); if (h >= lo && h <= hi) return [x, z]; } return null; }
+function buildLore() {
+  const wood = new T.MeshStandardMaterial({ map: TEX.bark, color: '#9a7a55', roughness: .95 }), dark = new T.MeshStandardMaterial({ color: '#2a2420', roughness: 1 }), stoneM = new T.MeshStandardMaterial({ map: TEX.rock, color: '#aaa', roughness: .9 }), paper = new T.MeshStandardMaterial({ color: '#efe3c2', roughness: 1, side: T.DoubleSide });
+  const page = (g, x, y, z, r) => { const pg = new T.Mesh(new T.PlaneGeometry(.28, .36), paper); pg.rotation.set(-Math.PI / 2, 0, r); pg.position.set(x, y, z); g.add(pg); };
+  for (const d of LORE_DEF) {
+    const sp = findSpot(d.ang, d.lo, d.hi); if (!sp) continue;
+    let [x, z] = sp; if (d.off) { x += Math.cos(d.ang) * d.off; z -= Math.sin(d.ang) * d.off; }
+    const g = new T.Group(); g.position.set(x, getH(x, z), z); g.rotation.y = d.ang;
+    if (d.kind === 'camp') { const ash = new T.Mesh(new T.CircleGeometry(.95, 14), dark); ash.rotation.x = -Math.PI / 2; ash.position.y = .03; g.add(ash); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, st_ = new T.Mesh(lumpy(.16, 1, .5, i + 11), stoneM); st_.position.set(Math.cos(a) * 1.05, .08, Math.sin(a) * 1.05); g.add(st_); } for (let i = 0; i < 3; i++) { const l = new T.Mesh(new T.CylinderGeometry(.06, .07, .8, 6), dark); l.rotation.set(Math.PI / 2, 0, i * 1.1); l.position.y = .08; g.add(l); } page(g, .9, .04, -1.4, .4); }
+    else if (d.kind === 'compass') { const c = new T.Mesh(new T.CylinderGeometry(.09, .09, .035, 14), new T.MeshStandardMaterial({ color: '#b8923a', metalness: .7, roughness: .35 })); c.position.y = .02; g.add(c); const gl = new T.Mesh(new T.CircleGeometry(.075, 14), new T.MeshStandardMaterial({ color: '#dfeef2', roughness: .1, metalness: .2 })); gl.rotation.x = -Math.PI / 2; gl.position.y = .04; g.add(gl); const lid = c.clone(); lid.rotation.z = 1.9; lid.position.set(-.1, .09, 0); g.add(lid); }
+    else if (d.kind === 'crate') { const c = new T.Mesh(new T.BoxGeometry(.9, .6, .65), wood); c.position.y = .22; c.rotation.z = .12; g.add(c); const lid = new T.Mesh(new T.BoxGeometry(.92, .06, .67), wood); lid.position.set(.15, .6, .25); lid.rotation.set(.5, 0, .1); g.add(lid); page(g, .3, .56, 0, .2); colliders.push({ x, z, r: .5 }); }
+    else if (d.kind === 'stump') { const c = new T.Mesh(new T.CylinderGeometry(.38, .45, .65, 10), wood); c.position.y = .32; g.add(c); for (let i = 0; i < 27; i++) { const a = (i / 27) * Math.PI * 1.2 - .6, m = new T.Mesh(new T.BoxGeometry(.015, .18, .02), dark); m.position.set(Math.sin(a) * .41, .38 + (i % 2) * .02, Math.cos(a) * .41); m.rotation.y = a; g.add(m); } page(g, 0, .66, 0, .9); colliders.push({ x, z, r: .5 }); }
+    else if (d.kind === 'sos') { const pts = []; const S = (ox) => { for (let i = 0; i <= 8; i++) { const t = i / 8, a = t * Math.PI * 1.5; pts.push(t < .5 ? [ox + Math.cos(a * 1.3 + 1.2) * .45, .45 + Math.sin(a * 1.3 + 1.2) * .45] : [ox - Math.cos((t - .5) * 6 + 1.2) * .45, -.45 - Math.sin((t - .5) * 6 + 1.2) * .45]); } }; S(-1.6); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; pts.push([Math.cos(a) * .55, Math.sin(a) * .9]); } S(1.6);
+      for (const [px, pz] of pts) { const r_ = new T.Mesh(lumpy(.12, 1, .5, Math.floor((px + 9) * 7)), stoneM); r_.position.set(px, .04, pz); g.add(r_); } page(g, 0, .03, 1.5, .3); }
+    else if (d.kind === 'wreck') { for (let i = 0; i < 4; i++) { const l = new T.Mesh(new T.CylinderGeometry(.16, .16, 2.8 - i * .3, 7), wood); l.rotation.set(Math.PI / 2, 0, (i - 1.5) * .08); l.position.set(-.5 + i * .33, .05, i * .15); g.add(l); } const m = new T.Mesh(new T.CylinderGeometry(.05, .06, 2.2, 6), wood); m.position.set(.3, .6, -.3); m.rotation.z = 1.1; g.add(m); page(g, .8, .2, .8, 1.2); colliders.push({ x, z, r: 1 }); }
+    g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    scene.add(g); LORE.push({ id: d.id, name: d.name, title: d.title, text: d.text, x, z });
+  }
+}
+buildLore();
+function readLore(l) {
+  const first = !st.lore.includes(l.id); if (first) { st.lore.push(l.id); dirty = true; }
+  $('loreT').textContent = l.title; $('loreB').textContent = l.text;
+  $('loreN').textContent = `Bulduğun izler: ${st.lore.length}/${LORE.length}` + (st.lore.length < LORE.length ? '. Adada başka izler de olmalı…' : '. Hepsini buldun.');
+  $('loreP').style.display = 'grid'; sfx('pick');
+}
+$('loreX').onclick = () => { $('loreP').style.display = 'none'; };
+$('loreP').addEventListener('pointerdown', e => { if (e.target === $('loreP')) $('loreP').style.display = 'none'; });
+function moveBuild(id, x, z, r) {
+  const b = builds[id]; if (!b) return; b.x = b.d.x = +x.toFixed(2); b.z = b.d.z = +z.toFixed(2); b.d.r = +r.toFixed(2);
+  if (me.raft !== id) { b.obj.position.set(x, Math.max(getH(x, z), -.12), z); b.obj.rotation.y = r; }
+  for (const c of colliders) if (c.build === id) { c.x = x; c.z = z; }
+}
+function landNear() {
+  for (let r = 1.6; r <= 3.6; r += .7) for (let a = 0; a < 12; a++) { const y = me.yaw + a * Math.PI / 6, x = me.pos.x + Math.sin(y) * r, z = me.pos.z + Math.cos(y) * r; if (getH(x, z) > .3) return [x, z]; }
+  return null;
+}
+let raftSent = 0;
+function boardRaft(b) {
+  const id = Object.keys(builds).find(k => builds[k] === b); if (!id) return;
+  me.raft = id; me.crouch = false; me.pos.set(b.x, .45, b.z); me.yaw = b.d.r || 0; toast('Sala bindin. Yön tuşlarıyla kürek çek');
+}
+function leaveRaft() {
+  const id = me.raft, b = builds[id]; if (!b) { me.raft = null; return; }
+  const L_ = landNear(); if (!L_) { toast('İnmek için kıyıya yaklaş'); return; }
+  me.raft = null; sendNet({ k: 'mv', id, x: b.x, z: b.z, r: b.d.r, f: 1 }); saveWorldLocal();
+  me.pos.set(L_[0], getH(L_[0], L_[1]) + .2, L_[1]); me.vel.set(0, 0, 0); toast('Saldan indin');
+}
+function rideRaft(dt, now) {
+  const b = builds[me.raft]; if (!b) { me.raft = null; return; }
+  const bob = Math.sin(now / 700) * .05;
+  b.obj.position.set(me.pos.x, Math.max(getH(me.pos.x, me.pos.z), -.12) + bob, me.pos.z); b.obj.rotation.y += angDiff(b.obj.rotation.y, me.yaw) * Math.min(1, dt * 3); b.obj.rotation.z = Math.sin(now / 900) * .04;
+  b.x = b.d.x = me.pos.x; b.z = b.d.z = me.pos.z; b.d.r = b.obj.rotation.y;
+  for (const c of colliders) if (c.build === me.raft) { c.x = me.pos.x; c.z = me.pos.z; }
+  if (now - raftSent > 350) { raftSent = now; sendNet({ k: 'mv', id: me.raft, x: +me.pos.x.toFixed(2), z: +me.pos.z.toFixed(2), r: +b.d.r.toFixed(2) }); }
 }
 function removeBuild(id) {
   const b = builds[id]; if (!b) return;
@@ -992,6 +1093,8 @@ function removeBuild(id) {
 }
 function pickUpBuild(b) {
   const id = Object.keys(builds).find(k => builds[k] === b); if (!id) return;
+  if (!isDone(b)) { toast('Yarım kalmış yapı taşınamaz, önce bitir'); return; }
+  if (me.raft) { toast('Saldayken taşıyamazsın'); return; }
   if (b.type === 'aritici' && purState(b) !== 'empty') { toast(purState(b) === 'busy' ? 'Arıtma bitince taşıyabilirsin' : 'Önce temiz suyu kovaya al'); return; }
   if (me.av) { playAct(me.av, 'pick'); lastAct = 'pick'; swingCount++; }
   removeBuild(id); sendNet({ k: 'br', id }); saveWorldLocal();
@@ -1021,6 +1124,8 @@ function onMsg(m, from) {
   else if (m.k === 'hv' && typeof m.id === 'string' && isFinite(m.u)) { harvest[m.id] = Math.max(harvest[m.id] || 0, +m.u); refreshNodes(); if (net.host) { sendAll(m, from); saveWorldLocal(); } }
   else if (m.k === 'bd' && typeof m.id === 'string' && m.d) { addBuild(m.id, m.d); if (net.host) { sendAll(m, from); saveWorldLocal(); } }
   else if (m.k === 'br' && typeof m.id === 'string') { removeBuild(m.id); if (net.host) { sendAll(m, from); saveWorldLocal(); } }
+  else if (m.k === 'sg' && typeof m.id === 'string' && isFinite(m.s) && builds[m.id]) { const b = builds[m.id]; b.d.s = Math.max(+b.d.s || 0, +m.s); applyStage(b); if (net.host) { sendAll(m, from); saveWorldLocal(); } }
+  else if (m.k === 'mv' && typeof m.id === 'string' && builds[m.id] && [m.x, m.z, m.r].every(Number.isFinite)) { moveBuild(m.id, +m.x, +m.z, +m.r); if (net.host) { sendAll(m, from); if (m.f) saveWorldLocal(); } }
   else if (m.k === 'pw' && typeof m.id === 'string' && isFinite(m.w)) { setPurifier(m.id, +m.w); if (net.host) { sendAll(m, from); saveWorldLocal(); } }
   else if (m.k === 'an' && !net.host) recvAnimals(m.a);
   else if (m.k === 'hurt' && !net.host && isFinite(m.dmg)) hurt(Math.min(20, Math.max(0, +m.dmg)), String(m.why || 'Yaralandın').slice(0, 60), m.b === 2 ? 2 : 1);
@@ -1084,7 +1189,7 @@ function startGuest(code) {
   p.on('error', e => { if (e.type === 'peer-unavailable') { setStatus('nohost'); } else if (!net.hostConn) setStatus('offline'); });
   p.on('disconnected', () => setTimeout(() => { if (!p.destroyed && p.disconnected) p.reconnect(); }, 3000));
 }
-function saveData() { return { order: st.order, sel: st.sel, inv: st.inv, hp: Math.round(st.hp), fd: Math.round(st.fd), wt: Math.round(st.wt), home: st.home, fresh: st.fresh, body: Object.fromEntries(BODY_KEYS.map(k => [k, +(+st[k]).toFixed(2)])), p: [+me.pos.x.toFixed(1), +me.pos.y.toFixed(1), +me.pos.z.toFixed(1)], ts: Date.now() }; }
+function saveData() { return { order: st.order, sel: st.sel, inv: st.inv, hp: Math.round(st.hp), fd: Math.round(st.fd), wt: Math.round(st.wt), home: st.home, fresh: st.fresh, lore: st.lore, body: Object.fromEntries(BODY_KEYS.map(k => [k, +(+st[k]).toFixed(2)])), p: [+me.pos.x.toFixed(1), +me.pos.y.toFixed(1), +me.pos.z.toFixed(1)], ts: Date.now() }; }
 function persist() { if (!dirty || !started) return; dirty = false; lsSet('ada_save_' + net.code, saveData()); }
 function applySave(s) {
   if (!s || typeof s !== 'object') return;
@@ -1093,6 +1198,7 @@ function applySave(s) {
   st.order = Array.isArray(s.order) ? s.order.slice(0, 8) : null; st.inv = inv; st.sel = ORDER.includes(s.sel) && inv[s.sel] > 0 ? s.sel : null; ['hp', 'fd', 'wt'].forEach(k => { if (isFinite(s[k])) st[k] = Math.min(100, Math.max(10, +s[k])); });
   if (s.body && typeof s.body === 'object') for (const k of BODY_KEYS) if (isFinite(s.body[k])) st[k] = +s.body[k];
   st.tmp = Math.min(40, Math.max(34.5, st.tmp)); st.en = Math.max(15, Math.min(100, st.en)); st.dur = Math.max(1, Math.min(100, st.dur));
+  st.lore = Array.isArray(s.lore) ? s.lore.filter(x => typeof x === 'string').slice(0, 20) : [];
   st.fresh = {}; if (s.fresh && typeof s.fresh === 'object') for (const k in PERISH) if (isFinite(s.fresh[k])) st.fresh[k] = Math.max(5, +s.fresh[k]);
   if (Array.isArray(s.home) && isFinite(s.home[0]) && isFinite(s.home[1])) st.home = [+s.home[0], +s.home[1]];
   if (Array.isArray(s.p) && s.p.every(isFinite) && Math.hypot(s.p[0], s.p[2]) < LIMIT) me.pos.set(+s.p[0], getH(+s.p[0], +s.p[2]) + .3, +s.p[2]);
@@ -1127,7 +1233,7 @@ let swingCount = 0, lastAct = 'hit', lastPres = 0, lastPresStr = '', lastPresSen
 function sendPresence(now) {
   if (now - lastPres < 80) return; lastPres = now;
   if (!(net.host ? net.conns.length : net.hostConn && net.hostConn.open)) return;
-  const d = { k: 'p', sl: me.sleep ? (me.sleep === 'hamak' ? 2 : 1) : 0, w: (st.inv.sapka ? 1 : 0) | (st.inv.pelerin ? 2 : 0), id: net.peer && net.peer.id, n: myName, c: myColor, p: [+me.pos.x.toFixed(2), +me.pos.y.toFixed(2), +me.pos.z.toFixed(2)], r: +me.yaw.toFixed(2), v: +me.speed.toFixed(1), s: me.swim ? 1 : 0, cr: me.crouch ? 1 : 0, sw: swingCount, an: lastAct, h: st.sel || 0 };
+  const d = { k: 'p', sl: me.sleep ? (me.sleep === 'hamak' ? 2 : 1) : 0, w: (st.inv.sapka ? 1 : 0) | (st.inv.pelerin ? 2 : 0), id: net.peer && net.peer.id, n: myName, c: myColor, p: [+me.pos.x.toFixed(2), +me.pos.y.toFixed(2), +me.pos.z.toFixed(2)], r: +me.yaw.toFixed(2), v: +me.speed.toFixed(1), s: me.swim ? 1 : 0, cr: me.crouch || me.raft ? 1 : 0, sw: swingCount, an: lastAct, h: st.sel || 0 };
   const str = JSON.stringify(d); if (str === lastPresStr && now - lastPresSent < 1000) return; lastPresStr = str; lastPresSent = now;
   sendNet(d);
 }
@@ -1207,7 +1313,7 @@ function craft(r) {
   if (r.sharpen) { if (!st.inv.balta) { for (const [k, n] of Object.entries(r.need)) st.inv[k] += n; return; } st.dur = Math.min(100, st.dur + 45); toast('Balta bilendi (' + Math.round(st.dur) + '%)'); }
   else if (r.give) { addItem(r.give, r.amt || 1); if (r.give === 'balta') st.dur = 100; toast(r.name + ' üretildi'); }
   else {
-    if (!placeBuild(r.build)) { for (const [k, n] of Object.entries(r.need)) st.inv[k] += n; return; }
+    if (!placeBuild(r.build, r.stage ? 0 : undefined)) { for (const [k, n] of Object.entries(r.need)) st.inv[k] += n; return; }
     toast(r.name + ' kuruldu'); closePanel();
   }
   dirty = true; renderSlots(); renderRecipes();
@@ -1344,6 +1450,7 @@ function gotLoot(an, n) { if (!n) return; addItem('et', n); toast(`${an.def.name
 /* ---------- interaction ---------- */
 let target = null;
 function findTarget() {
+  if (me.raft) return { raft: true, land: !!landNear() };
   if (st.sel && BRAD[st.sel] && st.inv[st.sel] > 0) return { place: st.sel };
   if (st.sel === 'kova' && st.inv.kova > 0 && nearSea()) return { sea: true };
   let best = null, bd = 9;
@@ -1357,6 +1464,7 @@ function findTarget() {
     const b = builds[id];
     const d = (b.x - me.pos.x) ** 2 + (b.z - me.pos.z) ** 2; if (d < 7 && d < bd) { bd = d; best = { build: b }; }
   }
+  for (const l of LORE) { const d = (l.x - me.pos.x) ** 2 + (l.z - me.pos.z) ** 2; if (d < 5 && d < bd) { bd = d; best = { lore: l }; } }
   if (!best && st.inv.kova && (st.sel === 'kova' || !st.sel) && nearSea()) best = { sea: true };
   return best;
 }
@@ -1371,6 +1479,10 @@ function promptText(t) {
   if (t.place) return NAMES[t.place] + ' kur';
   if (t.animal) return `${t.animal.def.name} (can ${Math.max(0, t.animal.hp)}/${t.animal.def.hp})`;
   if (t.node) { const d = t.node.def; if (d.needs && !st.inv[d.needs]) return 'Ağaç kesmek için taş balta gerekli'; return d.verb; }
+  if (t.raft) return t.land ? 'Saldan in' : 'Sal: inmek için kıyıya yaklaş';
+  if (t.lore) return (st.lore.includes(t.lore.id) ? 'Tekrar oku: ' : 'İncele: ') + t.lore.name;
+  if (!isDone(t.build)) { const sp = STAGES[t.build.type][t.build.d.s]; return `${sp.name} (${needStr(sp.need)})${has(sp.need) ? '' : ' · malzeme eksik'} · aşama ${t.build.d.s + 2}/${STAGES[t.build.type].length + 1}`; }
+  if (t.build.type === 'sal') return 'Sala bin';
   if (t.build.type === 'toplayici') { const left = Math.ceil((lastDrink + 60000 - Date.now()) / 1000); return left > 0 ? `Su birikiyor (${left} sn)` : st.inv.kova ? 'Kovaya yağmur suyu al' : 'Su almak için boş kova gerekli'; }
   if (t.build.type === 'aritici') { const s = purState(t.build); if (s === 'busy') return `Arıtılıyor… ${Math.ceil((t.build.d.w - Date.now()) / 1000)} sn`; if (s === 'ready') return st.inv.kova ? 'Temiz suyu kovaya al' : 'Temiz su hazır, almak için boş kova gerekli'; return st.inv.tuzlu ? 'Deniz suyunu arıtıcıya dök' : 'Arıtmak için kovayla deniz suyu getir'; }
   if (t.build.type === 'ates') return 'Ateşin yanında ısın';
@@ -1414,7 +1526,7 @@ function act() {
   const t = target;
   if (!t && canUse(st.sel) && isTouch) { useItem(st.sel); return; }
   if (t && t.place) { const k = t.place; if (placeBuild(k)) { st.inv[k]--; if (!(st.inv[k] > 0)) select(null); playAct(me.av, 'pick'); lastAct = 'pick'; swingCount++; sfx('craft'); toast(NAMES[k] + ' kuruldu'); dirty = true; renderSlots(); } return; }
-  if (t && (t.sea || t.build)) { if (t.build && t.build.type !== 'ates') me.yaw = Math.atan2(t.build.x - me.pos.x, t.build.z - me.pos.z); playAct(me.av, 'pick'); lastAct = 'pick'; swingCount++; setTimeout(() => resolveAct(t), 330); return; }
+  if (t && (t.sea || t.build || t.raft || t.lore)) { if (t.raft) { resolveAct(t); return; } if (t.build && t.build.type !== 'ates') me.yaw = Math.atan2(t.build.x - me.pos.x, t.build.z - me.pos.z); playAct(me.av, 'pick'); lastAct = 'pick'; swingCount++; setTimeout(() => resolveAct(t), 330); return; }
   let type = 'hit';
   if (t && t.animal) { type = st.inv.balta ? 'chop' : 'hit'; me.yaw = Math.atan2(t.animal.rx - me.pos.x, t.animal.rz - me.pos.z); }
   if (t && t.node) { const d = t.node.def; type = d.needs ? (st.inv[d.needs] ? 'chop' : 'hit') : t.node.type === 'palm' ? 'reach' : 'pick'; me.yaw = Math.atan2(t.node.x - me.pos.x, t.node.z - me.pos.z); }
@@ -1442,6 +1554,16 @@ function resolveAct(t) {
     if (o.type === 'bush' && Math.random() < .15) hurt(3, 'Dikenler eline battı', 1);
     burst(o.x, o.y + (o.type === 'palm' ? 4.5 * o.s : .5), o.z, BURST[d.item] || '#ffffff', 10);
     saveHarvest(o.id, Date.now() + d.resp * 1000);
+  } else if (t.raft) { leaveRaft();
+  } else if (t.lore) { readLore(t.lore);
+  } else if (!isDone(t.build)) {
+    const b = t.build, id = Object.keys(builds).find(k => builds[k] === b), sp = STAGES[b.type][b.d.s];
+    if (!has(sp.need)) { toast('Eksik malzeme: ' + needStr(sp.need)); return; }
+    for (const [k, n] of Object.entries(sp.need)) st.inv[k] -= n;
+    b.d.s++; applyStage(b); sendNet({ k: 'sg', id, s: b.d.s }); saveWorldLocal(); sfx('chop'); burst(b.x, getH(b.x, b.z) + 1, b.z, '#c9a46a', 10); dirty = true; renderSlots();
+    if (isDone(b)) { if (b.type === 'barinak') st.home = [b.x + Math.sin(b.d.r) * 2, b.z + Math.cos(b.d.r) * 2]; toast(b.type === 'sal' ? 'Sal hazır! Üstüne binip denize açılabilirsin' : 'Barınak tamamlandı. Artık burada uyanırsın'); }
+    else toast(sp.name + ' tamam. Sıradaki: ' + STAGES[b.type][b.d.s].name);
+  } else if (t.build.type === 'sal') { boardRaft(t.build);
   } else if (t.sea) {
     if (!(st.inv.kova > 0)) return;
     st.inv.kova--; addItem('tuzlu', 1); select('tuzlu'); sfx('drink'); burst(me.pos.x + Math.sin(me.yaw) * 1.5, -.1, me.pos.z + Math.cos(me.yaw) * 1.5, '#9fd8e8', 8); toast('Kova deniz suyuyla doldu. Su arıtıcıya dök');
@@ -1477,7 +1599,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyE' && !e.repeat) { if ($('panel').style.display === 'grid') closePanel(); $('bagP').style.display === 'grid' ? closeBag() : openBag(); }
   if ((e.code === 'KeyR' || e.code === 'Tab') && !e.repeat) { e.preventDefault(); if ($('bagP').style.display === 'grid') closeBag(); $('panel').style.display === 'grid' ? closePanel() : openPanel(); }
   if (e.code === 'KeyC' && !e.repeat) me.crouch = !me.crouch;
-  if (e.code === 'Escape') { if ($('bagP').style.display === 'grid') closeBag(); else if ($('panel').style.display === 'grid') closePanel(); else $('setP').style.display = $('setP').style.display === 'grid' ? 'none' : 'grid'; }
+  if (e.code === 'Escape') { if ($('loreP').style.display === 'grid') $('loreP').style.display = 'none'; else if ($('bagP').style.display === 'grid') closeBag(); else if ($('panel').style.display === 'grid') closePanel(); else $('setP').style.display = $('setP').style.display === 'grid' ? 'none' : 'grid'; }
   if (e.code === 'KeyZ' && !e.repeat) { me.sleep ? wakeUp() : startSleep(); }
   if (e.code === 'KeyG' && !e.repeat && target && target.build) pickUpBuild(target.build);
   if (/^Digit[1-8]$/.test(e.code)) tapSlot(+e.code.slice(5) - 1);
@@ -1572,7 +1694,7 @@ $('join').onclick = () => {
 $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('join').click(); });
 addEventListener('pagehide', () => { dirty = true; persist(); try { sendNet({ k: 'bye', id: net.peer && net.peer.id }); } catch { } });
 $('revive').onclick = () => {
-  wakeUp(); dead = false; $('dead').style.display = 'none'; st.en = Math.max(st.en, 50); st.hp = 60; st.fd = Math.max(st.fd, 40); st.wt = Math.max(st.wt, 40); st.tmp = 37; st.wet = 0; st.bleed = 0; st.pois = 0; st.inf = Math.min(st.inf, 25);
+  if (me.raft) { me.raft = null; } wakeUp(); dead = false; $('dead').style.display = 'none'; st.en = Math.max(st.en, 50); st.hp = 60; st.fd = Math.max(st.fd, 40); st.wt = Math.max(st.wt, 40); st.tmp = 37; st.wet = 0; st.bleed = 0; st.pois = 0; st.inf = Math.min(st.inf, 25);
   if (st.home) me.pos.set(st.home[0], getH(st.home[0], st.home[1]) + .5, st.home[1]); else me.pos.copy(SPAWN).y += .5;
   dirty = true;
 };
@@ -1656,18 +1778,18 @@ let vigT = 0;
 function flashVig(c) { const v = $('fxv'); v.style.transition = 'none'; v.style.background = `radial-gradient(circle, transparent 45%, ${c})`; v.style.opacity = 1; vigT = .4; requestAnimationFrame(() => { v.style.transition = 'opacity 1s'; }); }
 function die(why) { if (dead) return; st.hp = 0; dead = true; $('deadWhy').textContent = why + ' ' + (st.home ? 'Barınağında uyanacaksın.' : 'Kumsalda uyanacaksın.'); $('dead').style.display = 'grid'; }
 function inShade() {
-  for (const id in builds) { const b = builds[id]; if (b.type === 'barinak' && (b.x - me.pos.x) ** 2 + (b.z - me.pos.z) ** 2 < 6) return true; }
+  for (const id in builds) { const b = builds[id]; if (b.type === 'barinak' && isDone(b) && (b.x - me.pos.x) ** 2 + (b.z - me.pos.z) ** 2 < 6) return true; }
   for (const o of nodes) { if ((o.type !== 'palm' && o.type !== 'pine') || !o.shown) continue; const d = (o.x - me.pos.x) ** 2 + (o.z - me.pos.z) ** 2; if (d < 9 * o.s * o.s && d < 16) return true; }
   return false;
 }
 let shadeCache = false, shadeT = 0, condStr = '';
 function canSleepHere() {
-  for (const id in builds) { const b = builds[id]; const d = (b.x - me.pos.x) ** 2 + (b.z - me.pos.z) ** 2; if (b.type === 'hamak' && d < 6) return 'hamak'; if (b.type === 'barinak' && d < 8) return 'barinak'; }
+  for (const id in builds) { const b = builds[id]; const d = (b.x - me.pos.x) ** 2 + (b.z - me.pos.z) ** 2; if (b.type === 'hamak' && d < 6) return 'hamak'; if (b.type === 'barinak' && isDone(b) && d < 8) return 'barinak'; }
   return 'yer';
 }
 let sleepT = 0;
 function startSleep(where) {
-  if (me.sleep || dead || me.swim) return; if (st.en > 92) { toast('Uykun yok'); return; }
+  if (me.sleep || dead || me.swim || me.raft) return; if (st.en > 92) { toast('Uykun yok'); return; }
   me.sleep = where || canSleepHere(); me.crouch = false;
   if (me.sleep !== 'yer') { let bb = null, bd = 99; for (const id in builds) { const b = builds[id]; if (b.type !== me.sleep) continue; const d = Math.hypot(b.x - me.pos.x, b.z - me.pos.z); if (d < bd) { bd = d; bb = b; } }
     if (bb) { me.pos.set(bb.x, getH(bb.x, bb.z), bb.z); me.yaw = (bb.d.r || 0) + (me.sleep === 'hamak' ? Math.PI / 2 : 0); if (me.sleep === 'hamak') { me.pos.x -= Math.cos(bb.d.r || 0) * .7; me.pos.z += Math.sin(bb.d.r || 0) * .7; } } } sleepT = 0; $('sleepO').style.display = 'grid'; closeBag(); closePanel();
@@ -1689,7 +1811,7 @@ function body(dt, run) {
   const d = dayInfo(), sunAmt = Math.max(0, (d.y - .25) / .75), night = 1 - d.day;
   if ((shadeT -= dt) <= 0) { shadeT = .5; shadeCache = inShade(); }
   const fire = nearFire();
-  if (me.swim || getH(me.pos.x, me.pos.z) < -.6) st.wet = 120;
+  if (!me.raft && (me.swim || getH(me.pos.x, me.pos.z) < -.6)) st.wet = 120;
   else st.wet = Math.max(0, st.wet - dt * (fire ? 4 : 1 + sunAmt * 1.5));
   const wet = st.wet > 0;
   const heat = me.swim || shadeCache ? 0 : sunAmt * (st.inv.sapka ? .3 : .62);
@@ -1743,24 +1865,28 @@ function step(dt, now) {
   const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw);
   let mx = rx * ix + fx * iz, mz = rz * ix + fz * iz;
   const ground = getH(me.pos.x, me.pos.z);
-  me.swim = ground < -1.25;
+  me.swim = !me.raft && ground < -1.25;
   const tired = st.en < 25 || st.fd < 5 || st.wt < 5 || st.inf > 60 || st.tmp < 35 || st.pois > 0;
   if (me.swim) me.crouch = false;
-  const spd = (me.swim ? 3 : me.crouch ? 2.2 : (run && !tired ? 7.5 : 4.5)) * (st.tmp < 35 || st.inf > 80 || st.en < 8 ? .8 : 1);
+  const spd = me.raft ? 5.5 : (me.swim ? 3 : me.crouch ? 2.2 : (run && !tired ? 7.5 : 4.5)) * (st.tmp < 35 || st.inf > 80 || st.en < 8 ? .8 : 1);
   const ml = Math.hypot(mx, mz);
   if (ml > .05) { me.yaw = Math.atan2(mx, mz); }
+  const ox = me.pos.x, oz = me.pos.z;
   me.pos.x += mx * spd * dt; me.pos.z += mz * spd * dt;
-  me.speed = ml * spd;
+  if (me.raft && getH(me.pos.x, me.pos.z) > .55 && getH(me.pos.x, me.pos.z) > getH(ox, oz)) { me.pos.x = ox; me.pos.z = oz; }
+  me.speed = me.raft ? 0 : ml * spd;
   // collisions
   for (const c of colliders) {
     if (me.sleep) break;
+    if (me.raft && c.build === me.raft) continue;
     if (c.node && !c.node.shown) continue;
     const dx = me.pos.x - c.x, dz = me.pos.z - c.z, d = Math.hypot(dx, dz), r = c.r + .35;
     if (d < r && d > 1e-4) { me.pos.x = c.x + dx / d * r; me.pos.z = c.z + dz / d * r; }
   }
   const rr = Math.hypot(me.pos.x, me.pos.z); if (rr > LIMIT) { me.pos.x *= LIMIT / rr; me.pos.z *= LIMIT / rr; }
   const g2 = getH(me.pos.x, me.pos.z);
-  if (me.swim) { me.vel.y = 0; me.pos.y += (-1.05 + Math.sin(now / 500) * .05 - me.pos.y) * Math.min(1, dt * 6); me.onGround = false; }
+  if (me.raft) { me.vel.y = 0; me.onGround = true; me.pos.y = Math.max(g2, -.12) + .42 + Math.sin(now / 700) * .05; rideRaft(dt, now); }
+  else if (me.swim) { me.vel.y = 0; me.pos.y += (-1.05 + Math.sin(now / 500) * .05 - me.pos.y) * Math.min(1, dt * 6); me.onGround = false; }
   else {
     if ((keys.Space || input.jump) && me.onGround) { if (me.crouch) { if (keys.Space) me.crouch = false; } else { me.vel.y = 7.5; me.onGround = false; } }
     me.vel.y -= 22 * dt; me.pos.y += me.vel.y * dt;
@@ -1771,7 +1897,7 @@ function step(dt, now) {
   input.jump = false;
   // avatar
   me.av.g.position.copy(me.pos); me.av.g.rotation.y += angDiff(me.av.g.rotation.y, me.yaw) * Math.min(1, dt * 12); layDown(me.av, !!me.sleep, me.sleep === 'hamak' ? .75 : .18, dt, true);
-  { const pp = me.av.phase; animateAvatar(me.av, me.speed, dt, me.swim, me.crouch); if (me.speed > 1 && (me.onGround || me.swim) && Math.floor(me.av.phase / Math.PI) !== Math.floor(pp / Math.PI)) sfx('step'); }
+  { const pp = me.av.phase; animateAvatar(me.av, me.speed, dt, me.swim, me.crouch || !!me.raft); if (me.speed > 1 && (me.onGround || me.swim) && Math.floor(me.av.phase / Math.PI) !== Math.floor(pp / Math.PI)) sfx('step'); }
   // remotes
   for (const k in remotes) {
     const r = remotes[k], g = r.av.g;
@@ -1796,10 +1922,10 @@ function step(dt, now) {
   // target / prompt
   target = findTarget();
   const pt = promptText(target), pe = $('prompt');
-  if (pt) { pe.style.display = 'block'; pe.innerHTML = (isTouch ? '' : '<kbd>Sol tık</kbd>'); pe.append(pt); if (target.build && !isTouch) { const k2 = document.createElement('kbd'); k2.textContent = 'G'; k2.style.marginLeft = '12px'; pe.append(k2, 'Taşı'); } } else pe.style.display = 'none';
-  $('tPick').style.display = target && target.build ? '' : 'none';
+  if (pt) { pe.style.display = 'block'; pe.innerHTML = (isTouch ? '' : '<kbd>Sol tık</kbd>'); pe.append(pt); if (target.build && isDone(target.build) && !isTouch) { const k2 = document.createElement('kbd'); k2.textContent = 'G'; k2.style.marginLeft = '12px'; pe.append(k2, 'Taşı'); } } else pe.style.display = 'none';
+  $('tPick').style.display = target && target.build && isDone(target.build) ? '' : 'none';
   $('tCrouch').textContent = me.crouch ? 'Kalk' : 'Eğil';
-  $('tAct').textContent = target ? (target.animal ? 'Vur' : target.place ? 'Kur' : target.sea ? 'Doldur' : target.build ? 'Kullan' : target.node.def.needs ? 'Kes' : 'Topla') : canUse(st.sel) ? (['ceviz', 'temiz', 'tuzlu'].includes(st.sel) ? 'İç' : st.sel === 'sargi' ? 'Sar' : st.sel === 'merhem' ? 'Sür' : 'Ye') : 'Vur';
+  $('tAct').textContent = target ? (target.animal ? 'Vur' : target.place ? 'Kur' : target.sea ? 'Doldur' : target.raft ? 'İn' : target.lore ? 'İncele' : target.build && !isDone(target.build) ? 'İnşa et' : target.build ? 'Kullan' : target.node.def.needs ? 'Kes' : 'Topla') : canUse(st.sel) ? (['ceviz', 'temiz', 'tuzlu'].includes(st.sel) ? 'İç' : st.sel === 'sargi' ? 'Sar' : st.sel === 'merhem' ? 'Sür' : 'Ye') : 'Vur';
 }
 function angDiff(a, b) { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; }
 function setBar(id, v) { $(id).querySelector('b').style.width = Math.max(0, Math.min(100, v)) + '%'; }
@@ -1828,7 +1954,7 @@ function loop() {
   renderer.render(scene, camera);
 }
 addEventListener('visibilitychange', () => { if (document.hidden) { dirty = true; persist(); saveWorldLocal(); } });
-if (location.search.includes('debug')) window.__ada = { me, nodes, st, act, builds, craft, RECIPES, harvest, AU, select, remotes, SPAWN, getH, animals, pickUpBuild, useItem, findTarget, resolveAct, purState, hurt, animals, dayInfo, startSleep, wakeUp };
+if (location.search.includes('debug')) window.__ada = { me, nodes, st, act, builds, craft, RECIPES, harvest, AU, select, remotes, SPAWN, getH, animals, pickUpBuild, useItem, findTarget, resolveAct, purState, hurt, animals, dayInfo, startSleep, wakeUp, LORE, isDone, boardRaft, leaveRaft, readLore };
 loop();
 }
 </script>
