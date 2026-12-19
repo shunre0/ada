@@ -57,20 +57,28 @@ body.incine .hud{display:none!important}
 #bagBtn{background:var(--sea);padding:0 14px;height:58px;font-weight:600}
 #bagSlots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-bottom:6px}#bagSlots .slot{width:auto;height:56px}
 .slot{touch-action:none}.slot.empty,.slot.ghost{opacity:.45}.slot.lifted{opacity:.3}.slot.over{outline:3px dashed #ffd84a;outline-offset:1px}.slot.dragging{position:fixed;z-index:50;pointer-events:none;opacity:.9;transform:scale(1.1)}
-#bagGrid{display:grid;gap:8px;margin-bottom:8px}#bagGrid .item{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:10px}#bagGrid .item.sel{outline:3px solid #ffd84a}#bagGrid h3{margin:0;font-size:18px}#bagGrid h3 span{color:#55606a;font-weight:500}#bagGrid p{margin:2px 0 0;font-size:14px}#bagGrid .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}#bagGrid .acts button{background:var(--sea);color:#fff;padding:0 14px}#bagGrid .acts .eat{background:var(--accent)}
+#bagP .box{background:#fdf3dc;color:var(--ink);border-radius:22px;padding:18px;width:min(1000px,96vw);height:min(640px,90vh);display:flex;flex-direction:column;overflow:hidden}
+.bagw{flex:1;min-height:0;display:grid;grid-template-columns:150px minmax(0,1fr) 270px;gap:12px}
+#bcats{display:flex;flex-direction:column;gap:6px;overflow:auto}#bcats button{text-align:left;background:#fff;color:var(--ink);padding:0 12px;min-height:42px;font-weight:600;display:flex;justify-content:space-between;align-items:center}#bcats button span{font-size:12px;color:#7a8590;font-weight:500}#bcats button.on{background:var(--deep);color:#fff}#bcats button.on span{color:#cfe3f0}
+.bmid{min-height:0;display:flex;flex-direction:column;gap:8px}.bmid h3{margin:0;font-size:15px;color:#55606a}
+#bagGrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-content:start;padding:2px}#bagGrid .tile{position:relative}#bagGrid .tile b{position:absolute;right:8px;top:6px;font-size:13px;color:#55606a}#bagGrid .tile.held{box-shadow:inset 0 -4px 0 #ffd84a}#bagGrid .empty{grid-column:1/-1;color:#55606a}
+#bdet{background:#fff;border-radius:16px;padding:14px;overflow:auto;display:flex;flex-direction:column;gap:8px}#bdet h4{margin:0;font-size:14px;color:#7a8590;font-weight:600}
+.wear{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.wear button{display:grid;justify-items:center;gap:2px;background:#f4ecd8;color:var(--ink);border-radius:12px;padding:6px 2px;min-height:74px;font-size:12px;font-weight:600;border:2px dashed #d8ccb0}.wear button.on{background:#e4f1e0;border:2px solid #5fbf4a}.wear button svg{width:34px;height:34px}.wear button i{font-style:normal;color:#7a8590;font-weight:500}
+#bdet .big{display:flex;gap:10px;align-items:center;margin-top:6px}#bdet .big svg{width:56px;height:56px}#bdet h3{margin:0;font-size:20px}#bdet .cat{font-size:12px;color:#7a8590}#bdet p{margin:0;color:#55606a;font-size:14px}#bdet .bb{margin-top:auto;display:grid;gap:6px}#bdet .bb button{background:var(--sea);color:#fff;min-height:46px;font-size:17px;font-weight:600}#bdet .bb .eat{background:var(--accent)}#bdet .bb .wr{background:#2f8f5a}#bdet .hint{font-size:12px;color:#7a8590;text-align:center}
+@media (max-width:720px){.bagw{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto}#bcats{flex-direction:row;overflow-x:auto}#bcats button{flex:none;min-height:36px;gap:6px}#bagGrid{grid-template-columns:repeat(3,minmax(0,1fr))}#bdet{max-height:40vh}#bagP .tile{min-height:80px;font-size:13px}#bagP .tile svg{width:36px;height:36px}.bmid h3,#bagSlots{display:none}}
 body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;font-size:14px;background:var(--panel)}
 #craftBtn{background:var(--accent);padding:0 16px;height:58px;font-weight:600}
 #panel,#setP,#bagP{position:fixed;inset:0;z-index:9;display:none;place-items:center;background:rgba(5,20,30,.45)}
 #panel .box{background:#fdf3dc;color:var(--ink);border-radius:22px;padding:18px;width:min(1000px,96vw);height:min(640px,90vh);max-height:none;display:flex;flex-direction:column;overflow:hidden}
-.phead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.phead #closeP{width:auto;margin:0;padding:0 18px}
+.phead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.phead #closeP,.phead #closeB{width:auto;margin:0;padding:0 18px}
 .craft{flex:1;min-height:0;display:grid;grid-template-columns:150px minmax(0,1fr) 270px;gap:12px}
 #cats{display:flex;flex-direction:column;gap:6px;overflow:auto}#cats button{text-align:left;background:#fff;color:var(--ink);padding:0 12px;min-height:42px;font-weight:600;display:flex;justify-content:space-between;align-items:center}#cats button span{font-size:12px;color:#7a8590;font-weight:500}#cats button.on{background:var(--deep);color:#fff}#cats button.on span{color:#cfe3f0}
 #recipes{overflow:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-content:start;padding:2px}
 .tile{display:grid;justify-items:center;gap:4px;background:#fff;border-radius:14px;padding:10px 6px;border:3px solid transparent;color:var(--ink);font-size:14px;font-weight:600;min-height:96px;text-align:center}.tile svg{width:44px;height:44px}.tile.off{opacity:.42}.tile.sel{border-color:var(--accent)}.tile.ok{box-shadow:inset 0 -4px 0 #5fbf4a}
 #rdet{background:#fff;border-radius:16px;padding:14px;overflow:auto;display:flex;flex-direction:column;gap:8px}#rdet .big{display:flex;gap:10px;align-items:center}#rdet .big svg{width:56px;height:56px}#rdet h3{margin:0;font-size:20px}#rdet .cat{font-size:12px;color:#7a8590}#rdet p{margin:0;color:#55606a;font-size:14px}#rdet ul{list-style:none;margin:4px 0;padding:0;display:grid;gap:6px}#rdet li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;font-size:15px}#rdet li svg{width:26px;height:26px}#rdet li b{font-size:14px}#rdet li .y{color:#2f8f5a}#rdet li .n{color:#d13b2c}#rdet .mk{margin-top:auto;background:var(--sea);color:#fff;min-height:48px;font-size:18px;font-weight:600}#rdet .mk:disabled{background:#c9c2b2}#rdet .why{font-size:13px;color:#d13b2c;text-align:center}
 @media (max-width:720px){.craft{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto}#cats{flex-direction:row;overflow-x:auto}#cats button{flex:none;min-height:36px}#recipes{grid-template-columns:repeat(3,minmax(0,1fr))}#rdet{max-height:42vh}.tile{min-height:80px;font-size:13px}.tile svg{width:36px;height:36px}}
-#setP .box,#bagP .box{background:#fdf3dc;color:var(--ink);border-radius:22px;padding:18px;width:min(560px,94vw);max-height:84vh;overflow:auto}
-#panel h2,#setP h2,#bagP h2{margin:0 0 4px;font-size:28px}
+#setP .box{background:#fdf3dc;color:var(--ink);border-radius:22px;padding:18px;width:min(560px,94vw);max-height:84vh;overflow:auto}
+#panel h2,#setP h2,#bagP h2{margin:0;font-size:28px}#setP h2{margin-bottom:4px}
 #panel p,#setP p,#bagP p{margin:0 0 12px;color:#55606a}
 .rec{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px;border-radius:14px;background:#fff;margin-bottom:8px}
 .rec svg{width:40px;height:40px}
@@ -106,7 +114,7 @@ body.touch #bottom{bottom:max(10px,env(safe-area-inset-bottom))}
 body.touch .slot u{display:none}
 @media (max-width:600px){.slot{width:40px;height:46px;border-radius:10px}.slot svg{width:22px;height:22px}#bottom{gap:4px}}
 body.touch #tbtns #bagBtn{background:var(--sea);padding:0 14px;height:58px;font-weight:600}
-#bagGrid{display:grid;gap:8px;margin-bottom:8px}#bagGrid .item{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:10px}#bagGrid .item.sel{outline:3px solid #ffd84a}#bagGrid h3{margin:0;font-size:18px}#bagGrid h3 span{color:#55606a;font-weight:500}#bagGrid p{margin:2px 0 0;font-size:14px}#bagGrid .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}#bagGrid .acts button{background:var(--sea);color:#fff;padding:0 14px}#bagGrid .acts .eat{background:var(--accent)}
+
 body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;font-size:14px;background:var(--panel)}
 #craftBtn{width:60px;height:60px;border-radius:50%;padding:0;font-size:14px}
 #dead{position:fixed;inset:0;z-index:15;display:none;place-items:center;background:rgba(10,10,20,.6);text-align:center}
@@ -181,14 +189,8 @@ body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;fon
 </div>
 <div id="bagP" role="dialog" aria-label="Çanta">
   <div class="box">
-    <h2>Çanta</h2>
-    <p>Eşyayı ele al, elindeyken arkadaşın da görür. Yiyecekleri buradan yiyebilirsin.</p>
-    <h3 style="margin:0 0 6px;font-size:18px">Hızlı erişim slotları</h3>
-    <p style="font-size:14px">Bir eşyayı tutup başka bir slota sürükleyerek yerlerini değiştir. Oyundaki alt çubukta da çalışır.</p>
-    <div id="bagSlots"></div>
-    <h3 style="margin:12px 0 6px;font-size:18px">Tüm eşyalar</h3>
-    <div id="bagGrid"></div>
-    <button id="closeB">Kapat</button>
+    <div class="phead"><h2>Çanta</h2><button id="closeB" aria-label="Kapat">Kapat</button></div>
+    <div class="bagw"><nav id="bcats"></nav><div class="bmid"><div id="bagGrid"></div><h3>Hızlı erişim slotları (sürükleyerek yer değiştir)</h3><div id="bagSlots"></div></div><aside id="bdet"></aside></div>
   </div>
 </div>
 <div id="setP" class="panel" role="dialog" aria-label="Ayarlar">
@@ -214,7 +216,7 @@ body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;fon
         <dt>Eğil / Kalk</dt><dd>Eğil butonu</dd>
         <dt>Üret</dt><dd>Üret butonu</dd>
         <dt>Ele al</dt><dd>Alttaki eşyaya dokun</dd>
-        <dt>Ye / İç</dt><dd>Yiyecek elindeyken turuncu butona ya da eşyaya tekrar dokun</dd>
+        <dt>Ye / İç / Giy</dt><dd>Önce alttaki eşyaya dokunup ele al, sonra turuncu butona bas</dd>
         <dt>Çanta</dt><dd>Çanta butonu</dd>
         <dt>Yapıyı taşı</dt><dd>Yanındayken Taşı butonu, sonra turuncu butonla kur</dd>
         <dt>Uyu</dt><dd>Barınak ya da hamak yanında turuncu buton</dd>
@@ -226,15 +228,16 @@ body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;fon
         <dt>Koş</dt><dd>Shift</dd>
         <dt>Etrafa bak</dt><dd>Fareyi basılı tutup sürükle (sol ya da sağ tık)</dd>
         <dt>Yakınlaş</dt><dd>Fare tekerleği</dd>
-        <dt>Vur / Topla / Kes / Kullan</dt><dd>Sol tık</dd>
+        <dt>Vur / Kes</dt><dd>Sol tık</dd>
+        <dt>Al / Topla / Kullan</dt><dd>E (sol tık da olur)</dd>
         <dt>Zıpla</dt><dd>Boşluk</dd>
         <dt>Eğil / Kalk</dt><dd>C</dd>
         <dt>Üret</dt><dd>R</dd>
-        <dt>Ele al</dt><dd>1-8 ya da alttaki eşyaya tıkla</dd>
-        <dt>Ye / İç</dt><dd>Yiyecek ya da temiz su elindeyken F</dd>
-        <dt>Çanta</dt><dd>E</dd>
+        <dt>Ele al</dt><dd>1-8 ya da alttaki eşyaya tıkla (sadece ele alır)</dd>
+        <dt>Ye / İç / Giy</dt><dd>Eşya elindeyken E</dd>
+        <dt>Çanta</dt><dd>B</dd>
         <dt>Yapıyı taşı</dt><dd>Yanındayken G, sonra elindeyken sol tıkla kur</dd>
-        <dt>Sargı / merhem</dt><dd>Elindeyken F</dd>
+        <dt>Sargı / merhem / ilk yardım</dt><dd>Elindeyken E</dd>
         <dt>Uyu / Uyan</dt><dd>Z (barınak ya da hamak yanında sol tık)</dd>
         <dt>Sal</dt><dd>Bitince yanında sol tık: bin. Kıyıda sol tık: in</dd>
         <dt>Slot yerini değiştir</dt><dd>Eşyayı tutup başka slota sürükle</dd>
@@ -298,7 +301,7 @@ function setDevice(m) {
   document.body.classList.toggle('touch', m);
   if (m) { $('tbtns').prepend($('craftBtn')); $('tbtns').prepend($('bagBtn')); } else { $('bottom').append($('bagBtn')); $('bottom').append($('craftBtn')); }
   document.querySelectorAll('#devRow button,#devRow2 button').forEach(b => b.className = (b.dataset.d === 'm') === m ? 'on' : '');
-  $('help').textContent = m ? 'Sol yarıda parmağını sürükleyerek yürü, sağ yarıda sürükleyerek etrafa bak. İki parmakla yakınlaş.' : 'WASD yürü, sol tık vur / topla, fareyi basılı tutup sürükleyerek bak, E çanta, R üret, G yapıyı taşı, Z uyu, F elindekini ye / iç, Boşluk zıpla, C eğil, Shift koş, Esc ayarlar.';
+  $('help').textContent = m ? 'Sol yarıda parmağını sürükleyerek yürü, sağ yarıda sürükleyerek etrafa bak. İki parmakla yakınlaş.' : 'WASD yürü, sol tık vur / topla, fareyi basılı tutup sürükleyerek bak, E al / kullan (elindekini ye, iç, giy), B çanta, R üret, G yapıyı taşı, Z uyu, Boşluk zıpla, C eğil, Shift koş, Esc ayarlar.';
 }
 const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, detTouch ? 1.5 : 2));
@@ -793,7 +796,7 @@ const svg = (k, s = 32) => `<svg viewBox="0 0 32 32" width="${s}" height="${s}" 
 /* ---------- held items & inventory ---------- */
 const USABLE = new Set(['tuzlu', 'sargi', 'merhem', 'ot', 'ilkyardim']);
 const canUse = k => !!(k && (FOOD[k] || USABLE.has(k)));
-const DESC = { ilkyardim: 'Uçaktan kalma. Kanamayı durdurur, yarayı temizleyip sarar, sağlığını artırır.', su: 'Uçaktan kalma kapalı şişe su.', kraker: 'Uçaktan kalma kraker. Biraz doyurur ama susatır.', ceket: 'Bavuldan çıktı. Çantanda oldukça gece daha az üşürsün.', sal: 'Taşıyorsun. Kıyıda sol tıkla ve suya bırak.', hamak: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', curuk: 'Bozulmuş. Yersen zehirlenirsin.', tutsu: 'Dumanda kurutulmuş et. Hiç bozulmaz.', sapka: 'Çantanda oldukça giyersin. Öğlen güneşinde vücudun daha az ısınır.', pelerin: 'Çantanda oldukça giyersin. Gece daha az üşürsün (ıslakken işe yaramaz).', sargi: 'Kanamayı durdurur, yaranın daha hızlı iyileşmesini sağlar.', ot: 'Eğrelti otlarından bulunur. Çiğnersen biraz iyi gelir, merhem yapılır.', merhem: 'Sağlığını artırır ve yaranın iyileşmesini çok hızlandırır.', ates: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', toplayici: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', aritici: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', barinak: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', kova: 'Elindeyken denize ya da su toplayıcıya git ve sol tıkla.', tuzlu: 'Tuzlu, içilmez. Su arıtıcıya dök.', temiz: 'İçilebilir. Elindeyken F ile iç, kova boşalır.', et: 'Çiğ yenirse az doyurur ve biraz hasta eder. Ateşte pişir.', pismis: 'Çok doyurur, sağlığı da biraz artırır.', cubuk: 'Üretimde kullanılır.', tas: 'Üretimde kullanılır.', yaprak: 'İp örmek ve yapılar için.', ip: 'Balta, su toplayıcı ve barınak için.', kutuk: 'Kamp ateşi ve barınak için.', ceviz: 'İçince susuzluğu giderir, biraz da doyurur.', meyve: 'Yiyince doyurur.', balta: 'Elindeyken ağaç kesebilirsin.' };
+const DESC = { ilkyardim: 'Uçaktan kalma. Kanamayı durdurur, yarayı temizleyip sarar, sağlığını artırır.', su: 'Uçaktan kalma kapalı şişe su.', kraker: 'Uçaktan kalma kraker. Biraz doyurur ama susatır.', ceket: 'Bavuldan çıktı. Giyince gece daha az üşürsün (ıslakken işe yaramaz). Pelerinle birlikte giyersen çok daha sıcak tutar.', sal: 'Taşıyorsun. Kıyıda sol tıkla ve suya bırak.', hamak: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', curuk: 'Bozulmuş. Yersen zehirlenirsin.', tutsu: 'Dumanda kurutulmuş et. Hiç bozulmaz.', sapka: 'Başına giy. Öğlen güneşinde vücudun daha az ısınır.', pelerin: 'Sırtına giy. Gece daha az üşürsün (ıslakken işe yaramaz).', sargi: 'Kanamayı durdurur, yaranın daha hızlı iyileşmesini sağlar.', ot: 'Eğrelti otlarından bulunur. Çiğnersen biraz iyi gelir, merhem yapılır.', merhem: 'Sağlığını artırır ve yaranın iyileşmesini çok hızlandırır.', ates: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', toplayici: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', aritici: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', barinak: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', kova: 'Elindeyken denize ya da su toplayıcıya git ve sol tıkla.', tuzlu: 'Tuzlu, içilmez. Su arıtıcıya dök.', temiz: 'İçilebilir. Elindeyken E ile iç, kova boşalır.', et: 'Çiğ yenirse az doyurur ve biraz hasta eder. Ateşte pişir.', pismis: 'Çok doyurur, sağlığı da biraz artırır.', cubuk: 'Üretimde kullanılır.', tas: 'Üretimde kullanılır.', yaprak: 'İp örmek ve yapılar için.', ip: 'Balta, su toplayıcı ve barınak için.', kutuk: 'Kamp ateşi ve barınak için.', ceviz: 'İçince susuzluğu giderir, biraz da doyurur.', meyve: 'Yiyince doyurur.', balta: 'Elindeyken ağaç kesebilirsin.' };
 function makeHeld(k) {
   const g = new T.Group(); const S_ = (c, r = .8) => new T.MeshStandardMaterial({ color: c, roughness: r });
   if (k === 'balta') { const h = new T.Mesh(new T.CylinderGeometry(.03, .035, .7, 6), new T.MeshStandardMaterial({ map: TEX.bark })); h.position.y = .2; const b = new T.Mesh(lumpy(.12, 1, .4, 5), new T.MeshStandardMaterial({ map: TEX.rock, color: '#bbb' })); b.scale.set(.45, 1.1, 1.4); b.position.set(0, .48, .1); const tie = new T.Mesh(new T.TorusGeometry(.05, .015, 5, 10), S_('#c9a46a')); tie.rotation.x = Math.PI / 2; tie.position.y = .44; g.add(h, b, tie); }
@@ -818,25 +821,51 @@ function select(k) {
   if (k && !(st.inv[k] > 0)) k = null;
   st.sel = k; if (me.av) setHeld(me.av, k); renderSlots(); if ($('bagP').style.display === 'grid') renderBag();
 }
+const WEAR = { sapka: 'bas', ceket: 'govde', pelerin: 'sirt' }, WSLOTS = [['bas', 'Baş'], ['govde', 'Gövde'], ['sirt', 'Sırt']];
+const ICAT = { saglik: ['ilkyardim', 'sargi', 'ot', 'merhem'], yemek: ['et', 'pismis', 'tutsu', 'meyve', 'kraker', 'curuk'], su: ['su', 'ceviz', 'kova', 'tuzlu', 'temiz'], alet: ['balta'], malzeme: ['cubuk', 'tas', 'yaprak', 'ip', 'kutuk'], yapi: ['ates', 'toplayici', 'aritici', 'barinak', 'hamak', 'sal'], kiyafet: ['sapka', 'pelerin', 'ceket'] };
+const BCATS = [['all', 'Tümü'], ['saglik', 'Sağlık'], ['yemek', 'Yemek'], ['su', 'Su'], ['alet', 'Aletler'], ['malzeme', 'Malzeme'], ['yapi', 'Yapılar'], ['kiyafet', 'Kıyafet']];
+let bagCat = 'all', bagSel = null;
+const useLabel = k => ['ceviz', 'temiz', 'tuzlu', 'su'].includes(k) ? 'İç' : k === 'ilkyardim' ? 'Kullan' : k === 'sargi' ? 'Sar' : k === 'merhem' ? 'Sür' : k === 'ot' ? 'Çiğne' : 'Ye';
+const wearBits = () => (st.wear.bas === 'sapka' ? 1 : 0) | (st.wear.sirt === 'pelerin' ? 2 : 0) | (st.wear.govde === 'ceket' ? 4 : 0);
+function wearItem(k) {
+  const sl = WEAR[k]; if (!sl || !(st.inv[k] > 0)) return;
+  const old = st.wear[sl]; if (old) st.inv[old] = (st.inv[old] || 0) + 1;
+  st.inv[k]--; st.wear[sl] = k; if (st.sel === k && !(st.inv[k] > 0)) select(null);
+  if (me.av) { playAct(me.av, 'pick'); lastAct = 'pick'; swingCount++; } sfx('ui'); toast(NAMES[k] + ' giydin'); dirty = true; renderSlots(); if ($('bagP').style.display === 'grid') renderBag();
+}
+function unwear(sl) {
+  const k = st.wear[sl]; if (!k) return; delete st.wear[sl]; st.inv[k] = (st.inv[k] || 0) + 1; bagSel = k;
+  sfx('ui'); toast(NAMES[k] + ' çıkardın, çantada'); dirty = true; renderSlots(); if ($('bagP').style.display === 'grid') renderBag();
+}
 function renderBag() {
+  const owned = ORDER.filter(k => st.inv[k] > 0), inCat = (k, c) => c === 'all' || (ICAT[c] || []).includes(k);
+  const cats = $('bcats'); cats.textContent = '';
+  for (const [id, nm] of BCATS) { const b = document.createElement('button'); b.className = bagCat === id ? 'on' : ''; b.innerHTML = `${nm}<span>${owned.filter(k => inCat(k, id)).length}</span>`; b.onclick = () => { bagCat = id; renderBag(); }; cats.append(b); }
+  const list = owned.filter(k => inCat(k, bagCat));
+  if (!list.includes(bagSel)) bagSel = list.includes(st.sel) ? st.sel : list[0] || null;
   const el = $('bagGrid'); el.textContent = '';
-  const owned = ORDER.filter(k => st.inv[k] > 0);
-  if (!owned.length) { el.innerHTML = '<p>Çantan boş. Yerden çubuk, taş ve yaprak toplayarak başla.</p>'; return; }
-  for (const k of owned) {
-    const d = document.createElement('div'); d.className = 'item' + (st.sel === k ? ' sel' : '');
-    const fr = PERISH[k] && st.fresh[k] !== undefined ? ` <em style="color:${st.fresh[k] < 90 ? '#c0392b' : '#2f8f5a'}">Bozulmaya ~${Math.max(1, Math.ceil(st.fresh[k] / 60))} dk${k === 'meyve' && st.inv.et ? ' (çiğ etle aynı çantada, hızlı bozuluyor)' : ''}</em>` : k === 'balta' ? ` <em>Sağlamlık %${Math.round(st.dur)}</em>` : '';
-    d.innerHTML = `${svg(k, 44)}<div><h3>${NAMES[k]} <span>×${st.inv[k]}</span></h3><p>${DESC[k]}${fr}</p></div>`;
-    const bx = document.createElement('div'); bx.className = 'acts';
-    const b1 = document.createElement('button'); b1.textContent = st.sel === k ? 'Elden bırak' : 'Ele al'; b1.onclick = () => select(st.sel === k ? null : k); bx.append(b1);
-    if (canUse(k)) { const b2 = document.createElement('button'); b2.className = 'eat'; b2.textContent = k === 'ceviz' || k === 'temiz' || k === 'tuzlu' || k === 'su' ? 'İç' : k === 'ilkyardim' ? 'Kullan' : k === 'sargi' ? 'Sar' : k === 'merhem' ? 'Sür' : k === 'ot' ? 'Çiğne' : 'Ye'; b2.onclick = () => { useItem(k); renderBag(); }; bx.append(b2); }
-    d.append(bx); el.append(d);
-  }
+  if (!list.length) el.innerHTML = `<p class="empty">${owned.length ? 'Bu kategoride eşyan yok.' : 'Çantan boş. Yerden çubuk, taş ve yaprak toplayarak başla.'}</p>`;
+  for (const k of list) { const t = document.createElement('button'); t.className = 'tile' + (k === bagSel ? ' sel' : '') + (st.sel === k ? ' held' : ''); t.innerHTML = `${svg(k, 44)}<span>${NAMES[k]}</span><b>×${st.inv[k]}</b>`; t.onclick = () => { bagSel = k; renderBag(); }; t.ondblclick = () => select(st.sel === k ? null : k); el.append(t); }
+  const d = $('bdet'); d.textContent = '';
+  const h = document.createElement('h4'); h.textContent = 'Üzerindekiler'; const w = document.createElement('div'); w.className = 'wear';
+  for (const [sl, nm] of WSLOTS) { const k = st.wear[sl], b = document.createElement('button'); b.className = k ? 'on' : ''; b.innerHTML = k ? `${svg(k, 34)}<span>${nm}</span><i>Çıkar</i>` : `<span style="height:34px;display:grid;place-items:center;font-size:22px;color:#c9bc9c">+</span><span>${nm}</span><i>boş</i>`; b.title = k ? NAMES[k] + ' (çıkarmak için dokun)' : nm + ' boş'; if (k) b.onclick = () => unwear(sl); w.append(b); }
+  d.append(h, w);
+  const k = bagSel; if (!k) return;
+  const fr = PERISH[k] && st.fresh[k] !== undefined ? ` <em style="color:${st.fresh[k] < 90 ? '#c0392b' : '#2f8f5a'}">Bozulmaya ~${Math.max(1, Math.ceil(st.fresh[k] / 60))} dk${k === 'meyve' && st.inv.et ? ' (çiğ etle aynı çantada, hızlı bozuluyor)' : ''}</em>` : k === 'balta' ? ` <em>Sağlamlık %${Math.round(st.dur)}</em>` : '';
+  const ci = BCATS.find(c => (ICAT[c[0]] || []).includes(k));
+  const info = document.createElement('div'); info.innerHTML = `<div class="big">${svg(k, 56)}<div><h3>${NAMES[k]} ×${st.inv[k]}</h3><div class="cat">${ci ? ci[1] : ''}</div></div></div><p style="margin-top:8px">${DESC[k]}${fr}</p>`; d.append(info);
+  const bb = document.createElement('div'); bb.className = 'bb';
+  if (WEAR[k]) { const b = document.createElement('button'); b.className = 'wr'; b.textContent = st.wear[WEAR[k]] ? 'Giy (üzerindekiyle değiştir)' : 'Giy'; b.onclick = () => wearItem(k); bb.append(b); }
+  const b1 = document.createElement('button'); b1.textContent = st.sel === k ? 'Elden bırak' : 'Ele al'; b1.onclick = () => select(st.sel === k ? null : k); bb.append(b1);
+  if (canUse(k)) { const b2 = document.createElement('button'); b2.className = 'eat'; b2.textContent = useLabel(k); b2.onclick = () => { useItem(k); renderBag(); }; bb.append(b2); }
+  const hint = document.createElement('div'); hint.className = 'hint'; hint.textContent = isTouch ? 'Elindeyken turuncu butonla da kullanabilirsin.' : 'Elindeyken E ile de kullanabilir ya da giyebilirsin.'; if (canUse(k) || WEAR[k]) bb.append(hint);
+  d.append(bb);
 }
 function openBag() { renderBag(); renderSlots(); $('bagP').style.display = 'grid'; }
 function closeBag() { $('bagP').style.display = 'none'; }
 
 /* ---------- game state ---------- */
-const st = { inv: {}, hp: 100, fd: 100, wt: 100, home: null, sel: null, order: null, tmp: 37, wet: 0, bleed: 0, wound: 0, band: 0, heal: 0, inf: 0, pois: 0, en: 100, dur: 100, fresh: {}, lore: [] };
+const st = { wear: {}, inv: {}, hp: 100, fd: 100, wt: 100, home: null, sel: null, order: null, tmp: 37, wet: 0, bleed: 0, wound: 0, band: 0, heal: 0, inf: 0, pois: 0, en: 100, dur: 100, fresh: {}, lore: [] };
 const BODY_KEYS = ['tmp', 'wet', 'bleed', 'wound', 'band', 'heal', 'inf', 'pois', 'en', 'dur'];
 const PERISH = { et: 300, pismis: 720, meyve: 540 };
 let spoilT = 0;
@@ -1000,9 +1029,15 @@ function makeAvatar(look, name) {
   scene.add(g);
   const hat = new T.Group(); { const hm = new T.MeshStandardMaterial({ color: '#e0c06a', roughness: .9 }); const br = new T.Mesh(new T.CylinderGeometry(.27, .28, .015, 20), hm); const cr = new T.Mesh(new T.CylinderGeometry(.1, .135, .11, 16), hm); cr.position.y = .06; const band = new T.Mesh(new T.CylinderGeometry(.137, .137, .025, 16), new T.MeshStandardMaterial({ color: '#8b5a2b' })); band.position.y = .02; hat.add(br, cr, band); hat.position.set(0, .11, -.01); hat.rotation.x = -.1; hat.visible = false; headG.add(hat); }
   const cape = new T.Mesh(new T.CylinderGeometry(.2, .32, .62, 12, 1, true, Math.PI * .55, Math.PI * .9), new T.MeshStandardMaterial({ map: TEX.leaves, color: '#6faa4c', side: T.DoubleSide, alphaTest: .3, roughness: .9 })); cape.position.set(0, 1.22, -.02); cape.visible = false; upper.add(cape);
+  const jacket = []; { const jm = new T.MeshStandardMaterial({ map: AVTEX.cloth || null, color: '#4d5462', roughness: .85, side: T.DoubleSide });
+    const sh = lathe(tPts.filter(([r, y]) => y < 1.53).map(([r, y]) => [r * 1.1 + .006, y]), jm, 22); sh.scale.z = torso.scale.z * 1.06; sh.position.y = -.035; upper.add(sh); jacket.push(sh);
+    const col = new T.Mesh(new T.TorusGeometry(F ? .075 : .085, .022, 6, 18), jm); col.rotation.x = Math.PI / 2 + .25; col.position.set(0, 1.5, -.005); upper.add(col); jacket.push(col);
+    for (const am of [armL, armR]) { const sl = new T.Mesh(new T.CylinderGeometry(F ? .066 : .076, F ? .052 : .06, .5, 14, 1, true), jm); sl.position.y = -.24; am.add(sl); jacket.push(sl); const cu = new T.Mesh(new T.TorusGeometry(F ? .05 : .058, .01, 5, 14), jm); cu.rotation.x = Math.PI / 2; cu.position.y = -.49; am.add(cu); jacket.push(cu); const sc = new T.Mesh(new T.SphereGeometry(F ? .066 : .08, 14, 10), jm); sc.scale.set(1, .95, .9); am.add(sc); jacket.push(sc); }
+    jacket.forEach(o => { o.visible = false; o.castShadow = true; }); }
   [belt].concat(g.children.filter(o => o.isMesh && o !== hips && o.position.y < 1 && o.position.y > .8)).forEach(o => hips.attach(o));
-  return { g, hips, legL, legR, armL, armR, headG, upper, hat, cape, lids, blink: 2 + Math.random() * 3, phase: 0, blob, cr: 0, spd: 0, idle: Math.random() * 9, act: null, look };
+  return { g, hips, jacket, legL, legR, armL, armR, headG, upper, hat, cape, lids, blink: 2 + Math.random() * 3, phase: 0, blob, cr: 0, spd: 0, idle: Math.random() * 9, act: null, look };
 }
+function applyWear(a, w) { if (!a || !a.hat) return; a.hat.visible = !!(w & 1); a.cape.visible = !!(w & 2); if (a.jacket) for (const m of a.jacket) m.visible = !!(w & 4); }
 function layDown(a, on, h, dt, reset) {
   a.lay = (a.lay || 0) + ((on ? 1 : 0) - (a.lay || 0)) * Math.min(1, dt * 4);
   const sw = a.swimOn ? a.swimT || 0 : 0, off = a.lay * h + sw * .95;
@@ -1587,7 +1622,7 @@ function startGuest(code) {
   p.on('error', e => { if (e.type === 'peer-unavailable') { setStatus('nohost'); } else if (!net.hostConn) setStatus('offline'); });
   p.on('disconnected', () => setTimeout(() => { if (!p.destroyed && p.disconnected) p.reconnect(); }, 3000));
 }
-function saveData() { return { order: st.order, sel: st.sel, inv: st.inv, hp: Math.round(st.hp), fd: Math.round(st.fd), wt: Math.round(st.wt), home: st.home, fresh: st.fresh, lore: st.lore, body: Object.fromEntries(BODY_KEYS.map(k => [k, +(+st[k]).toFixed(2)])), p: [+me.pos.x.toFixed(1), +me.pos.y.toFixed(1), +me.pos.z.toFixed(1)], ts: Date.now() }; }
+function saveData() { return { wear: st.wear, order: st.order, sel: st.sel, inv: st.inv, hp: Math.round(st.hp), fd: Math.round(st.fd), wt: Math.round(st.wt), home: st.home, fresh: st.fresh, lore: st.lore, body: Object.fromEntries(BODY_KEYS.map(k => [k, +(+st[k]).toFixed(2)])), p: [+me.pos.x.toFixed(1), +me.pos.y.toFixed(1), +me.pos.z.toFixed(1)], ts: Date.now() }; }
 function persist() { if (!dirty || !started) return; dirty = false; lsSet('ada_save_' + net.code, saveData()); upsertSave(net.code, { ch: myChar, host: net.host }); }
 addEventListener('visibilitychange', () => { if (document.hidden && started) { dirty = true; persist(); } });
 function applySave(s) {
@@ -1597,6 +1632,7 @@ function applySave(s) {
   st.order = Array.isArray(s.order) ? s.order.slice(0, 8) : null; st.inv = inv; st.sel = ORDER.includes(s.sel) && inv[s.sel] > 0 ? s.sel : null; ['hp', 'fd', 'wt'].forEach(k => { if (isFinite(s[k])) st[k] = Math.min(100, Math.max(10, +s[k])); });
   if (s.body && typeof s.body === 'object') for (const k of BODY_KEYS) if (isFinite(s.body[k])) st[k] = +s.body[k];
   st.tmp = Math.min(40, Math.max(34.5, st.tmp)); st.en = Math.max(15, Math.min(100, st.en)); st.dur = Math.max(1, Math.min(100, st.dur));
+  st.wear = {}; if (s.wear && typeof s.wear === 'object') { for (const [k, sl] of Object.entries(WEAR)) if (s.wear[sl] === k) st.wear[sl] = k; } else for (const k of ['sapka', 'pelerin']) if (st.inv[k] > 0) { st.inv[k]--; st.wear[WEAR[k]] = k; }
   st.lore = Array.isArray(s.lore) ? s.lore.filter(x => typeof x === 'string').slice(0, 20) : [];
   st.fresh = {}; if (s.fresh && typeof s.fresh === 'object') for (const k in PERISH) if (isFinite(s.fresh[k])) st.fresh[k] = Math.max(5, +s.fresh[k]);
   if (Array.isArray(s.home) && isFinite(s.home[0]) && isFinite(s.home[1])) st.home = [+s.home[0], +s.home[1]];
@@ -1608,7 +1644,7 @@ function upsertRemote(id, pr) {
   let r = remotes[id];
   const look = CHARS[pr.ch] || null, name = look ? look.name : String(pr.n || 'Arkadaş').slice(0, 16), color = look ? look.shirt : /^#[0-9a-f]{6}$/i.test(pr.c) ? pr.c : '#2bb3c0';
   if (!r || r.name !== name || r.color !== color) { if (r) scene.remove(r.av.g); r = remotes[id] = { av: makeAvatar(look || color, name), name, color, target: new T.Vector3(...pr.p), yaw: 0, speed: 0, sw: pr.sw }; r.av.g.position.copy(r.target); renderOnline(); }
-  r.target.set(...pr.p); r.yaw = +pr.r || 0; r.speed = +pr.v || 0; r.swim = !!pr.s; r.cr = !!pr.cr; r.sl = pr.sl === 2 ? 2 : pr.sl ? 1 : 0; setHeld(r.av, typeof pr.h === 'string' ? pr.h : null); r.av.hat.visible = !!(pr.w & 1); r.av.cape.visible = !!(pr.w & 2); r.seen = performance.now();
+  r.target.set(...pr.p); r.yaw = +pr.r || 0; r.speed = +pr.v || 0; r.swim = !!pr.s; r.cr = !!pr.cr; r.sl = pr.sl === 2 ? 2 : pr.sl ? 1 : 0; setHeld(r.av, typeof pr.h === 'string' ? pr.h : null); applyWear(r.av, +pr.w || 0); r.seen = performance.now();
   if (pr.sw !== r.sw) { if (r.sw !== undefined) playAct(r.av, ['pick', 'chop', 'reach', 'eat', 'hit'].includes(pr.an) ? pr.an : 'hit'); r.sw = pr.sw; }
 }
 function removeRemote(id) { const r = remotes[id]; if (r) { scene.remove(r.av.g); delete remotes[id]; renderOnline(); } }
@@ -1632,7 +1668,7 @@ let swingCount = 0, lastAct = 'hit', lastPres = 0, lastPresStr = '', lastPresSen
 function sendPresence(now) {
   if (now - lastPres < 80) return; lastPres = now;
   if (!(net.host ? net.conns.length : net.hostConn && net.hostConn.open)) return;
-  const d = { k: 'p', ch: myChar, sl: me.sleep ? (me.sleep === 'hamak' ? 2 : 1) : 0, w: (st.inv.sapka ? 1 : 0) | (st.inv.pelerin ? 2 : 0), id: net.peer && net.peer.id, n: myName, c: myColor, p: [+me.pos.x.toFixed(2), +me.pos.y.toFixed(2), +me.pos.z.toFixed(2)], r: +me.yaw.toFixed(2), v: +me.speed.toFixed(1), s: me.swim ? 1 : 0, cr: me.crouch || me.raft ? 1 : 0, sw: swingCount, an: lastAct, h: st.sel || 0 };
+  const d = { k: 'p', ch: myChar, sl: me.sleep ? (me.sleep === 'hamak' ? 2 : 1) : 0, w: wearBits(), id: net.peer && net.peer.id, n: myName, c: myColor, p: [+me.pos.x.toFixed(2), +me.pos.y.toFixed(2), +me.pos.z.toFixed(2)], r: +me.yaw.toFixed(2), v: +me.speed.toFixed(1), s: me.swim ? 1 : 0, cr: me.crouch || me.raft ? 1 : 0, sw: swingCount, an: lastAct, h: st.sel || 0 };
   const str = JSON.stringify(d); if (str === lastPresStr && now - lastPresSent < 1000) return; lastPresStr = str; lastPresSent = now;
   sendNet(d);
 }
@@ -1662,7 +1698,9 @@ function renderSlots() {
   st.order.forEach((k, i) => { if (i <= Math.max(last, 3)) el.append(slotEl(k, i)); });
   const bs = $('bagSlots'); if (bs) { bs.textContent = ''; st.order.forEach((k, i) => bs.append(slotEl(k, i, true))); }
 }
-function tapSlot(i) { const k = st.order[i]; if (!k || !(st.inv[k] > 0)) return; if (st.sel === k && canUse(k)) useItem(k); else select(st.sel === k ? null : k); }
+function tapSlot(i) { const k = st.order[i]; if (!k || !(st.inv[k] > 0)) return; select(st.sel === k ? null : k); }
+function useHeld() { if (canUse(st.sel)) { useItem(st.sel); return true; } if (WEAR[st.sel]) { wearItem(st.sel); return true; } return false; }
+function interact() { if (me.sleep) { wakeUp(); return; } if (target) act(); else useHeld(); }
 // drag a slot onto another to swap them (mouse and touch)
 let drag = null;
 function slotDown(e, i, b) {
@@ -1694,7 +1732,7 @@ function slotUp(e) {
 const CATS = [['all', 'Tümü'], ['saglik', 'Sağlık'], ['yemek', 'Yemek'], ['su', 'Su'], ['alet', 'Aletler'], ['barinak', 'Barınak'], ['kiyafet', 'Kıyafet'], ['tekne', 'Tekne']];
 let craftCat = 'all', craftSel = null;
 function recipeState(r) {
-  const owned = r.once && st.inv[r.give], far = r.near && !nearFire(), noAxe = r.sharpen && !st.inv.balta;
+  const owned = r.once && (st.inv[r.give] || Object.values(st.wear).includes(r.give)), far = r.near && !nearFire(), noAxe = r.sharpen && !st.inv.balta;
   return { owned, far, noAxe, ok: !owned && !far && !noAxe && has(r.need) };
 }
 function renderRecipes() {
@@ -1939,7 +1977,7 @@ function act() {
   if (me.sleep) { wakeUp(); return; }
   if (!started || dead || (me.av.act && me.av.act.t < .8)) return;
   const t = target;
-  if (!t && canUse(st.sel) && isTouch) { useItem(st.sel); return; }
+  if (!t && isTouch && (canUse(st.sel) || WEAR[st.sel])) { if (!(me.av.act && me.av.act.t < .8)) useHeld(); return; }
   if (t && t.place) { const k = t.place; if (placeBuild(k)) { st.inv[k]--; if (!(st.inv[k] > 0)) select(null); playAct(me.av, 'pick'); lastAct = 'pick'; swingCount++; sfx('craft'); toast(NAMES[k] + ' kuruldu'); dirty = true; renderSlots(); } return; }
   if (t && (t.sea || t.build || t.raft || t.lore || t.loot)) { if (t.raft) { resolveAct(t); return; } if (t.build && t.build.type !== 'ates') me.yaw = Math.atan2(t.build.x - me.pos.x, t.build.z - me.pos.z); playAct(me.av, 'pick'); lastAct = 'pick'; swingCount++; setTimeout(() => resolveAct(t), 330); return; }
   let type = 'hit';
@@ -2012,14 +2050,14 @@ addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
   keys[e.code] = true;
   if (!started) return;
-  if (e.code === 'KeyE' && !e.repeat) { if ($('panel').style.display === 'grid') closePanel(); $('bagP').style.display === 'grid' ? closeBag() : openBag(); }
+  if (e.code === 'KeyB' && !e.repeat) { if ($('panel').style.display === 'grid') closePanel(); $('bagP').style.display === 'grid' ? closeBag() : openBag(); }
+  if (e.code === 'KeyE' && !e.repeat && $('bagP').style.display !== 'grid' && $('panel').style.display !== 'grid' && $('setP').style.display !== 'grid') interact();
   if ((e.code === 'KeyR' || e.code === 'Tab') && !e.repeat) { e.preventDefault(); if ($('bagP').style.display === 'grid') closeBag(); $('panel').style.display === 'grid' ? closePanel() : openPanel(); }
   if (e.code === 'KeyC' && !e.repeat) me.crouch = !me.crouch;
   if (e.code === 'Escape') { if ($('loreP').style.display === 'grid') $('loreP').style.display = 'none'; else if ($('bagP').style.display === 'grid') closeBag(); else if ($('panel').style.display === 'grid') closePanel(); else $('setP').style.display = $('setP').style.display === 'grid' ? 'none' : 'grid'; }
   if (e.code === 'KeyZ' && !e.repeat) { me.sleep ? wakeUp() : startSleep(); }
   if (e.code === 'KeyG' && !e.repeat && target && target.build) pickUpBuild(target.build);
   if (/^Digit[1-8]$/.test(e.code)) tapSlot(+e.code.slice(5) - 1);
-  if (e.code === 'KeyF' && canUse(st.sel)) useItem(st.sel);
   if (e.code === 'Space') e.preventDefault();
 });
 addEventListener('keyup', e => keys[e.code] = false);
@@ -2276,8 +2314,8 @@ function body(dt, run) {
   if (!me.raft && (me.swim || getH(me.pos.x, me.pos.z) < -.6)) st.wet = 120;
   else st.wet = Math.max(0, st.wet - dt * (fire ? 4 : 1 + sunAmt * 1.5));
   const wet = st.wet > 0;
-  const heat = me.swim || shadeCache ? 0 : sunAmt * (st.inv.sapka ? .3 : .62);
-  const cold = night * .38 * ((st.inv.pelerin || st.inv.ceket) && !wet ? .4 : 1) + (wet ? .32 : 0) + (me.swim ? .2 : 0);
+  const heat = me.swim || shadeCache ? 0 : sunAmt * (st.wear.bas === 'sapka' ? .3 : .62);
+  const cold = night * .38 * (wet ? 1 : st.wear.govde === 'ceket' && st.wear.sirt === 'pelerin' ? .25 : st.wear.govde || st.wear.sirt ? .4 : 1) + (wet ? .32 : 0) + (me.swim ? .2 : 0);
   let target = 37 + heat * 4 - cold * 4 + (fire ? 2.2 : 0) + (st.inf > 30 ? 1.6 : 0);
   target = Math.min(40.6, Math.max(33.6, fire ? Math.max(target, 36.8) : target));
   st.tmp += (target - st.tmp) * Math.min(1, dt * .012);
@@ -2374,7 +2412,7 @@ function step(dt, now) {
   camera.position.lerp(new T.Vector3(cx, cy, cz), Math.min(1, dt * 14)); camera.lookAt(tgt);
   // survival
   if (!dead) {
-    const mult = body(dt, run); me.av.hat.visible = !!st.inv.sapka; me.av.cape.visible = !!st.inv.pelerin;
+    const mult = body(dt, run); applyWear(me.av, wearBits());
     st.fd = Math.max(0, st.fd - dt * (run ? .12 : .08) * (st.inf > 30 ? 1.3 : 1));
     st.wt = Math.max(0, st.wt - dt * (run ? .16 : .11) * (me.swim ? .5 : 1) * mult);
     if (st.fd <= 0 || st.wt <= 0) st.hp -= dt * .8;
@@ -2384,10 +2422,10 @@ function step(dt, now) {
   // target / prompt
   target = findTarget();
   const pt = promptText(target), pe = $('prompt');
-  if (pt) { pe.style.display = 'block'; pe.innerHTML = (isTouch ? '' : '<kbd>Sol tık</kbd>'); pe.append(pt); if (target.build && isDone(target.build) && !isTouch) { const k2 = document.createElement('kbd'); k2.textContent = 'G'; k2.style.marginLeft = '12px'; pe.append(k2, 'Taşı'); } } else pe.style.display = 'none';
+  if (pt) { pe.style.display = 'block'; pe.innerHTML = (isTouch ? '' : '<kbd>E</kbd>'); pe.append(pt); if (target.build && isDone(target.build) && !isTouch) { const k2 = document.createElement('kbd'); k2.textContent = 'G'; k2.style.marginLeft = '12px'; pe.append(k2, 'Taşı'); } } else if (!isTouch && (canUse(st.sel) || WEAR[st.sel])) { pe.style.display = 'block'; pe.innerHTML = '<kbd>E</kbd>'; pe.append(WEAR[st.sel] ? NAMES[st.sel] + ' giy' : useLabel(st.sel) + ': ' + NAMES[st.sel]); } else pe.style.display = 'none';
   $('tPick').style.display = target && target.build && isDone(target.build) ? '' : 'none';
   $('tCrouch').textContent = me.crouch ? 'Kalk' : 'Eğil';
-  $('tAct').textContent = target ? (target.animal ? 'Vur' : target.place ? 'Kur' : target.sea ? 'Doldur' : target.raft ? 'İn' : target.lore ? 'İncele' : target.loot ? 'Al' : target.build && !isDone(target.build) ? 'İnşa et' : target.build ? 'Kullan' : target.node.def.needs ? 'Kes' : 'Topla') : canUse(st.sel) ? (['ceviz', 'temiz', 'tuzlu', 'su'].includes(st.sel) ? 'İç' : st.sel === 'sargi' ? 'Sar' : st.sel === 'merhem' ? 'Sür' : 'Ye') : 'Vur';
+  $('tAct').textContent = target ? (target.animal ? 'Vur' : target.place ? 'Kur' : target.sea ? 'Doldur' : target.raft ? 'İn' : target.lore ? 'İncele' : target.loot ? 'Al' : target.build && !isDone(target.build) ? 'İnşa et' : target.build ? 'Kullan' : target.node.def.needs ? 'Kes' : 'Topla') : canUse(st.sel) ? useLabel(st.sel) : WEAR[st.sel] ? 'Giy' : 'Vur';
 }
 function angDiff(a, b) { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; }
 function setBar(id, v) { $(id).querySelector('b').style.width = Math.max(0, Math.min(100, v)) + '%'; }
