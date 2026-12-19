@@ -29,7 +29,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffd84a;outline-offse
 #online span{display:inline-flex;align-items:center;gap:5px;margin-left:6px}
 #online em{width:10px;height:10px;border-radius:50%;display:inline-block}
 #setBtn{background:var(--panel);border-radius:12px;padding:0 12px;min-height:36px;font-size:14px}
-.qrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 14px}.qrow button{background:#fff;color:var(--ink);border:2px solid #0d355022;font-weight:600}.qrow button.on{background:var(--sea);color:#fff;border-color:var(--sea)}
+.qrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 14px}.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px}.ctl>div{background:#fff;border-radius:14px;padding:10px 12px}.ctl h4{margin:0 0 6px;font-size:17px}.ctl dl{margin:0;display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:4px 10px;font-size:14px}.ctl dt{font-weight:600}.ctl dd{margin:0;color:#55606a}#setP .box{max-height:88vh}
+#devRow{grid-template-columns:1fr 1fr;margin:0 0 12px}#devLbl{font-size:14px;color:#3d4a52;margin-bottom:6px}.qrow button{background:#fff;color:var(--ink);border:2px solid #0d355022;font-weight:600}.qrow button.on{background:var(--sea);color:#fff;border-color:var(--sea)}
 #roomBtn{background:var(--panel);border-radius:12px;padding:0 12px;min-height:36px;font-size:14px}
 #prompt{left:50%;top:58%;transform:translateX(-50%);background:var(--panel);padding:8px 16px;border-radius:999px;font-size:16px;display:none;white-space:nowrap}
 #prompt kbd{background:var(--accent);color:#fff;border-radius:6px;padding:1px 7px;margin-right:6px;font:600 14px Fredoka}
@@ -103,10 +104,12 @@ body.touch #tbtns #craftBtn{width:60px;height:60px;border-radius:50%;padding:0;f
     <p>İkiniz, bir ada ve yeterince hindistan cevizi.</p>
     <input id="name" maxlength="16" placeholder="Adın" autocomplete="off">
     <div id="colors"></div>
+    <div id="devLbl"></div>
+    <div class="qrow" id="devRow"><button data-d="m">Mobil</button><button data-d="pc">Bilgisayar</button></div>
     <button id="go">Yeni oda kur</button>
     <div id="joinRow"><input id="code" maxlength="6" placeholder="Oda kodu" autocomplete="off" autocapitalize="characters"><button id="join">Katıl</button></div>
     <div id="loading">Yükleniyor…</div>
-    <div id="help">Bilgisayar: WASD yürü, fareyi sürükle bak, E topla, Boşluk zıpla, Shift koş, C üret, 1-8 eşya kullan.<br>Telefon: sol yarıda sürükleyerek yürü, sağ yarıda sürükleyerek bak.</div>
+    <div id="help"></div>
   </div>
 </div>
 
@@ -125,7 +128,7 @@ body.touch #tbtns #craftBtn{width:60px;height:60px;border-radius:50%;padding:0;f
 <div class="hud" id="toast"></div>
 <div class="hud" id="prompt"></div>
 <div class="hud" id="bottom"><div id="slots" style="display:flex;gap:inherit"></div><button id="craftBtn">Üret</button></div>
-<div class="hud" id="tbtns"><button id="tJump">Zıpla</button><button id="tAct">Topla</button></div>
+<div class="hud" id="tbtns"><button id="tCrouch">Eğil</button><button id="tJump">Zıpla</button><button id="tAct">Topla</button></div>
 <div id="stick"><div id="knob"></div></div>
 
 <div id="panel" role="dialog" aria-label="Üretim">
@@ -142,6 +145,32 @@ body.touch #tbtns #craftBtn{width:60px;height:60px;border-radius:50%;padding:0;f
     <p>Grafik kalitesi. Telefon ısınır ya da takılırsa Düşük'e al.</p>
     <div class="qrow" id="qrow"><button data-q="0">Düşük</button><button data-q="1">Orta</button><button data-q="2">Yüksek</button></div>
     <p id="qdesc"></p>
+    <h3 style="margin:4px 0 8px;font-size:20px">Cihaz</h3>
+    <div class="qrow" id="devRow2" style="grid-template-columns:1fr 1fr"><button data-d="m">Mobil</button><button data-d="pc">Bilgisayar</button></div>
+    <h3 style="margin:4px 0 8px;font-size:20px">Kontroller</h3>
+    <div class="ctl">
+      <div><h4>Mobil</h4><dl>
+        <dt>Yürü</dt><dd>Ekranın sol yarısında parmağını sürükle (sona kadar itince koşarsın)</dd>
+        <dt>Etrafa bak</dt><dd>Sağ yarıda sürükle</dd>
+        <dt>Yakınlaş</dt><dd>İki parmakla sıkıştır</dd>
+        <dt>Topla / Kes / Kullan</dt><dd>Turuncu büyük buton</dd>
+        <dt>Zıpla</dt><dd>Zıpla butonu</dd>
+        <dt>Eğil / Kalk</dt><dd>Eğil butonu</dd>
+        <dt>Üret</dt><dd>Üret butonu</dd>
+        <dt>Ye / İç</dt><dd>Alttaki yeşil çerçeveli eşyaya dokun</dd>
+      </dl></div>
+      <div><h4>Bilgisayar</h4><dl>
+        <dt>Yürü</dt><dd>W A S D ya da ok tuşları</dd>
+        <dt>Koş</dt><dd>Shift</dd>
+        <dt>Etrafa bak</dt><dd>Fareyle tıklayıp sürükle</dd>
+        <dt>Yakınlaş</dt><dd>Fare tekerleği</dd>
+        <dt>Topla / Kes / Kullan</dt><dd>E</dd>
+        <dt>Zıpla</dt><dd>Boşluk</dd>
+        <dt>Eğil / Kalk</dt><dd>C</dd>
+        <dt>Üret</dt><dd>Q ya da Tab</dd>
+        <dt>Ye / İç</dt><dd>1-8 ya da eşyaya tıkla</dd>
+      </dl></div>
+    </div>
     <button id="closeS" class="closeX">Kapat</button>
   </div>
 </div>
@@ -185,13 +214,20 @@ function getH(x, z) {
 }
 
 /* ---------- renderer / scene ---------- */
-const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
-if (isTouch) { document.body.classList.add('touch'); $('tbtns').prepend($('craftBtn')); }
+const detTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window || navigator.maxTouchPoints > 1 && !matchMedia('(pointer:fine)').matches;
+let isTouch = (() => { try { const v = localStorage.getItem('ada_device'); if (v === 'm') return true; if (v === 'pc') return false; } catch { } return detTouch; })();
+function setDevice(m) {
+  isTouch = m; try { localStorage.setItem('ada_device', m ? 'm' : 'pc'); } catch { }
+  document.body.classList.toggle('touch', m);
+  if (m) $('tbtns').prepend($('craftBtn')); else $('bottom').append($('craftBtn'));
+  document.querySelectorAll('#devRow button,#devRow2 button').forEach(b => b.className = (b.dataset.d === 'm') === m ? 'on' : '');
+  $('help').textContent = m ? 'Sol yarıda parmağını sürükleyerek yürü, sağ yarıda sürükleyerek etrafa bak. İki parmakla yakınlaş.' : 'WASD yürü, fareyle sürükleyip bak, E topla, Boşluk zıpla, C eğil, Shift koş, Q üret.';
+}
 const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 1.5 : 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, detTouch ? 1.5 : 2));
 renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = isTouch ? T.PCFShadowMap : T.PCFSoftShadowMap;
+renderer.shadowMap.type = detTouch ? T.PCFShadowMap : T.PCFSoftShadowMap;
 $('view').appendChild(renderer.domElement);
 const scene = new T.Scene();
 const U = { time: { value: 0 } }; // shared shader time
@@ -199,7 +235,7 @@ scene.fog = new T.Fog('#bfe6f5', 90, 340);
 const camera = new T.PerspectiveCamera(55, 1, 0.1, 900);
 const hemi = new T.HemisphereLight('#cfeeff', '#d9c48f', 1.1); scene.add(hemi);
 const sun = new T.DirectionalLight('#fff1d0', 2.4); scene.add(sun); scene.add(sun.target);
-sun.castShadow = true; sun.shadow.mapSize.set(isTouch ? 1024 : 2048, isTouch ? 1024 : 2048);
+sun.castShadow = true; sun.shadow.mapSize.set(detTouch ? 1024 : 2048, detTouch ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -28, right: 28, top: 28, bottom: -28, near: 1, far: 200 });
 sun.shadow.bias = -0.0008; sun.shadow.normalBias = .04;
 
@@ -392,7 +428,7 @@ for (const [type, def] of Object.entries(TYPES)) {
     list.push(o); nodes.push(o);
     if (def.col) colliders.push({ x, z, r: def.col * o.s, node: def.item ? o : null });
   }
-  const m = new T.InstancedMesh(GEO[type], VEG[type] ? VMAT : MAT, list.length); m.castShadow = !isTouch || type === 'palm' || type === 'pine' || type === 'rock'; m.receiveShadow = true;
+  const m = new T.InstancedMesh(GEO[type], VEG[type] ? VMAT : MAT, list.length); m.castShadow = !detTouch || type === 'palm' || type === 'pine' || type === 'rock'; m.receiveShadow = true;
   const tint = new T.Color(); list.forEach((o, i) => { tint.setRGB(1, 1, 1).offsetHSL((rnd() - .5) * .03, 0, (rnd() - .5) * .12); m.setColorAt(i, tint); });
   let f = null; if (def.fruit) { f = new T.InstancedMesh(GEO[def.fruit], MAT, list.length); scene.add(f); }
   inst[type] = { m, f, list }; scene.add(m);
@@ -494,7 +530,7 @@ function makeAvatar(color, name) {
   const skin = L('#f2c594'), cloth = L(color), shorts = L(new T.Color(color).multiplyScalar(.45).offsetHSL(0, -.2, .05)), hairM = L('#3b2a20'), shoe = L('#4a3426'), black = new T.MeshBasicMaterial({ color: '#1b1b1b' }), white = new T.MeshBasicMaterial({ color: '#ffffff' });
   const add = (geo, m, x, y, z, p = g) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); p.add(o); return o; };
   const torso = add(new T.CapsuleGeometry(.26, .34, 4, 10), cloth, 0, 1.16, 0); torso.scale.z = .78;
-  add(new T.CylinderGeometry(.265, .28, .26, 10), shorts, 0, .86, 0).scale.z = .8;
+  const hips = add(new T.CylinderGeometry(.265, .28, .26, 10), shorts, 0, .86, 0); hips.scale.z = .8;
   const headG = new T.Group(); headG.position.y = 1.74; g.add(headG);
   add(new T.SphereGeometry(.3, 14, 12), skin, 0, .05, 0, headG);
   const hair = add(new T.SphereGeometry(.318, 14, 10, 0, Math.PI * 2, 0, Math.PI * .52), hairM, 0, .06, -.02, headG); hair.rotation.x = -.25;
@@ -506,14 +542,18 @@ function makeAvatar(color, name) {
   const armL = limb(-.36, 1.38, .42, .075, skin), armR = limb(.36, 1.38, .42, .075, skin);
   for (const a of [armL, armR]) add(new T.CylinderGeometry(.1, .095, .2, 8), cloth, 0, -.06, 0, a);
   armL.rotation.z = -.12; armR.rotation.z = .12;
+  const upper = new T.Group(); g.add(upper); [torso, hips, headG, armL, armR].forEach(o => upper.attach(o));
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   const blob = new T.Mesh(new T.CircleGeometry(.45, 16), new T.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .18, depthWrite: false })); blob.rotation.x = -Math.PI / 2; blob.position.y = .04; g.add(blob);
   const tool = new T.Group(); { const h = new T.Mesh(new T.CylinderGeometry(.035, .04, .7, 6), L('#9a6a3a')); const b = new T.Mesh(new T.DodecahedronGeometry(.13, 0), L('#9aa0a0', true)); b.scale.set(.5, 1.2, 1.3); b.position.set(0, .3, .1); tool.add(h, b); tool.position.set(0, -.62, .15); tool.rotation.x = Math.PI / 2; tool.visible = false; armR.add(tool); }
   if (name) { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d'); x.font = '600 34px Fredoka, sans-serif'; x.textAlign = 'center'; x.fillStyle = 'rgba(13,33,48,.7)'; const w = Math.min(250, x.measureText(name).width + 30); x.beginPath(); x.roundRect?.(128 - w / 2, 8, w, 48, 22); x.fill(); x.fillStyle = '#fff'; x.fillText(name, 128, 44); const label = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false })); label.scale.set(1.3, .325, 1); label.position.y = 2.4; g.add(label); }
   scene.add(g);
-  return { g, legL, legR, armL, armR, tool, headG, phase: 0, swing: 0, blob };
+  return { g, legL, legR, armL, armR, tool, headG, upper, phase: 0, swing: 0, blob, cr: 0 };
 }
-function animateAvatar(a, speed, dt, swimming) {
+function animateAvatar(a, speed, dt, swimming, crouch) {
+  a.cr += ((crouch && !swimming ? 1 : 0) - a.cr) * Math.min(1, dt * 10);
+  a.upper.position.y = -.34 * a.cr; a.upper.rotation.x = .22 * a.cr;
+  for (const l of [a.legL, a.legR]) { l.position.y = .82 - .34 * a.cr; l.scale.y = 1 - .42 * a.cr; }
   a.phase += dt * Math.max(speed, .6) * 2.2;
   const amt = Math.min(1, speed / 4), s = Math.sin(a.phase) * amt * .8;
   a.legL.rotation.x = s; a.legR.rotation.x = -s; a.armL.rotation.x = -s * .8;
@@ -525,7 +565,7 @@ function animateAvatar(a, speed, dt, swimming) {
 }
 
 /* ---------- player ---------- */
-const me = { pos: SPAWN.clone(), vel: new T.Vector3(), yaw: 0, onGround: false, swim: false, speed: 0, av: null };
+const me = { pos: SPAWN.clone(), vel: new T.Vector3(), yaw: 0, onGround: false, swim: false, speed: 0, av: null, crouch: false };
 let camYaw = Math.atan2(SPAWN.x, SPAWN.z), camPitch = .38, camDist = 8;
 const keys = {};
 const input = { x: 0, z: 0 };
@@ -668,7 +708,7 @@ function upsertRemote(id, pr) {
   let r = remotes[id];
   const name = String(pr.n || 'Arkadaş').slice(0, 16), color = /^#[0-9a-f]{6}$/i.test(pr.c) ? pr.c : '#2bb3c0';
   if (!r || r.name !== name || r.color !== color) { if (r) scene.remove(r.av.g); r = remotes[id] = { av: makeAvatar(color, name), name, color, target: new T.Vector3(...pr.p), yaw: 0, speed: 0, sw: pr.sw }; r.av.g.position.copy(r.target); renderOnline(); }
-  r.target.set(...pr.p); r.yaw = +pr.r || 0; r.speed = +pr.v || 0; r.swim = !!pr.s; r.av.tool.visible = !!pr.t; r.seen = performance.now();
+  r.target.set(...pr.p); r.yaw = +pr.r || 0; r.speed = +pr.v || 0; r.swim = !!pr.s; r.cr = !!pr.cr; r.av.tool.visible = !!pr.t; r.seen = performance.now();
   if (pr.sw !== r.sw) { r.sw = pr.sw; r.av.swing = 1; }
 }
 function removeRemote(id) { const r = remotes[id]; if (r) { scene.remove(r.av.g); delete remotes[id]; renderOnline(); } }
@@ -692,7 +732,7 @@ let swingCount = 0, lastPres = 0, lastPresStr = '', lastPresSent = 0;
 function sendPresence(now) {
   if (now - lastPres < 80) return; lastPres = now;
   if (!(net.host ? net.conns.length : net.hostConn && net.hostConn.open)) return;
-  const d = { k: 'p', id: net.peer && net.peer.id, n: myName, c: myColor, p: [+me.pos.x.toFixed(2), +me.pos.y.toFixed(2), +me.pos.z.toFixed(2)], r: +me.yaw.toFixed(2), v: +me.speed.toFixed(1), s: me.swim ? 1 : 0, sw: swingCount, t: st.inv.balta ? 1 : 0 };
+  const d = { k: 'p', id: net.peer && net.peer.id, n: myName, c: myColor, p: [+me.pos.x.toFixed(2), +me.pos.y.toFixed(2), +me.pos.z.toFixed(2)], r: +me.yaw.toFixed(2), v: +me.speed.toFixed(1), s: me.swim ? 1 : 0, cr: me.crouch ? 1 : 0, sw: swingCount, t: st.inv.balta ? 1 : 0 };
   const str = JSON.stringify(d); if (str === lastPresStr && now - lastPresSent < 1000) return; lastPresStr = str; lastPresSent = now;
   sendNet(d);
 }
@@ -786,7 +826,8 @@ addEventListener('keydown', e => {
   keys[e.code] = true;
   if (!started) return;
   if (e.code === 'KeyE') act();
-  if (e.code === 'KeyC' || e.code === 'Tab') { e.preventDefault(); $('panel').style.display === 'grid' ? closePanel() : openPanel(); }
+  if (e.code === 'KeyQ' || e.code === 'Tab') { e.preventDefault(); $('panel').style.display === 'grid' ? closePanel() : openPanel(); }
+  if (e.code === 'KeyC' && !e.repeat) me.crouch = !me.crouch;
   if (e.code === 'Escape') { closePanel(); $('setP').style.display = 'none'; }
   if (/^Digit[1-8]$/.test(e.code)) { const owned = ORDER.filter(k => st.inv[k] > 0); const k = ORDER[+e.code.slice(5) - 1]; if (k && st.inv[k]) useItem(k); }
   if (e.code === 'Space') e.preventDefault();
@@ -794,7 +835,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => keys[e.code] = false);
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 const cvs = renderer.domElement;
-let look = null, stick = null;
+let look = null, stick = null, pinch = null;
 cvs.addEventListener('pointerdown', e => {
   if (!started) return;
   cvs.setPointerCapture?.(e.pointerId);
@@ -802,11 +843,17 @@ cvs.addEventListener('pointerdown', e => {
     stick = { id: e.pointerId, x: e.clientX, y: e.clientY };
     const s = $('stick'); s.style.display = 'block'; s.style.left = (e.clientX - 60) + 'px'; s.style.top = (e.clientY - 60) + 'px'; $('knob').style.transform = '';
   } else if (!look) look = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  else if (e.pointerType === 'touch' && !pinch) pinch = { id: e.pointerId, x: e.clientX, y: e.clientY };
 });
 cvs.addEventListener('pointermove', e => {
   if (stick && e.pointerId === stick.id) {
     let dx = e.clientX - stick.x, dy = e.clientY - stick.y; const l = Math.hypot(dx, dy), m = 50; if (l > m) { dx *= m / l; dy *= m / l; }
     $('knob').style.transform = `translate(${dx}px,${dy}px)`; input.x = dx / m; input.z = -dy / m; input.run = l > 46;
+  } else if (pinch && look && (e.pointerId === pinch.id || e.pointerId === look.id)) {
+    const d0 = Math.hypot(pinch.x - look.x, pinch.y - look.y);
+    const p = e.pointerId === pinch.id ? pinch : look; p.x = e.clientX; p.y = e.clientY;
+    const d1 = Math.hypot(pinch.x - look.x, pinch.y - look.y);
+    if (d0 > 10 && d1 > 10) camDist = Math.min(14, Math.max(3.5, camDist * d0 / d1));
   } else if (look && e.pointerId === look.id) {
     const k = e.pointerType === 'touch' ? .007 : .005;
     camYaw -= (e.clientX - look.x) * k; camPitch = Math.min(1.3, Math.max(-.2, camPitch + (e.clientY - look.y) * k));
@@ -815,13 +862,15 @@ cvs.addEventListener('pointermove', e => {
 });
 function endPtr(e) {
   if (stick && e.pointerId === stick.id) { stick = null; input.x = input.z = 0; input.run = false; $('stick').style.display = 'none'; }
-  if (look && e.pointerId === look.id) look = null;
+  if (pinch && e.pointerId === pinch.id) pinch = null;
+  if (look && e.pointerId === look.id) { look = pinch; pinch = null; }
 }
 cvs.addEventListener('pointerup', endPtr); cvs.addEventListener('pointercancel', endPtr);
 cvs.addEventListener('wheel', e => { camDist = Math.min(14, Math.max(3.5, camDist + e.deltaY * .01)); e.preventDefault(); }, { passive: false });
 cvs.addEventListener('contextmenu', e => e.preventDefault());
 $('tAct').addEventListener('pointerdown', e => { e.preventDefault(); act(); });
-$('tJump').addEventListener('pointerdown', e => { e.preventDefault(); input.jump = true; });
+$('tJump').addEventListener('pointerdown', e => { e.preventDefault(); if (me.crouch) me.crouch = false; else input.jump = true; });
+$('tCrouch').addEventListener('pointerdown', e => { e.preventDefault(); me.crouch = !me.crouch; });
 
 /* ---------- start screen ---------- */
 let started = false, dead = false;
@@ -844,6 +893,9 @@ function begin(asHost, code) {
   try { if (isTouch) document.documentElement.requestFullscreen?.().catch(() => { }); } catch { }
 }
 const ALPH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+$('devLbl').textContent = (detTouch ? 'Telefon ya da tablet algılandı.' : 'Bilgisayar algılandı.') + ' Yanlışsa değiştir:';
+$('devRow2').onclick = $('devRow').onclick = e => { const b = e.target.closest('button'); if (b) setDevice(b.dataset.d === 'm'); };
+setDevice(isTouch);
 const myRoom = (lsGet('ada_profile') || {}).host || Array.from(crypto.getRandomValues(new Uint8Array(5)), b => ALPH[b % ALPH.length]).join('');
 $('go').textContent = (lsGet('ada_profile') || {}).host ? 'Kendi adamı aç (' + myRoom + ')' : 'Yeni ada kur';
 $('go').onclick = () => begin(true, myRoom);
@@ -865,7 +917,7 @@ $('revive').onclick = () => {
 
 /* ---------- graphics quality ---------- */
 const QDESC = ['Gölge yok, az çimen, düşük çözünürlük. En akıcı.', 'Gölgeler ve çimenler açık, orta çözünürlük.', 'Yumuşak gölgeler, tüm çimenler, tam çözünürlük.'];
-let quality = lsGet('ada_quality'); if (![0, 1, 2].includes(quality)) quality = isTouch ? 1 : 2;
+let quality = lsGet('ada_quality'); if (![0, 1, 2].includes(quality)) quality = detTouch ? 1 : 2;
 function applyQuality(q) {
   quality = q; lsSet('ada_quality', q);
   renderer.setPixelRatio(q === 0 ? Math.min(devicePixelRatio, 1) : q === 1 ? Math.min(devicePixelRatio, 1.5) : Math.min(devicePixelRatio, 2));
@@ -920,7 +972,7 @@ function updateSky() {
   waterU.sunDir.value.copy(lightDir); waterU.sunCol.value.copy(sun.color); waterU.skyCol.value.copy(cHor).lerp(cTop, .4); waterU.fogCol.value.copy(cHor); waterU.day.value = .25 + .75 * d.day;
   $('clock').textContent = d.day > .6 ? 'Gündüz' : d.day > .15 ? (Math.cos(d.a) < 0 ? 'Akşam' : 'Gün doğuyor') : 'Gece';
   glowAmt = 1 - d.day * .65;
-  for (const l of fireLights) l.intensity = (isTouch ? 6 : 8) * (1 - d.day) + 2;
+  for (const l of fireLights) l.intensity = (detTouch ? 6 : 8) * (1 - d.day) + 2;
   return d;
 }
 const tmpV2 = new T.Vector3(); let glowAmt = 1;
@@ -938,7 +990,8 @@ function step(dt, now) {
   const ground = getH(me.pos.x, me.pos.z);
   me.swim = ground < -1.25;
   const tired = st.fd < 5 || st.wt < 5;
-  const spd = me.swim ? 3 : (run && !tired ? 7.5 : 4.5);
+  if (me.swim) me.crouch = false;
+  const spd = me.swim ? 3 : me.crouch ? 2.2 : (run && !tired ? 7.5 : 4.5);
   const ml = Math.hypot(mx, mz);
   if (ml > .05) { me.yaw = Math.atan2(mx, mz); }
   me.pos.x += mx * spd * dt; me.pos.z += mz * spd * dt;
@@ -953,7 +1006,7 @@ function step(dt, now) {
   const g2 = getH(me.pos.x, me.pos.z);
   if (me.swim) { me.vel.y = 0; me.pos.y += (-1.05 + Math.sin(now / 500) * .05 - me.pos.y) * Math.min(1, dt * 6); me.onGround = false; }
   else {
-    if ((keys.Space || input.jump) && me.onGround) { me.vel.y = 7.5; me.onGround = false; }
+    if ((keys.Space || input.jump) && me.onGround) { if (me.crouch) { if (keys.Space) me.crouch = false; } else { me.vel.y = 7.5; me.onGround = false; } }
     me.vel.y -= 22 * dt; me.pos.y += me.vel.y * dt;
     if (me.pos.y <= g2) { me.pos.y = g2; me.vel.y = 0; me.onGround = true; }
     else if (me.onGround && me.pos.y - g2 < .45 && me.vel.y <= 0) { me.pos.y = g2; me.vel.y = 0; }
@@ -963,15 +1016,15 @@ function step(dt, now) {
   // avatar
   me.av.g.position.copy(me.pos); me.av.g.rotation.y += angDiff(me.av.g.rotation.y, me.yaw) * Math.min(1, dt * 12);
   me.av.tool.visible = !!st.inv.balta;
-  animateAvatar(me.av, me.speed, dt, me.swim);
+  animateAvatar(me.av, me.speed, dt, me.swim, me.crouch);
   // remotes
   for (const k in remotes) {
     const r = remotes[k], g = r.av.g;
     g.position.lerp(r.target, Math.min(1, dt * 10)); g.rotation.y += angDiff(g.rotation.y, r.yaw) * Math.min(1, dt * 10);
-    animateAvatar(r.av, r.speed, dt, r.swim);
+    animateAvatar(r.av, r.speed, dt, r.swim, r.cr);
   }
   // camera
-  const tgt = tmpV.set(me.pos.x, me.pos.y + 1.6, me.pos.z);
+  const tgt = tmpV.set(me.pos.x, me.pos.y + 1.6 - .4 * me.av.cr, me.pos.z);
   const cp = Math.cos(camPitch);
   let cx = tgt.x + Math.sin(camYaw) * cp * camDist, cz = tgt.z + Math.cos(camYaw) * cp * camDist, cy = tgt.y + Math.sin(camPitch) * camDist;
   cy = Math.max(cy, getH(cx, cz) + .6, .4);
@@ -988,6 +1041,7 @@ function step(dt, now) {
   target = findTarget();
   const pt = promptText(target), pe = $('prompt');
   if (pt) { pe.style.display = 'block'; pe.innerHTML = (isTouch ? '' : '<kbd>E</kbd>') ; pe.append(pt); } else pe.style.display = 'none';
+  $('tCrouch').textContent = me.crouch ? 'Kalk' : 'Eğil';
   $('tAct').textContent = target ? (target.build ? 'Kullan' : target.node.def.needs ? 'Kes' : 'Topla') : 'Vur';
 }
 function angDiff(a, b) { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; }
