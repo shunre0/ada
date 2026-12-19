@@ -986,7 +986,9 @@ function makeAvatar(look, name) {
     const up = add(new T.CapsuleGeometry(.042, .12, 4, 10), shoe, 0, -.37, .045, kn); up.rotation.x = Math.PI / 2; up.scale.set(F ? .92 : 1.05, 1, .75);
     const so = add(new T.BoxGeometry(F ? .075 : .088, .02, .22), sole, 0, -.405, .045, kn);
     for (let i = 0; i < 3; i++) add(new T.BoxGeometry(.04, .004, .006), M('#f0ece4', .6), 0, -.34, .05 + i * .025, kn);
-    p.knee = kn; return p;
+    const an = new T.Group(); an.position.set(0, -.37, 0); kn.add(an);
+    kn.children.filter(o => o.isMesh && o.position.y < -.33 && o.position.z > .02).forEach(o => an.attach(o));
+    kn.ankle = an; p.knee = kn; return p;
   };
   const legL = leg(-1), legR = leg(1);
   const upper = new T.Group(); g.add(upper); [torso, neck, headG, armL, armR].forEach(o => upper.attach(o));
@@ -998,7 +1000,8 @@ function makeAvatar(look, name) {
   scene.add(g);
   const hat = new T.Group(); { const hm = new T.MeshStandardMaterial({ color: '#e0c06a', roughness: .9 }); const br = new T.Mesh(new T.CylinderGeometry(.27, .28, .015, 20), hm); const cr = new T.Mesh(new T.CylinderGeometry(.1, .135, .11, 16), hm); cr.position.y = .06; const band = new T.Mesh(new T.CylinderGeometry(.137, .137, .025, 16), new T.MeshStandardMaterial({ color: '#8b5a2b' })); band.position.y = .02; hat.add(br, cr, band); hat.position.set(0, .11, -.01); hat.rotation.x = -.1; hat.visible = false; headG.add(hat); }
   const cape = new T.Mesh(new T.CylinderGeometry(.2, .32, .62, 12, 1, true, Math.PI * .55, Math.PI * .9), new T.MeshStandardMaterial({ map: TEX.leaves, color: '#6faa4c', side: T.DoubleSide, alphaTest: .3, roughness: .9 })); cape.position.set(0, 1.22, -.02); cape.visible = false; upper.add(cape);
-  return { g, legL, legR, armL, armR, headG, upper, hat, cape, lids, blink: 2 + Math.random() * 3, phase: 0, blob, cr: 0, spd: 0, idle: Math.random() * 9, act: null, look };
+  [belt].concat(g.children.filter(o => o.isMesh && o !== hips && o.position.y < 1 && o.position.y > .8)).forEach(o => hips.attach(o));
+  return { g, hips, legL, legR, armL, armR, headG, upper, hat, cape, lids, blink: 2 + Math.random() * 3, phase: 0, blob, cr: 0, spd: 0, idle: Math.random() * 9, act: null, look };
 }
 function layDown(a, on, h, dt, reset) {
   a.lay = (a.lay || 0) + ((on ? 1 : 0) - (a.lay || 0)) * Math.min(1, dt * 4);
@@ -1048,8 +1051,10 @@ function animateAvatar(a, speed, dt, swimming, crouch) {
   }
   const L = (o, v) => o.rotation.x += (v - o.rotation.x) * Math.min(1, dt * 18);
   const cs = 1 - .55 * a.cr;
-  for (const [l, h, kn] of [[a.legL, hipL, kneeL], [a.legR, hipR, kneeR]]) { l.position.y = .82 - .34 * a.cr; l.scale.y = 1; L(l, h * cs - 1.0 * a.cr); L(l.knee, kn * cs + 2.0 * a.cr); }
-  a.upper.position.y = upY; L(a.upper, upRX); a.upper.rotation.y = upRY;
+  for (const [l, h, kn] of [[a.legL, hipL, kneeL], [a.legR, hipR, kneeR]]) { l.position.y = .82 - .34 * a.cr; l.scale.y = 1; L(l, h * cs - 1.0 * a.cr); L(l.knee, kn * cs + 2.0 * a.cr); if (l.knee.ankle) l.knee.ankle.rotation.x = -(l.rotation.x + l.knee.rotation.x) * a.cr; }
+  L(a.upper, upRX); a.upper.rotation.y = upRY;
+  { const P = .9, rx = a.upper.rotation.x; a.upper.position.y = upY + P * (1 - Math.cos(rx)); a.upper.position.z = -P * Math.sin(rx); } // bend at the hips, not the feet
+  if (a.hips) a.hips.position.y = -.34 * a.cr;
   a.upper.scale.set(1 + breathe, 1 + breathe, 1 + breathe);
   if (a.held && !a.act) armRX -= .3;
   L(a.armL, armLX); L(a.armR, armRX); a.armL.rotation.z = armLZ; a.armR.rotation.z = armRZ;
@@ -1247,7 +1252,7 @@ const TRACKS = {
   ex1: [[0, -.75, 1.4, PI_, 'sit'], [16.8, -.75, 1.4, PI_, 'stand'], [17.4, 0, 1.8, 'a', 'stand'], [18.6, .9, 4.35, 0, 'stand'], [19.6, .9, 4.35, 0, 'stand'], [21, -1.35, 4.1, 'a', 'stand'], [21.1, -1.35, 4.1, 0, 'gone']],
   ex2: [[0, .75, 1.4, PI_, 'sit'], [17.1, .75, 1.4, PI_, 'stand'], [17.8, 0, 2.2, 'a', 'stand'], [19.2, .6, 4.6, 0, 'stand'], [20.2, .6, 4.6, 0, 'stand'], [22, -1.35, 4.0, 'a', 'stand'], [22.1, -1.35, 4.0, 0, 'gone']],
 };
-const ACTS = [[18.7, 'ex1', 'reach', 0], [19.3, 'ex2', 'reach', 1], [20.3, 'maya', 'reach', 2], [20.5, 'liam', 'reach', 3], [26, 'ethan', 'reach'], [30.5, 'liam', 'hit', 4], [31, 'maya', 'reach', 5]];
+const ACTS = [[18.7, 'ex1', 'reach', 0], [19.3, 'ex2', 'reach', 1], [20.3, 'maya', 'reach', 2], [20.5, 'liam', 'reach', 3], [25.6, 'liam', 'reach', 4], [26, 'ethan', 'reach'], [30.5, 'liam', 'hit'], [31, 'maya', 'reach', 5]];
 function cabinBuild() {
   const g = new T.Group(); g.position.copy(CAB);
   const E = (c, e = .45, r = .8, o = {}) => new T.MeshStandardMaterial(Object.assign({ color: c, emissive: new T.Color(c).multiplyScalar(e), roughness: r }, o));
@@ -1270,7 +1275,7 @@ function cabinBuild() {
   const door = new T.Mesh(new T.BoxGeometry(.08, 1.9, .95), E('#d9d2c4', .45, .5)); door.position.set(0, .95, .475); hinge.add(door); g.userData.door = hinge;
   scene.add(g); return g;
 }
-function cineActor(id) { const look = id === 'chloe' || id === 'ethan' ? CHARS[id] : NPCS[id]; const a = makeAvatar(look, null); a.pack = new T.Mesh(new T.BoxGeometry(.3, .4, .18), new T.MeshStandardMaterial({ color: '#3c5a3a', roughness: .8 })); a.pack.position.set(0, 1.2, -.2); a.pack.visible = false; a.upper.add(a.pack); return a; }
+function cineActor(id) { const look = id === 'chloe' || id === 'ethan' ? CHARS[id] : NPCS[id]; const a = makeAvatar(look, null); a.pack = new T.Mesh(new T.BoxGeometry(.3, .4, .18), new T.MeshStandardMaterial({ color: '#3c5a3a', roughness: .8 })); a.pack.position.set(0, 1.2, -.2); a.pack.visible = false; a.upper.add(a.pack); a.hpack = new T.Group(); { const b = new T.Mesh(new T.BoxGeometry(.3, .38, .2), new T.MeshStandardMaterial({ color: '#3c5a3a', roughness: .8 })); b.position.set(0, -.2, .05); const st_ = new T.Mesh(new T.BoxGeometry(.04, .2, .03), new T.MeshStandardMaterial({ color: '#1e2a1e' })); st_.position.set(0, .02, .06); a.hpack.add(b, st_); } a.hpack.position.set(0, -.6, .03); a.hpack.visible = false; a.armL.add(a.hpack); return a; }
 function trackAt(tr, t) {
   let i = 0; while (i < tr.length - 1 && tr[i + 1][0] <= t) i++;
   const a = tr[i], b = tr[Math.min(i + 1, tr.length - 1)];
@@ -1325,7 +1330,7 @@ function updateCine(dt) {
   if (!c.wakeOnly && t < 50) {
     // actors
     for (const id in c.actors) poseActor(c.actors[id], trackAt(TRACKS[id], t), dt);
-    for (const [at, id, act, pack] of ACTS) if (t >= at && !c.fired.has(at + id)) { c.fired.add(at + id); playAct(c.actors[id], act); if (pack !== undefined) { const p = c.cab.userData.packs[pack]; if (p) p.visible = false; if (pack < 4) c.actors[id].pack.visible = true; } }
+    for (const [at, id, act, pack] of ACTS) if (t >= at && !c.fired.has(at + id)) { c.fired.add(at + id); playAct(c.actors[id], act); if (pack !== undefined) { const p = c.cab.userData.packs[pack]; if (p) p.visible = false; if (pack < 4) c.actors[id].pack.visible = true; else c.actors[id].hpack.visible = true; } }
     // door, alarm lights
     const door = c.cab.userData.door; door.rotation.y += ((t > 18 ? -1.7 : 0) - door.rotation.y) * Math.min(1, dt * 3);
     const alarm = t > 16 ? (Math.sin(t * 7) > 0 ? 1 : .25) : 0; c.cab.userData.strip.material.color.set(alarm ? (alarm > .5 ? '#ff3b30' : '#661510') : '#fff3dc');
