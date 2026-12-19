@@ -178,7 +178,7 @@ body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;fon
 <div class="hud" id="toast"></div>
 <div class="hud" id="prompt"></div>
 <div class="hud" id="bottom"><div id="slots" style="display:flex;gap:inherit"></div><button id="bagBtn">Çanta</button><button id="craftBtn">Üret</button></div>
-<div class="hud" id="tbtns"><button id="tCrouch">Eğil</button><button id="tJump">Zıpla</button><button id="tPick" style="display:none">Taşı</button><button id="tAct">Topla</button></div>
+<div class="hud" id="tbtns"><button id="tCrouch">Eğil</button><button id="tJump">Zıpla</button><button id="tPick" style="display:none">Taşı</button><button id="tThrow" style="display:none">Fırlat</button><button id="tAct">Topla</button></div>
 <div id="stick"><div id="knob"></div></div>
 
 <div id="panel" role="dialog" aria-label="Üretim">
@@ -217,6 +217,8 @@ body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;fon
         <dt>Üret</dt><dd>Üret butonu</dd>
         <dt>Ele al</dt><dd>Alttaki eşyaya dokun</dd>
         <dt>Ye / İç / Giy</dt><dd>Önce alttaki eşyaya dokunup ele al, sonra turuncu butona bas</dd>
+        <dt>Mızrak fırlat</dt><dd>Mızrak elindeyken Fırlat butonu</dd>
+        <dt>Ev parçası kur</dt><dd>Parça elindeyken kamerayı çevir, yeşil gölge doğruysa turuncu buton</dd>
         <dt>Çanta</dt><dd>Çanta butonu</dd>
         <dt>Yapıyı taşı</dt><dd>Yanındayken Taşı butonu, sonra turuncu butonla kur</dd>
         <dt>Uyu</dt><dd>Barınak ya da hamak yanında turuncu buton</dd>
@@ -235,6 +237,8 @@ body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;fon
         <dt>Üret</dt><dd>R</dd>
         <dt>Ele al</dt><dd>1-8 ya da alttaki eşyaya tıkla (sadece ele alır)</dd>
         <dt>Ye / İç / Giy</dt><dd>Eşya elindeyken E</dd>
+        <dt>Mızrak fırlat</dt><dd>Mızrak elindeyken Q (yakındaki hayvana nişan alır)</dd>
+        <dt>Ev parçası kur</dt><dd>Zemin, duvar, kapı, pencere ya da çatı elindeyken bak, yeşil gölge doğruysa sol tık</dd>
         <dt>Çanta</dt><dd>B</dd>
         <dt>Yapıyı taşı</dt><dd>Yanındayken G, sonra elindeyken sol tıkla kur</dd>
         <dt>Sargı / merhem / ilk yardım</dt><dd>Elindeyken E</dd>
@@ -301,7 +305,7 @@ function setDevice(m) {
   document.body.classList.toggle('touch', m);
   if (m) { $('tbtns').prepend($('craftBtn')); $('tbtns').prepend($('bagBtn')); } else { $('bottom').append($('bagBtn')); $('bottom').append($('craftBtn')); }
   document.querySelectorAll('#devRow button,#devRow2 button').forEach(b => b.className = (b.dataset.d === 'm') === m ? 'on' : '');
-  $('help').textContent = m ? 'Sol yarıda parmağını sürükleyerek yürü, sağ yarıda sürükleyerek etrafa bak. İki parmakla yakınlaş.' : 'WASD yürü, sol tık vur / topla, fareyi basılı tutup sürükleyerek bak, E al / kullan (elindekini ye, iç, giy), B çanta, R üret, G yapıyı taşı, Z uyu, Boşluk zıpla, C eğil, Shift koş, Esc ayarlar.';
+  $('help').textContent = m ? 'Sol yarıda parmağını sürükleyerek yürü, sağ yarıda sürükleyerek etrafa bak. İki parmakla yakınlaş.' : 'WASD yürü, sol tık vur / topla, fareyi basılı tutup sürükleyerek bak, E al / kullan (elindekini ye, iç, giy), Q mızrak fırlat, B çanta, R üret, G yapıyı taşı, Z uyu, Boşluk zıpla, C eğil, Shift koş, Esc ayarlar.';
 }
 const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, detTouch ? 1.5 : 2));
@@ -765,13 +769,19 @@ const ICON = {
   ilkyardim: '<rect x="4" y="8" width="24" height="18" rx="3" fill="#d63a3a"/><rect x="12" y="5" width="8" height="4" rx="1.5" fill="#a82a2a"/><path d="M16 11 L16 23 M10 17 L22 17" stroke="#fff" stroke-width="4"/>',
   su: '<rect x="11" y="8" width="10" height="20" rx="3" fill="#8fd3f5" opacity=".9"/><rect x="13" y="4" width="6" height="5" rx="1" fill="#2a6fb0"/><rect x="11" y="14" width="10" height="6" fill="#2a6fb0"/>',
   kraker: '<rect x="5" y="9" width="22" height="15" rx="2" fill="#f2c14e"/><circle cx="11" cy="16" r="1.3" fill="#b07a20"/><circle cx="16" cy="14" r="1.3" fill="#b07a20"/><circle cx="21" cy="17" r="1.3" fill="#b07a20"/>',
+  mizrak: '<path d="M6 28 L24 8" stroke="#9a6a3a" stroke-width="3" stroke-linecap="round"/><path d="M22 6 L29 3 L26 10Z" fill="#8d918d"/><path d="M20 11 L23 14" stroke="#c9a46a" stroke-width="2.5"/>',
+  zemin: '<path d="M4 18 L16 12 L28 18 L16 24Z" fill="#c8955a"/><path d="M8 20 L20 14 M12 22 L24 16" stroke="#8b5a2b" stroke-width="1.2"/><path d="M4 18 L4 21 L16 27 L28 21 L28 18 L16 24Z" fill="#8b5a2b"/>',
+  duvar: '<rect x="6" y="6" width="20" height="21" fill="#b07c48"/><path d="M10 6 V27 M14 6 V27 M18 6 V27 M22 6 V27" stroke="#7a4f28" stroke-width="1.3"/><path d="M6 12 H26 M6 21 H26" stroke="#5a3a1e" stroke-width="1.6"/>',
+  kapi: '<rect x="5" y="5" width="22" height="22" fill="#b07c48"/><rect x="11" y="10" width="10" height="17" fill="#7a4f28"/><circle cx="19" cy="19" r="1.2" fill="#e8c873"/><path d="M14 10 V27 M17.5 10 V27" stroke="#5a3a1e" stroke-width=".9"/>',
+  pencere: '<rect x="5" y="5" width="22" height="22" fill="#b07c48"/><rect x="10" y="10" width="12" height="9" fill="#a9dcf0"/><path d="M16 10 V19 M10 14.5 H22" stroke="#7a4f28" stroke-width="1.4"/><path d="M8 20 H24" stroke="#5a3a1e" stroke-width="2"/>',
+  cati: '<path d="M3 17 L16 7 L29 17 L25 17 L16 10 L7 17Z" fill="#5aa845"/><path d="M5 17 L16 8.5 L27 17 L27 20 L5 20Z" fill="#7cc25a"/><path d="M8 20 L8 17 M12 20 L12 15 M16 20 L16 12 M20 20 L20 15 M24 20 L24 17" stroke="#4a8a35" stroke-width="1"/>',
   ceket: '<path d="M10 5 L22 5 L28 12 L25 27 L7 27 L4 12Z" fill="#5a5f6a"/><path d="M16 6 L16 27" stroke="#3a3f48" stroke-width="1.5"/><path d="M10 5 L16 13 L22 5" stroke="#3a3f48" stroke-width="1.5" fill="none"/>',
   sal: '<path d="M3 22 L29 22 L26 27 L6 27Z" fill="#8b5a2b"/><path d="M16 4 L16 22" stroke="#6b4423" stroke-width="2"/><path d="M17 5 Q26 12 17 20Z" fill="#e8d9a8"/>',
   hamak: '<path d="M4 6 L4 28 M28 6 L28 28" stroke="#8b5a2b" stroke-width="3"/><path d="M4 10 Q16 26 28 10" stroke="#d9c08a" stroke-width="5" fill="none"/>',
   barinak: '<path d="M3 27 L16 6 L29 27Z" fill="#8b5a2b"/><path d="M8 27 L16 13 L24 27Z" fill="#6cbf4f"/>',
 };
-const NAMES = { ilkyardim: 'İlk yardım çantası', su: 'Su şişesi', kraker: 'Kraker paketi', ceket: 'Ceket', sal: 'Sal', hamak: 'Hamak', curuk: 'Bozuk yiyecek', tutsu: 'Tütsülenmiş et', sapka: 'Hasır şapka', pelerin: 'Yaprak pelerin', sargi: 'Sargı', ot: 'Şifalı ot', merhem: 'Bitki merhemi', ates: 'Kamp ateşi', toplayici: 'Su toplayıcı', aritici: 'Su arıtıcı', barinak: 'Barınak', kova: 'Boş kova', tuzlu: 'Kova: deniz suyu', temiz: 'Kova: temiz su', et: 'Çiğ et', pismis: 'Pişmiş et', cubuk: 'Çubuk', tas: 'Taş', yaprak: 'Yaprak', ip: 'İp', kutuk: 'Kütük', ceviz: 'Hindistan cevizi', meyve: 'Böğürtlen', balta: 'Taş balta' };
-const ORDER = ['cubuk', 'tas', 'yaprak', 'ip', 'kutuk', 'ceviz', 'meyve', 'balta', 'et', 'pismis', 'kova', 'tuzlu', 'temiz', 'ates', 'toplayici', 'aritici', 'barinak', 'sapka', 'pelerin', 'sargi', 'ot', 'merhem', 'tutsu', 'curuk', 'hamak', 'sal', 'ilkyardim', 'su', 'kraker', 'ceket'];
+const NAMES = { mizrak: 'Mızrak', zemin: 'Ahşap zemin', duvar: 'Kütük duvar', kapi: 'Kapılı duvar', pencere: 'Pencereli duvar', cati: 'Yaprak çatı', ilkyardim: 'İlk yardım çantası', su: 'Su şişesi', kraker: 'Kraker paketi', ceket: 'Ceket', sal: 'Sal', hamak: 'Hamak', curuk: 'Bozuk yiyecek', tutsu: 'Tütsülenmiş et', sapka: 'Hasır şapka', pelerin: 'Yaprak pelerin', sargi: 'Sargı', ot: 'Şifalı ot', merhem: 'Bitki merhemi', ates: 'Kamp ateşi', toplayici: 'Su toplayıcı', aritici: 'Su arıtıcı', barinak: 'Barınak', kova: 'Boş kova', tuzlu: 'Kova: deniz suyu', temiz: 'Kova: temiz su', et: 'Çiğ et', pismis: 'Pişmiş et', cubuk: 'Çubuk', tas: 'Taş', yaprak: 'Yaprak', ip: 'İp', kutuk: 'Kütük', ceviz: 'Hindistan cevizi', meyve: 'Böğürtlen', balta: 'Taş balta' };
+const ORDER = ['cubuk', 'tas', 'yaprak', 'ip', 'kutuk', 'ceviz', 'meyve', 'balta', 'et', 'pismis', 'kova', 'tuzlu', 'temiz', 'ates', 'toplayici', 'aritici', 'barinak', 'sapka', 'pelerin', 'sargi', 'ot', 'merhem', 'tutsu', 'curuk', 'hamak', 'sal', 'ilkyardim', 'su', 'kraker', 'ceket', 'mizrak', 'zemin', 'duvar', 'kapi', 'pencere', 'cati'];
 const FOOD = { ceviz: { fd: 12, wt: 28 }, meyve: { fd: 14, wt: 4 }, et: { fd: 8, wt: 0, hp: -6 }, pismis: { fd: 38, wt: 0, hp: 6 }, su: { fd: 0, wt: 35 }, kraker: { fd: 18, wt: -3 }, tutsu: { fd: 30, wt: -4, hp: 3 }, curuk: { fd: 6, wt: 0, hp: -10 }, temiz: { fd: 0, wt: 50 } };
 const RECIPES = [
   { id: 'ip', cat: 'alet', name: 'İp', desc: 'Yaprakları örerek sağlam bir ip yap.', need: { yaprak: 3 }, give: 'ip' },
@@ -786,6 +796,12 @@ const RECIPES = [
   { id: 'sargi', cat: 'saglik', name: 'Sargı', desc: 'Kanayan yarayı sarar, daha hızlı iyileşir.', need: { yaprak: 2, ip: 1 }, give: 'sargi' },
   { id: 'merhem', cat: 'saglik', name: 'Bitki merhemi', desc: 'Şifalı otlardan merhem. Yaraları hızla iyileştirir.', need: { ot: 2, yaprak: 1 }, give: 'merhem' },
   { id: 'tutsu', cat: 'yemek', name: 'Et tütsüle', desc: 'Ateşin dumanında kurutulan et hiç bozulmaz.', need: { et: 2, yaprak: 2 }, give: 'tutsu', amt: 2, near: 'ates' },
+  { id: 'mizrak', cat: 'alet', name: 'Mızrak', desc: 'Hayvanlara uzaktan fırlatabileceğin sivri uçlu mızrak. Yakından da vurur.', need: { cubuk: 2, tas: 1, ip: 1 }, give: 'mizrak' },
+  { id: 'zemin', cat: 'barinak', name: 'Ahşap zemin', desc: 'Evinin tabanı. 2x2 metrelik ızgaraya oturur, eğimli yerde düzlük yapar.', need: { kutuk: 2, cubuk: 2 }, give: 'zemin' },
+  { id: 'duvar', cat: 'barinak', name: 'Kütük duvar', desc: 'Zeminin kenarına oturan duvar. İstediğin kadar birleştir.', need: { kutuk: 2, cubuk: 2, ip: 1 }, give: 'duvar' },
+  { id: 'kapi', cat: 'barinak', name: 'Kapılı duvar', desc: 'Açılıp kapanan kapısı olan duvar.', need: { kutuk: 2, cubuk: 3, ip: 2 }, give: 'kapi' },
+  { id: 'pencere', cat: 'barinak', name: 'Pencereli duvar', desc: 'Ortasında pencere olan duvar.', need: { kutuk: 2, cubuk: 2, ip: 1 }, give: 'pencere' },
+  { id: 'cati', cat: 'barinak', name: 'Yaprak çatı', desc: 'Duvarların üstüne oturan çatı parçası. Altı gölge olur, evinde rahat uyursun.', need: { yaprak: 6, cubuk: 3, ip: 1 }, give: 'cati' },
   { id: 'bile', cat: 'alet', name: 'Baltayı bile', desc: 'Körelmiş baltayı taşla bileyip sağlamlaştır.', need: { tas: 2 }, sharpen: true },
   { id: 'hamak', cat: 'barinak', name: 'Hamak', desc: 'Üzerinde uyursan çok daha iyi dinlenirsin.', need: { ip: 3, yaprak: 4, cubuk: 4 }, build: 'hamak' },
   { id: 'barinak', cat: 'barinak', name: 'Barınak iskeleti', desc: 'Önce iskeleti kur, sonra yanına gidip kaburgaları ve çatıyı ekle. Bitince gölge verir, içinde uyursun, bayılırsan burada uyanırsın.', need: { kutuk: 2, ip: 1 }, build: 'barinak', stage: true },
@@ -796,11 +812,20 @@ const svg = (k, s = 32) => `<svg viewBox="0 0 32 32" width="${s}" height="${s}" 
 /* ---------- held items & inventory ---------- */
 const USABLE = new Set(['tuzlu', 'sargi', 'merhem', 'ot', 'ilkyardim']);
 const canUse = k => !!(k && (FOOD[k] || USABLE.has(k)));
-const DESC = { ilkyardim: 'Uçaktan kalma. Kanamayı durdurur, yarayı temizleyip sarar, sağlığını artırır.', su: 'Uçaktan kalma kapalı şişe su.', kraker: 'Uçaktan kalma kraker. Biraz doyurur ama susatır.', ceket: 'Bavuldan çıktı. Giyince gece daha az üşürsün (ıslakken işe yaramaz). Pelerinle birlikte giyersen çok daha sıcak tutar.', sal: 'Taşıyorsun. Kıyıda sol tıkla ve suya bırak.', hamak: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', curuk: 'Bozulmuş. Yersen zehirlenirsin.', tutsu: 'Dumanda kurutulmuş et. Hiç bozulmaz.', sapka: 'Başına giy. Öğlen güneşinde vücudun daha az ısınır.', pelerin: 'Sırtına giy. Gece daha az üşürsün (ıslakken işe yaramaz).', sargi: 'Kanamayı durdurur, yaranın daha hızlı iyileşmesini sağlar.', ot: 'Eğrelti otlarından bulunur. Çiğnersen biraz iyi gelir, merhem yapılır.', merhem: 'Sağlığını artırır ve yaranın iyileşmesini çok hızlandırır.', ates: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', toplayici: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', aritici: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', barinak: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', kova: 'Elindeyken denize ya da su toplayıcıya git ve sol tıkla.', tuzlu: 'Tuzlu, içilmez. Su arıtıcıya dök.', temiz: 'İçilebilir. Elindeyken E ile iç, kova boşalır.', et: 'Çiğ yenirse az doyurur ve biraz hasta eder. Ateşte pişir.', pismis: 'Çok doyurur, sağlığı da biraz artırır.', cubuk: 'Üretimde kullanılır.', tas: 'Üretimde kullanılır.', yaprak: 'İp örmek ve yapılar için.', ip: 'Balta, su toplayıcı ve barınak için.', kutuk: 'Kamp ateşi ve barınak için.', ceviz: 'İçince susuzluğu giderir, biraz da doyurur.', meyve: 'Yiyince doyurur.', balta: 'Elindeyken ağaç kesebilirsin.' };
+const DESC = { mizrak: 'Elindeyken sol tıkla dürt, Q ile fırlat (telefonda Fırlat butonu). Fırlattıktan sonra gidip E ile geri al.', zemin: 'Elindeyken önüne bak ve sol tıkla yerleştir. Izgaraya oturur, üstünde yürünür.', duvar: 'Zeminin kenarına oturur. Elindeyken bakarak yerleştir.', kapi: 'Kapısı olan duvar. Kurduktan sonra E ile aç ya da kapat.', pencere: 'Penceresi olan duvar. Işık ve manzara içeri girer.', cati: 'Duvarların üstüne oturur. Altında gölgede kalırsın ve rahat uyursun.', ilkyardim: 'Uçaktan kalma. Kanamayı durdurur, yarayı temizleyip sarar, sağlığını artırır.', su: 'Uçaktan kalma kapalı şişe su.', kraker: 'Uçaktan kalma kraker. Biraz doyurur ama susatır.', ceket: 'Bavuldan çıktı. Giyince gece daha az üşürsün (ıslakken işe yaramaz). Pelerinle birlikte giyersen çok daha sıcak tutar.', sal: 'Taşıyorsun. Kıyıda sol tıkla ve suya bırak.', hamak: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', curuk: 'Bozulmuş. Yersen zehirlenirsin.', tutsu: 'Dumanda kurutulmuş et. Hiç bozulmaz.', sapka: 'Başına giy. Öğlen güneşinde vücudun daha az ısınır.', pelerin: 'Sırtına giy. Gece daha az üşürsün (ıslakken işe yaramaz).', sargi: 'Kanamayı durdurur, yaranın daha hızlı iyileşmesini sağlar.', ot: 'Eğrelti otlarından bulunur. Çiğnersen biraz iyi gelir, merhem yapılır.', merhem: 'Sağlığını artırır ve yaranın iyileşmesini çok hızlandırır.', ates: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', toplayici: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', aritici: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', barinak: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', kova: 'Elindeyken denize ya da su toplayıcıya git ve sol tıkla.', tuzlu: 'Tuzlu, içilmez. Su arıtıcıya dök.', temiz: 'İçilebilir. Elindeyken E ile iç, kova boşalır.', et: 'Çiğ yenirse az doyurur ve biraz hasta eder. Ateşte pişir.', pismis: 'Çok doyurur, sağlığı da biraz artırır.', cubuk: 'Üretimde kullanılır.', tas: 'Üretimde kullanılır.', yaprak: 'İp örmek ve yapılar için.', ip: 'Balta, su toplayıcı ve barınak için.', kutuk: 'Kamp ateşi ve barınak için.', ceviz: 'İçince susuzluğu giderir, biraz da doyurur.', meyve: 'Yiyince doyurur.', balta: 'Elindeyken ağaç kesebilirsin.' };
+function makeSpear() {
+  const g = new T.Group();
+  const sh = new T.Mesh(new T.CylinderGeometry(.022, .026, 1.7, 6), new T.MeshStandardMaterial({ map: TEX.bark, color: '#c9a06a' })); g.add(sh);
+  const tip = new T.Mesh(new T.ConeGeometry(.05, .2, 5), new T.MeshStandardMaterial({ map: TEX.rock, color: '#9aa0a0', roughness: .6 })); tip.position.y = .94; tip.scale.z = .5; g.add(tip);
+  const wr = new T.Mesh(new T.CylinderGeometry(.032, .032, .1, 6), new T.MeshStandardMaterial({ color: '#c9a46a' })); wr.position.y = .8; g.add(wr);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
 function makeHeld(k) {
   const g = new T.Group(); const S_ = (c, r = .8) => new T.MeshStandardMaterial({ color: c, roughness: r });
   if (k === 'balta') { const h = new T.Mesh(new T.CylinderGeometry(.03, .035, .7, 6), new T.MeshStandardMaterial({ map: TEX.bark })); h.position.y = .2; const b = new T.Mesh(lumpy(.12, 1, .4, 5), new T.MeshStandardMaterial({ map: TEX.rock, color: '#bbb' })); b.scale.set(.45, 1.1, 1.4); b.position.set(0, .48, .1); const tie = new T.Mesh(new T.TorusGeometry(.05, .015, 5, 10), S_('#c9a46a')); tie.rotation.x = Math.PI / 2; tie.position.y = .44; g.add(h, b, tie); }
-  else if (BRAD[k]) { const m = k === 'ates' ? (() => { const q = new T.Group(); for (let i = 0; i < 3; i++) { const l = new T.Mesh(new T.CylinderGeometry(.05, .05, .5, 6), new T.MeshStandardMaterial({ map: TEX.bark })); l.rotation.set(Math.PI / 2, 0, i * .5 - .5); l.position.y = i * .06; q.add(l); } return q; })() : makeStructure(k); if (k !== 'ates') m.scale.setScalar(k === 'barinak' ? .14 : .28); m.position.y = -.15; g.add(m); }
+  else if (k === 'mizrak') { const sp = makeSpear(); sp.position.y = .1; g.add(sp); }
+  else if (BRAD[k]) { const m = k === 'ates' ? (() => { const q = new T.Group(); for (let i = 0; i < 3; i++) { const l = new T.Mesh(new T.CylinderGeometry(.05, .05, .5, 6), new T.MeshStandardMaterial({ map: TEX.bark })); l.rotation.set(Math.PI / 2, 0, i * .5 - .5); l.position.y = i * .06; q.add(l); } return q; })() : makeStructure(k); if (k !== 'ates') m.scale.setScalar(k === 'barinak' ? .14 : PIECES.has(k) ? .17 : .28); m.position.y = -.15; g.add(m); }
   else if (k === 'kova' || k === 'tuzlu' || k === 'temiz') { const b = new T.Mesh(new T.CylinderGeometry(.14, .11, .24, 10, 1, true), new T.MeshStandardMaterial({ map: TEX.bark, color: '#c8955a', side: T.DoubleSide })); b.position.y = -.12; const bot = new T.Mesh(new T.CircleGeometry(.11, 10), S_('#6b4423')); bot.rotation.x = -Math.PI / 2; bot.position.y = -.235; const hd = new T.Mesh(new T.TorusGeometry(.13, .01, 4, 12, Math.PI), S_('#6b4423')); hd.position.y = 0; g.add(b, bot, hd); if (k !== 'kova') { const w = new T.Mesh(new T.CircleGeometry(.13, 10), new T.MeshStandardMaterial({ color: k === 'temiz' ? '#7fd8ff' : '#2f7f8f', roughness: .1, metalness: .1 })); w.rotation.x = -Math.PI / 2; w.position.y = -.04; g.add(w); } }
   else if (k === 'cubuk') { const s = new T.Mesh(new T.CylinderGeometry(.03, .04, .9, 6), new T.MeshStandardMaterial({ map: TEX.bark })); s.position.y = .25; g.add(s); }
   else if (k === 'tas') { const s = new T.Mesh(lumpy(.11, 1, .5, 2), new T.MeshStandardMaterial({ map: TEX.rock, color: '#ccc' })); g.add(s); }
@@ -815,14 +840,14 @@ function makeHeld(k) {
 function setHeld(av, k) {
   if (av.heldKey === k) return; av.heldKey = k;
   if (av.held) { av.armR.remove(av.held); av.held = null; }
-  if (k && NAMES[k]) { av.held = makeHeld(k); av.held.position.set(0, -.62, .06); av.held.rotation.x = k === 'balta' || k === 'cubuk' ? Math.PI / 2 : 0; av.armR.add(av.held); }
+  if (k && NAMES[k]) { av.held = makeHeld(k); av.held.position.set(0, -.62, .06); av.held.rotation.x = k === 'balta' || k === 'cubuk' || k === 'mizrak' ? Math.PI / 2 : 0; av.armR.add(av.held); }
 }
 function select(k) {
   if (k && !(st.inv[k] > 0)) k = null;
   st.sel = k; if (me.av) setHeld(me.av, k); renderSlots(); if ($('bagP').style.display === 'grid') renderBag();
 }
 const WEAR = { sapka: 'bas', ceket: 'govde', pelerin: 'sirt' }, WSLOTS = [['bas', 'Baş'], ['govde', 'Gövde'], ['sirt', 'Sırt']];
-const ICAT = { saglik: ['ilkyardim', 'sargi', 'ot', 'merhem'], yemek: ['et', 'pismis', 'tutsu', 'meyve', 'kraker', 'curuk'], su: ['su', 'ceviz', 'kova', 'tuzlu', 'temiz'], alet: ['balta'], malzeme: ['cubuk', 'tas', 'yaprak', 'ip', 'kutuk'], yapi: ['ates', 'toplayici', 'aritici', 'barinak', 'hamak', 'sal'], kiyafet: ['sapka', 'pelerin', 'ceket'] };
+const ICAT = { saglik: ['ilkyardim', 'sargi', 'ot', 'merhem'], yemek: ['et', 'pismis', 'tutsu', 'meyve', 'kraker', 'curuk'], su: ['su', 'ceviz', 'kova', 'tuzlu', 'temiz'], alet: ['balta', 'mizrak'], malzeme: ['cubuk', 'tas', 'yaprak', 'ip', 'kutuk'], yapi: ['ates', 'toplayici', 'aritici', 'barinak', 'hamak', 'sal', 'zemin', 'duvar', 'kapi', 'pencere', 'cati'], kiyafet: ['sapka', 'pelerin', 'ceket'] };
 const BCATS = [['all', 'Tümü'], ['saglik', 'Sağlık'], ['yemek', 'Yemek'], ['su', 'Su'], ['alet', 'Aletler'], ['malzeme', 'Malzeme'], ['yapi', 'Yapılar'], ['kiyafet', 'Kıyafet']];
 let bagCat = 'all', bagSel = null;
 const useLabel = k => ['ceviz', 'temiz', 'tuzlu', 'su'].includes(k) ? 'İç' : k === 'ilkyardim' ? 'Kullan' : k === 'sargi' ? 'Sar' : k === 'merhem' ? 'Sür' : k === 'ot' ? 'Çiğne' : 'Ye';
@@ -1172,10 +1197,45 @@ function makeStructure(type) {
     sail.rotation.y = Math.PI / 2; sail.position.set(.08, 2, -.45); g.add(sail); st3.push(sail);
     g.userData.stages = [st0, st1, st2, st3];
   }
+  else if (PIECES.has(type)) buildPiece(g, type);
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return g;
 }
-const BRAD = { ates: .7, toplayici: .6, barinak: 1.2, aritici: .8, hamak: 1, sal: 1.4 };
+// ---------- house pieces: 2x2 m grid. floors/roofs sit on cells, walls on cell edges ----------
+const PIECES = new Set(['zemin', 'duvar', 'kapi', 'pencere', 'cati']), WALLS = new Set(['duvar', 'kapi', 'pencere']), WALL_H = 2.4;
+let PM = null;
+function pieceMats() { if (!PM) PM = { log: new T.MeshLambertMaterial({ color: '#9c6b3e', flatShading: true }), plank: new T.MeshLambertMaterial({ color: '#c8955a', flatShading: true }), dark: new T.MeshLambertMaterial({ color: '#6e4826', flatShading: true }), leaf: new T.MeshLambertMaterial({ color: '#b5a95a', flatShading: true, side: T.DoubleSide }), rope: new T.MeshStandardMaterial({ color: '#c9a46a', roughness: .9 }) }; return PM; }
+function buildPiece(g, type) {
+  const m = pieceMats();
+  const log = (x, y0, y1, r = .13) => { const l = new T.Mesh(new T.CylinderGeometry(r, r * 1.05, y1 - y0, 7), m.log); l.position.set(x, (y0 + y1) / 2, 0); g.add(l); return l; };
+  const beam = (y, x0 = -1, x1 = 1, mat = m.dark) => { const b = new T.Mesh(new T.BoxGeometry(x1 - x0, .12, .2), mat); b.position.set((x0 + x1) / 2, y, 0); g.add(b); return b; };
+  if (type === 'zemin') {
+    for (let i = 0; i < 5; i++) { const p = new T.Mesh(new T.BoxGeometry(.39, .1, 2), i % 2 ? m.plank : m.log); p.position.set(-.8 + i * .4, .07, 0); g.add(p); }
+    for (const z of [-.85, .85]) { const b = new T.Mesh(new T.BoxGeometry(2, .1, .16), m.dark); b.position.set(0, -.02, z); g.add(b); }
+    for (const x of [-.9, .9]) for (const z of [-.9, .9]) { const p = new T.Mesh(new T.CylinderGeometry(.08, .08, 1.6, 6), m.dark); p.position.set(x, -.8, z); g.add(p); }
+  } else if (type === 'cati') {
+    const th = new T.Mesh(new T.BoxGeometry(2.3, .16, 2.3), m.leaf); th.position.y = .2; g.add(th);
+    const top = new T.Mesh(new T.ConeGeometry(1.55, .45, 4, 1), m.leaf); top.rotation.y = Math.PI / 4; top.position.y = .5; top.scale.set(1, 1, 1); g.add(top);
+    for (const x of [-1.05, 1.05]) { const b = new T.Mesh(new T.BoxGeometry(.12, .12, 2.3), m.dark); b.position.set(x, .08, 0); g.add(b); }
+  } else {
+    const xs = [-.9, -.6, -.3, 0, .3, .6, .9];
+    for (const x of xs) {
+      if (type === 'kapi' && Math.abs(x) < .5) { log(x, 2.02, WALL_H); continue; }
+      if (type === 'pencere' && Math.abs(x) < .4) { log(x, -1, .95); log(x, 1.75, WALL_H); continue; }
+      log(x, -1, WALL_H);
+    }
+    beam(.5); beam(WALL_H - .15);
+    if (type === 'pencere') { beam(.98, -.55, .55, m.plank); beam(1.72, -.55, .55, m.plank); const cr = new T.Mesh(new T.BoxGeometry(.05, .74, .05), m.dark); cr.position.y = 1.35; g.add(cr); }
+    if (type === 'kapi') {
+      for (const x of [-.47, .47]) { const f = new T.Mesh(new T.BoxGeometry(.1, 2.05, .24), m.dark); f.position.set(x, 1, 0); g.add(f); }
+      const piv = new T.Group(); piv.position.set(-.42, 0, 0); g.add(piv); g.userData.door = piv;
+      for (let i = 0; i < 4; i++) { const pl = new T.Mesh(new T.BoxGeometry(.205, 1.98, .07), i % 2 ? m.plank : m.log); pl.position.set(.105 + i * .21, 1, 0); piv.add(pl); }
+      for (const y of [.4, 1.6]) { const cb = new T.Mesh(new T.BoxGeometry(.8, .1, .05), m.dark); cb.position.set(.42, y, .05); piv.add(cb); }
+      const kn = new T.Mesh(new T.SphereGeometry(.04, 8, 6), new T.MeshStandardMaterial({ color: '#c9b07a', metalness: .5, roughness: .4 })); kn.position.set(.74, 1, .09); piv.add(kn);
+    }
+  }
+}
+const BRAD = { ates: .7, toplayici: .6, barinak: 1.2, aritici: .8, hamak: 1, sal: 1.4, zemin: 1, duvar: 1, kapi: 1, pencere: 1, cati: 1 };
 const STAGES = {
   barinak: [{ name: 'Kaburgaları çak', need: { kutuk: 2, ip: 1 } }, { name: 'Çatıyı yaprakla kapla', need: { yaprak: 8 } }],
   sal: [{ name: 'Güverteyi bağla', need: { kutuk: 3, ip: 2 } }, { name: 'Direği dik', need: { cubuk: 3, ip: 1 } }, { name: 'Yelkeni ger', need: { yaprak: 10, ip: 2 } }],
@@ -1193,18 +1253,70 @@ function animPurifiers(t) {
 }
 function addBuild(id, d) {
   if (builds[id] || !BRAD[d.t] || !isFinite(d.x) || !isFinite(d.z)) return;
-  const obj = makeStructure(d.t); obj.position.set(d.x, d.t === 'sal' ? Math.max(getH(d.x, d.z), -.12) : getH(d.x, d.z), d.z); obj.rotation.y = +d.r || 0; scene.add(obj);
-  builds[id] = { type: d.t, x: d.x, z: d.z, obj, d: { t: d.t, x: +d.x, z: +d.z, r: +d.r || 0, by: String(d.by || '').slice(0, 16), w: isFinite(d.w) ? +d.w : 0, ...(isFinite(d.s) ? { s: +d.s } : {}) } };
+  const piece = PIECES.has(d.t), py = piece && isFinite(d.y) ? +d.y : getH(d.x, d.z);
+  const obj = makeStructure(d.t); obj.position.set(d.x, d.t === 'sal' ? Math.max(getH(d.x, d.z), -.12) : py, d.z); obj.rotation.y = +d.r || 0; scene.add(obj);
+  builds[id] = { type: d.t, x: d.x, z: d.z, obj, d: { t: d.t, x: +d.x, z: +d.z, r: +d.r || 0, by: String(d.by || '').slice(0, 16), w: isFinite(d.w) ? +d.w : 0, ...(isFinite(d.s) ? { s: +d.s } : {}), ...(piece ? { y: +py.toFixed(2), o: d.o ? 1 : 0 } : {}) } };
   applyStage(builds[id]);
-  colliders.push({ x: d.x, z: d.z, r: BRAD[d.t], build: id });
+  if (piece) { addPieceColliders(id); applyDoor(builds[id]); }
+  else colliders.push({ x: d.x, z: d.z, r: BRAD[d.t], build: id });
+}
+function addPieceColliders(id) {
+  const b = builds[id]; if (!WALLS.has(b.type)) return;
+  const r = b.d.r, cx = Math.cos(r), sz = -Math.sin(r);
+  const seg = (a0, a1, door) => colliders.push({ x: b.x + cx * (a0 + a1) / 2, z: b.z + sz * (a0 + a1) / 2, r: .2, build: id, seg: [b.x + cx * a0, b.z + sz * a0, b.x + cx * a1, b.z + sz * a1], door });
+  if (b.type === 'kapi') { seg(-1.05, -.45); seg(.45, 1.05); seg(-.45, .45, true); } else seg(-1.05, 1.05);
+}
+function applyDoor(b) { const dr = b.obj.userData.door; if (dr) dr.rotation.y = b.d.o ? -1.65 : 0; }
+// standing height: terrain or a floor piece under the player
+function floorTop(x, z, y) {
+  let top = -99;
+  for (const id in builds) { const b = builds[id]; if (b.type !== 'zemin') continue; if (Math.abs(x - b.x) <= 1.02 && Math.abs(z - b.z) <= 1.02) { const t = b.d.y + .12; if (y >= t - .55 && t > top) top = t; } }
+  return top;
+}
+const groundAt = (x, z, y) => Math.max(getH(x, z), floorTop(x, z, y));
+function underRoof(x, z) { for (const id in builds) { const b = builds[id]; if (b.type === 'cati' && Math.abs(x - b.x) < 1.1 && Math.abs(z - b.z) < 1.1) return true; } return false; }
+const PGRP = t => t === 'zemin' ? 'f' : t === 'cati' ? 'c' : 'w';
+// where a house piece would go, from the spot the player is looking at
+function snapPiece(type) {
+  const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), ax = me.pos.x + fx * 2.3, az = me.pos.z + fz * 2.3;
+  let x, z, r = 0;
+  if (WALLS.has(type)) {
+    const aX = Math.floor(ax / 2) * 2 + 1, aZ = Math.round(az / 2) * 2, bX = Math.round(ax / 2) * 2, bZ = Math.floor(az / 2) * 2 + 1;
+    if (Math.hypot(ax - aX, az - aZ) < Math.hypot(ax - bX, az - bZ)) { x = aX; z = aZ; r = Math.PI / 2; } else { x = bX; z = bZ; r = 0; }
+  } else { x = Math.round(ax / 2) * 2; z = Math.round(az / 2) * 2; }
+  const fl = (cx, cz) => { for (const id in builds) { const b = builds[id]; if (b.type === 'zemin' && b.x === cx && b.z === cz) return b.d.y + .12; } return null; };
+  let y, ok = true, why = '';
+  if (type === 'zemin') { y = Math.max(getH(x - 1, z - 1), getH(x + 1, z - 1), getH(x - 1, z + 1), getH(x + 1, z + 1), getH(x, z)) - .04; if (Math.min(getH(x - 1, z - 1), getH(x + 1, z + 1), getH(x - 1, z + 1), getH(x + 1, z - 1)) < .15) { ok = false; why = 'Zemin suya ya da kıyı çizgisine kurulamaz'; } if (y - Math.min(getH(x - 1, z - 1), getH(x + 1, z + 1), getH(x - 1, z + 1), getH(x + 1, z - 1)) > 1.5) { ok = false; why = 'Burası çok eğimli'; } }
+  else if (WALLS.has(type)) {
+    const n1 = r ? fl(x - 1, z) : fl(x, z - 1), n2 = r ? fl(x + 1, z) : fl(x, z + 1), fy = Math.max(n1 ?? -99, n2 ?? -99);
+    y = fy > -99 ? fy : Math.min(getH(x + Math.cos(r), z - Math.sin(r)), getH(x - Math.cos(r), z + Math.sin(r)));
+    if (getH(x, z) < .15 && fy <= -99) { ok = false; why = 'Duvar suya kurulamaz'; }
+  } else {
+    const f = fl(x, z); let wy = -99; for (const id in builds) { const b = builds[id]; if (WALLS.has(b.type) && Math.hypot(b.x - x, b.z - z) < 1.05) wy = Math.max(wy, b.d.y); }
+    y = (wy > -99 ? wy : f ?? Math.max(getH(x, z), .2)) + WALL_H - .1;
+  }
+  for (const id in builds) { const b = builds[id]; if (PIECES.has(b.type) && PGRP(b.type) === PGRP(type) && Math.abs(b.x - x) < .1 && Math.abs(b.z - z) < .1) { ok = false; why = 'Burada zaten bir ' + NAMES[b.type].toLowerCase() + ' var'; } }
+  return { x, z, r, y, ok, why };
+}
+let ghost = null, ghostType = null;
+function updateGhost() {
+  const k = st.sel && PIECES.has(st.sel) && st.inv[st.sel] > 0 && !me.raft && !me.sleep ? st.sel : null;
+  if (k !== ghostType) {
+    if (ghost) { scene.remove(ghost); ghost = null; }
+    ghostType = k;
+    if (k) { ghost = new T.Group(); buildPiece(ghost, k); const gm = new T.MeshBasicMaterial({ color: '#7fe07f', transparent: true, opacity: .38, depthWrite: false }); ghost.traverse(o => { if (o.isMesh) o.material = gm; }); ghost.userData.m = gm; scene.add(ghost); }
+  }
+  if (!ghost) return;
+  const sp = snapPiece(k); ghost.position.set(sp.x, sp.y, sp.z); ghost.rotation.y = sp.r; ghost.userData.m.color.set(sp.ok ? '#7fe07f' : '#ff6b5b');
 }
 let lastDrink = 0;
 // try to place a structure in front of the player; returns true on success
 function placeBuild(type, stage) {
+  if (PIECES.has(type)) { const sp = snapPiece(type); if (!sp.ok) { toast(sp.why); return false; } saveBuild({ t: type, x: sp.x, z: sp.z, r: +sp.r.toFixed(4), y: +sp.y.toFixed(2), by: myName }); return true; }
   const fx = me.pos.x + Math.sin(me.yaw) * 2.6, fz = me.pos.z + Math.cos(me.yaw) * 2.6, h = getH(fx, fz);
   if (type === 'sal') { if (h > 1.6 || h < -.8) { toast('Salı kıyıda, suyun kenarında kur'); return false; } }
   else if (h < .2) { toast('Suya kurulamaz, karaya dön'); return false; }
-  for (const id in builds) { const b = builds[id]; if (Math.hypot(b.x - fx, b.z - fz) < BRAD[b.type] + BRAD[type] + .2) { toast('Burası dolu, biraz öteye geç'); return false; } }
+  for (const id in builds) { const b = builds[id]; if (PIECES.has(b.type)) continue; if (Math.hypot(b.x - fx, b.z - fz) < BRAD[b.type] + BRAD[type] + .2) { toast('Burası dolu, biraz öteye geç'); return false; } }
   saveBuild({ t: type, x: +fx.toFixed(2), z: +fz.toFixed(2), r: +me.yaw.toFixed(2), by: myName, ...(stage !== undefined ? { s: stage } : {}) });
   if (type === 'barinak' && stage === undefined) st.home = [fx + Math.sin(me.yaw) * 2, fz + Math.cos(me.yaw) * 2];
   return true;
@@ -1555,6 +1667,8 @@ function onMsg(m, from) {
   else if (m.k === 'br' && typeof m.id === 'string') { removeBuild(m.id); if (net.host) { sendAll(m, from); saveWorldLocal(); } }
   else if (m.k === 'sg' && typeof m.id === 'string' && isFinite(m.s) && builds[m.id]) { const b = builds[m.id]; b.d.s = Math.max(+b.d.s || 0, +m.s); applyStage(b); if (net.host) { sendAll(m, from); saveWorldLocal(); } }
   else if (m.k === 'mv' && typeof m.id === 'string' && builds[m.id] && [m.x, m.z, m.r].every(Number.isFinite)) { moveBuild(m.id, +m.x, +m.z, +m.r); if (net.host) { sendAll(m, from); if (m.f) saveWorldLocal(); } }
+  else if (m.k === 'dr' && typeof m.id === 'string' && builds[m.id]) { builds[m.id].d.o = m.o ? 1 : 0; applyDoor(builds[m.id]); if (net.host) { sendAll(m, from); saveWorldLocal(); } }
+  else if (m.k === 'th' && Array.isArray(m.p) && Array.isArray(m.v) && m.p.concat(m.v).every(Number.isFinite)) { spawnSpear(m.p, m.v, false); if (net.host) sendAll(m, from); }
   else if (m.k === 'pw' && typeof m.id === 'string' && isFinite(m.w)) { setPurifier(m.id, +m.w); if (net.host) { sendAll(m, from); saveWorldLocal(); } }
   else if (m.k === 'an' && !net.host) recvAnimals(m.a);
   else if (m.k === 'hurt' && !net.host && isFinite(m.dmg)) hurt(Math.min(20, Math.max(0, +m.dmg)), String(m.why || 'Yaralandın').slice(0, 60), m.b === 2 ? 2 : 1);
@@ -1623,7 +1737,7 @@ function startGuest(code) {
   p.on('error', e => { if (e.type === 'peer-unavailable') { setStatus('nohost'); } else if (!net.hostConn) setStatus('offline'); });
   p.on('disconnected', () => setTimeout(() => { if (!p.destroyed && p.disconnected) p.reconnect(); }, 3000));
 }
-function saveData() { return { unslot: st.unslot, wear: st.wear, order: st.order, sel: st.sel, inv: st.inv, hp: Math.round(st.hp), fd: Math.round(st.fd), wt: Math.round(st.wt), home: st.home, fresh: st.fresh, lore: st.lore, body: Object.fromEntries(BODY_KEYS.map(k => [k, +(+st[k]).toFixed(2)])), p: [+me.pos.x.toFixed(1), +me.pos.y.toFixed(1), +me.pos.z.toFixed(1)], ts: Date.now() }; }
+function saveData() { return { unslot: st.unslot, wear: st.wear, order: st.order, sel: st.sel, inv: drops.length ? { ...st.inv, mizrak: (st.inv.mizrak || 0) + drops.length } : st.inv, hp: Math.round(st.hp), fd: Math.round(st.fd), wt: Math.round(st.wt), home: st.home, fresh: st.fresh, lore: st.lore, body: Object.fromEntries(BODY_KEYS.map(k => [k, +(+st[k]).toFixed(2)])), p: [+me.pos.x.toFixed(1), +me.pos.y.toFixed(1), +me.pos.z.toFixed(1)], ts: Date.now() }; }
 function persist() { if (!dirty || !started) return; dirty = false; lsSet('ada_save_' + net.code, saveData()); upsertSave(net.code, { ch: myChar, host: net.host }); }
 addEventListener('visibilitychange', () => { if (document.hidden && started) { dirty = true; persist(); } });
 function applySave(s) {
@@ -1934,6 +2048,45 @@ function hitAnimal(an, dmg, fromX, fromZ) {
 }
 function gotLoot(an, n) { if (!n) return; addItem('et', n); toast(`${an.def.name} avlandı: +${n} Çiğ et`); burst(an.x, getH(an.x, an.z) + .5, an.z, '#a33', 12); }
 
+/* ---------- thrown spears ---------- */
+const spears = [], drops = [];
+function spawnSpear(p, v, real) { const obj = makeSpear(); obj.position.set(p[0], p[1], p[2]); scene.add(obj); spears.push({ obj, v: new T.Vector3(v[0], v[1], v[2]), real, t: 0 }); }
+function throwSpear() {
+  if (st.sel !== 'mizrak' || !(st.inv.mizrak > 0) || me.sleep || me.swim || me.raft || dead || !started) return;
+  if (me.av.act && me.av.act.t < .8) return;
+  let dx = -Math.sin(camYaw), dz = -Math.cos(camYaw), vy = 3.2, best = null, bs = .4;
+  for (const an of animals) { if (!an.alive) continue; const ex = an.rx - me.pos.x, ez = an.rz - me.pos.z, d = Math.hypot(ex, ez); if (d < 1 || d > 18) continue; const a = Math.abs(angDiff(Math.atan2(dx, dz), Math.atan2(ex, ez))); if (a < bs) { bs = a; best = an; } }
+  const sp = 17, p0 = [me.pos.x + dx * .4, me.pos.y + 1.55, me.pos.z + dz * .4];
+  if (best) { const ex = best.rx - p0[0], ez = best.rz - p0[2], d = Math.hypot(ex, ez), tt = d / sp; dx = ex / d; dz = ez / d; vy = (getH(best.rx, best.rz) + .5 - p0[1] + 4.9 * tt * tt) / tt; }
+  const v = [dx * sp, vy, dz * sp];
+  me.yaw = Math.atan2(dx, dz); me.faceY = me.yaw; me.faceUntil = performance.now() + 400;
+  playAct(me.av, 'hit'); lastAct = 'hit'; swingCount++; sfx('swish');
+  st.inv.mizrak--; if (!(st.inv.mizrak > 0)) select(null); dirty = true; renderSlots();
+  spawnSpear(p0, v, true); sendNet({ k: 'th', p: p0.map(n => +n.toFixed(2)), v: v.map(n => +n.toFixed(2)) });
+}
+const UPV = new T.Vector3(0, 1, 0), spV = new T.Vector3();
+function updateSpears(dt) {
+  for (let i = spears.length - 1; i >= 0; i--) {
+    const s_ = spears[i], o = s_.obj; s_.t += dt;
+    s_.v.y -= 9.8 * dt; o.position.addScaledVector(s_.v, dt); o.quaternion.setFromUnitVectors(UPV, spV.copy(s_.v).normalize());
+    let hit = null;
+    if (s_.real) for (const an of animals) { if (!an.alive) continue; const gy = getH(an.rx, an.rz); if ((an.rx - o.position.x) ** 2 + (an.rz - o.position.z) ** 2 < (an.type === 'boar' ? 1 : .6) && o.position.y < gy + 1.3) { hit = an; break; } }
+    const gh = getH(o.position.x, o.position.z), landed = o.position.y <= gh + .1 || s_.t > 4;
+    if (hit) {
+      sfx('chop'); burst(hit.rx, getH(hit.rx, hit.rz) + .4, hit.rz, '#7a2a20', 6); hit.flash = .25;
+      if (simLocal()) gotLoot(hit, hitAnimal(hit, 3, me.pos.x, me.pos.z)); else sendNet({ k: 'hitA', id: hit.id, dmg: 3, x: me.pos.x, z: me.pos.z, by: net.peer && net.peer.id });
+      toast('İsabet!');
+    }
+    if (hit || landed) {
+      spears.splice(i, 1);
+      if (!s_.real) { scene.remove(o); continue; }
+      const x = hit ? hit.rx : o.position.x, z = hit ? hit.rz : o.position.z, y = Math.max(getH(x, z), -1.2);
+      if (getH(x, z) < -1.3) { scene.remove(o); toast('Mızrak denize düştü'); continue; }
+      o.position.set(x, y + .45, z); o.rotation.set(.35, Math.random() * 6, 0); drops.push({ x, z, obj: o });
+    }
+  }
+}
+
 /* ---------- interaction ---------- */
 let target = null;
 function findTarget() {
@@ -1949,8 +2102,9 @@ function findTarget() {
   }
   for (const id in builds) {
     const b = builds[id];
-    const d = (b.x - me.pos.x) ** 2 + (b.z - me.pos.z) ** 2; if (d < 7 && d < bd) { bd = d; best = { build: b }; }
+    const d = (b.x - me.pos.x) ** 2 + (b.z - me.pos.z) ** 2 + (PIECES.has(b.type) && b.type !== 'kapi' ? 3 : 0); if (d < 7 && d < bd) { bd = d; best = { build: b }; }
   }
+  for (const dp of drops) { const d = (dp.x - me.pos.x) ** 2 + (dp.z - me.pos.z) ** 2; if (d < 5 && d < bd + 2) { bd = d; best = { drop: dp }; } }
   for (const w of WRECK.loot) { if (harvest[w.id] > Date.now()) continue; const d = (w.x - me.pos.x) ** 2 + (w.z - me.pos.z) ** 2; if (d < 5 && d < bd) { bd = d * .6; best = { loot: w }; } }
   for (const l of LORE) { const d = (l.x - me.pos.x) ** 2 + (l.z - me.pos.z) ** 2; if (d < 5 && d < bd) { bd = d; best = { lore: l }; } }
   if (!best && st.inv.kova && (st.sel === 'kova' || !st.sel) && nearSea()) best = { sea: true };
@@ -1969,6 +2123,9 @@ function promptText(t) {
   if (t.node) { const d = t.node.def; if (d.needs && !st.inv[d.needs]) return 'Ağaç kesmek için taş balta gerekli'; return d.verb; }
   if (t.raft) return t.land ? 'Saldan in' : 'Sal: inmek için kıyıya yaklaş';
   if (t.loot) return 'Al: ' + NAMES[t.loot.item];
+  if (t.drop) return 'Mızrağı al';
+  if (t.build && t.build.type === 'kapi') return t.build.d.o ? 'Kapıyı kapat' : 'Kapıyı aç';
+  if (t.build && PIECES.has(t.build.type)) return NAMES[t.build.type];
   if (t.lore) return (st.lore.includes(t.lore.id) ? 'Tekrar oku: ' : 'İncele: ') + t.lore.name;
   if (!isDone(t.build)) { const sp = STAGES[t.build.type][t.build.d.s]; return `${sp.name} (${needStr(sp.need)})${has(sp.need) ? '' : ' · malzeme eksik'} · aşama ${t.build.d.s + 2}/${STAGES[t.build.type].length + 1}`; }
   if (t.build.type === 'sal') return 'Sala bin';
@@ -2019,18 +2176,20 @@ function act() {
   const t = target;
   if (!t && isTouch && (canUse(st.sel) || WEAR[st.sel])) { if (!(me.av.act && me.av.act.t < .8)) useHeld(); return; }
   if (t && t.place) { const k = t.place; if (placeBuild(k)) { st.inv[k]--; if (!(st.inv[k] > 0)) select(null); playAct(me.av, 'pick'); lastAct = 'pick'; swingCount++; sfx('craft'); toast(NAMES[k] + ' kuruldu'); dirty = true; renderSlots(); } return; }
-  if (t && (t.sea || t.build || t.raft || t.lore || t.loot)) { if (t.raft) { resolveAct(t); return; } if (t.build && t.build.type !== 'ates') me.yaw = Math.atan2(t.build.x - me.pos.x, t.build.z - me.pos.z); playAct(me.av, 'pick'); lastAct = 'pick'; swingCount++; setTimeout(() => resolveAct(t), 330); return; }
+  if (t && t.build && PIECES.has(t.build.type) && t.build.type !== 'kapi') { toast(isTouch ? 'Yerden almak için Taşı butonu' : 'Yerden almak için G'); return; }
+  if (t && (t.sea || t.build || t.raft || t.lore || t.loot || t.drop)) { if (t.raft) { resolveAct(t); return; } if (t.build && t.build.type !== 'ates') me.yaw = Math.atan2(t.build.x - me.pos.x, t.build.z - me.pos.z); playAct(me.av, 'pick'); lastAct = 'pick'; swingCount++; setTimeout(() => resolveAct(t), 330); return; }
   let type = 'hit';
-  if (t && t.animal) { type = st.inv.balta ? 'chop' : 'hit'; me.yaw = Math.atan2(t.animal.rx - me.pos.x, t.animal.rz - me.pos.z); }
+  if (t && t.animal) { type = st.sel === 'mizrak' ? 'hit' : st.inv.balta ? 'chop' : 'hit'; me.yaw = Math.atan2(t.animal.rx - me.pos.x, t.animal.rz - me.pos.z); }
   if (t && t.node) { const d = t.node.def; type = d.needs ? (st.inv[d.needs] ? 'chop' : 'hit') : t.node.type === 'palm' ? 'reach' : 'pick'; me.yaw = Math.atan2(t.node.x - me.pos.x, t.node.z - me.pos.z); }
   if (type === 'chop' && st.sel !== 'balta') select('balta');
+  if (t && (t.animal || t.node)) { me.faceY = me.yaw; me.faceUntil = performance.now() + 450; }
   playAct(me.av, type); lastAct = type; swingCount++;
   if (!t) { sfx('swish'); return; }
   setTimeout(() => resolveAct(t), type === 'pick' ? 330 : type === 'reach' ? 380 : 260);
 }
 function resolveAct(t) {
   if (t.animal) {
-    const an = t.animal, dmg = st.sel === 'balta' ? (st.dur < 20 ? 1 : 2) : 1; if (st.sel === 'balta') wearAxe(1.5); sfx('chop'); burst(an.rx, getH(an.rx, an.rz) + .4, an.rz, '#7a2a20', 5); an.flash = .25;
+    const an = t.animal, dmg = st.sel === 'balta' ? (st.dur < 20 ? 1 : 2) : st.sel === 'mizrak' ? 2 : 1; if (st.sel === 'balta') wearAxe(1.5); sfx('chop'); burst(an.rx, getH(an.rx, an.rz) + .4, an.rz, '#7a2a20', 5); an.flash = .25;
     if (simLocal()) gotLoot(an, hitAnimal(an, dmg, me.pos.x, me.pos.z));
     else sendNet({ k: 'hitA', id: an.id, dmg, x: me.pos.x, z: me.pos.z, by: net.peer && net.peer.id });
     return;
@@ -2047,6 +2206,8 @@ function resolveAct(t) {
     if (o.type === 'bush' && Math.random() < .15) hurt(3, 'Dikenler eline battı', 1);
     burst(o.x, o.y + (o.type === 'palm' ? 4.5 * o.s : .5), o.z, BURST[d.item] || '#ffffff', 10);
     saveHarvest(o.id, Date.now() + d.resp * 1000);
+  } else if (t.drop) { const i = drops.indexOf(t.drop); if (i >= 0) { drops.splice(i, 1); scene.remove(t.drop.obj); addItem('mizrak', 1); if (!st.sel) select('mizrak'); sfx('pick'); toast('Mızrağı geri aldın'); }
+  } else if (t.build && t.build.type === 'kapi') { const b = t.build, id = Object.keys(builds).find(k => builds[k] === b); b.d.o = b.d.o ? 0 : 1; applyDoor(b); sendNet({ k: 'dr', id, o: b.d.o }); saveWorldLocal(); sfx('chop');
   } else if (t.raft) { leaveRaft();
   } else if (t.loot) { lootWreck(t.loot);
   } else if (t.lore) { readLore(t.lore);
@@ -2095,6 +2256,7 @@ addEventListener('keydown', e => {
   if ((e.code === 'KeyR' || e.code === 'Tab') && !e.repeat) { e.preventDefault(); if ($('bagP').style.display === 'grid') closeBag(); $('panel').style.display === 'grid' ? closePanel() : openPanel(); }
   if (e.code === 'KeyC' && !e.repeat) me.crouch = !me.crouch;
   if (e.code === 'Escape') { if ($('loreP').style.display === 'grid') $('loreP').style.display = 'none'; else if ($('bagP').style.display === 'grid') closeBag(); else if ($('panel').style.display === 'grid') closePanel(); else $('setP').style.display = $('setP').style.display === 'grid' ? 'none' : 'grid'; }
+  if (e.code === 'KeyQ' && !e.repeat) throwSpear();
   if (e.code === 'KeyZ' && !e.repeat) { me.sleep ? wakeUp() : startSleep(); }
   if (e.code === 'KeyG' && !e.repeat && target && target.build) pickUpBuild(target.build);
   if (/^Digit[1-8]$/.test(e.code)) tapSlot(+e.code.slice(5) - 1);
@@ -2142,6 +2304,7 @@ cvs.addEventListener('wheel', e => { camDist = Math.min(14, Math.max(3.5, camDis
 cvs.addEventListener('contextmenu', e => e.preventDefault());
 $('tAct').addEventListener('pointerdown', e => { e.preventDefault(); act(); });
 $('wake').onclick = () => wakeUp();
+$('tThrow').addEventListener('pointerdown', e => { e.preventDefault(); throwSpear(); });
 $('tPick').addEventListener('pointerdown', e => { e.preventDefault(); if (target && target.build) pickUpBuild(target.build); });
 $('tJump').addEventListener('pointerdown', e => { e.preventDefault(); if (me.crouch) me.crouch = false; else input.jump = true; });
 $('tCrouch').addEventListener('pointerdown', e => { e.preventDefault(); me.crouch = !me.crouch; });
@@ -2319,21 +2482,23 @@ function flashVig(c) { const v = $('fxv'); v.style.transition = 'none'; v.style.
 function die(why) { if (dead) return; st.hp = 0; dead = true; $('deadWhy').textContent = why + ' ' + (st.home ? 'Barınağında uyanacaksın.' : 'Kumsalda uyanacaksın.'); $('dead').style.display = 'grid'; }
 function inShade() {
   for (const id in builds) { const b = builds[id]; if (b.type === 'barinak' && isDone(b) && (b.x - me.pos.x) ** 2 + (b.z - me.pos.z) ** 2 < 6) return true; }
+  if (underRoof(me.pos.x, me.pos.z)) return true;
   for (const o of nodes) { if ((o.type !== 'palm' && o.type !== 'pine') || !o.shown) continue; const d = (o.x - me.pos.x) ** 2 + (o.z - me.pos.z) ** 2; if (d < 9 * o.s * o.s && d < 16) return true; }
   return false;
 }
 let shadeCache = false, shadeT = 0, condStr = '';
 function canSleepHere() {
+  if (underRoof(me.pos.x, me.pos.z)) return 'ev';
   for (const id in builds) { const b = builds[id]; const d = (b.x - me.pos.x) ** 2 + (b.z - me.pos.z) ** 2; if (b.type === 'hamak' && d < 6) return 'hamak'; if (b.type === 'barinak' && isDone(b) && d < 8) return 'barinak'; }
   return 'yer';
 }
 let sleepT = 0;
 function startSleep(where) {
   if (me.sleep || dead || me.swim || me.raft) return; if (st.en > 92) { toast('Uykun yok'); return; }
-  me.sleep = where || canSleepHere(); me.crouch = false;
+  me.sleep = where || canSleepHere(); me.crouch = false; if (me.sleep === 'ev') st.home = [me.pos.x, me.pos.z];
   if (me.sleep !== 'yer') { let bb = null, bd = 99; for (const id in builds) { const b = builds[id]; if (b.type !== me.sleep) continue; const d = Math.hypot(b.x - me.pos.x, b.z - me.pos.z); if (d < bd) { bd = d; bb = b; } }
     if (bb) { me.pos.set(bb.x, getH(bb.x, bb.z), bb.z); me.yaw = (bb.d.r || 0) + (me.sleep === 'hamak' ? Math.PI / 2 : 0); if (me.sleep === 'hamak') { me.pos.x -= Math.cos(bb.d.r || 0) * .7; me.pos.z += Math.sin(bb.d.r || 0) * .7; } } } sleepT = 0; $('sleepO').style.display = 'grid'; closeBag(); closePanel();
-  $('sleepTxt').textContent = { hamak: 'Hamakta derin uykudasın.', barinak: 'Barınağın altında rahat uyuyorsun.', yer: 'Yerde yatıyorsun. Uyku kalitesi düşük, kâbus görebilirsin.' }[me.sleep];
+  $('sleepTxt').textContent = { ev: 'Kendi evinde, çatının altında rahat uyuyorsun.', hamak: 'Hamakta derin uykudasın.', barinak: 'Barınağın altında rahat uyuyorsun.', yer: 'Yerde yatıyorsun. Uyku kalitesi düşük, kâbus görebilirsin.' }[me.sleep];
   dirty = true;
 }
 function wakeUp(msg) { if (!me.sleep) return; me.sleep = null; $('sleepO').style.display = 'none'; if (msg) toast(msg); }
@@ -2342,7 +2507,7 @@ function sleepTick(dt) {
   const rate = { hamak: 2.2, barinak: 1.3, yer: .6 }[me.sleep]; st.en = Math.min(100, st.en + dt * rate);
   if (st.fd < 30 || st.wt < 30) st.en -= dt * rate * .4;
   if ((sleepT += dt) > 8) { sleepT = 0; const night = 1 - dayInfo().day;
-    const risk = me.sleep === 'yer' ? .14 + night * .08 : me.sleep === 'barinak' ? .03 : 0;
+    const risk = me.sleep === 'yer' ? .14 + night * .08 : me.sleep === 'barinak' ? .03 : me.sleep === 'ev' ? .01 : 0;
     if (Math.random() < risk) { st.en = Math.max(0, st.en - 6); wakeUp(Math.random() < .5 ? 'Kâbus görüp uyandın' : 'Dalgaların ve rüzgârın sesiyle uyandın'); return; } }
   if (st.bleed || st.tmp < 35 || st.hp < 15) { wakeUp(st.bleed ? 'Kanaman yüzünden uyuyamıyorsun' : st.tmp < 35 ? 'Soğuktan uyandın' : 'Çok kötü hissediyorsun, uyandın'); return; }
   if (st.en >= 100) wakeUp('Dinlenmiş olarak uyandın');
@@ -2410,7 +2575,7 @@ function step(dt, now) {
   if (me.swim) me.crouch = false;
   const spd = me.raft ? 5.5 : (me.swim ? 3 : me.crouch ? 2.2 : (run && !tired ? 7.5 : 4.5)) * (st.tmp < 35 || st.inf > 80 || st.en < 8 ? .8 : 1);
   const ml = Math.hypot(mx, mz);
-  if (ml > .05) { me.yaw = Math.atan2(mx, mz); }
+  if (me.faceY !== undefined && performance.now() < me.faceUntil) me.yaw = me.faceY; else if (ml > .05) { me.yaw = Math.atan2(mx, mz); }
   const ox = me.pos.x, oz = me.pos.z;
   me.pos.x += mx * spd * dt; me.pos.z += mz * spd * dt;
   if (me.raft && getH(me.pos.x, me.pos.z) > .55 && getH(me.pos.x, me.pos.z) > getH(ox, oz)) { me.pos.x = ox; me.pos.z = oz; }
@@ -2420,11 +2585,19 @@ function step(dt, now) {
     if (me.sleep) break;
     if (me.raft && c.build === me.raft) continue;
     if (c.node && !c.node.shown) continue;
+    if (c.seg) {
+      if (c.door && builds[c.build] && builds[c.build].d.o) continue;
+      const bb = builds[c.build]; if (bb && (me.pos.y > bb.d.y + WALL_H - .3 || me.pos.y < bb.d.y - 1.2)) continue;
+      const [x1, z1, x2, z2] = c.seg, ex = x2 - x1, ez = z2 - z1, L2 = ex * ex + ez * ez, tt = Math.max(0, Math.min(1, ((me.pos.x - x1) * ex + (me.pos.z - z1) * ez) / L2));
+      const px = x1 + ex * tt, pz = z1 + ez * tt, dx = me.pos.x - px, dz = me.pos.z - pz, d = Math.hypot(dx, dz), r = .14 + .33;
+      if (d < r && d > 1e-4) { me.pos.x = px + dx / d * r; me.pos.z = pz + dz / d * r; }
+      continue;
+    }
     const dx = me.pos.x - c.x, dz = me.pos.z - c.z, d = Math.hypot(dx, dz), r = c.r + .35;
     if (d < r && d > 1e-4) { me.pos.x = c.x + dx / d * r; me.pos.z = c.z + dz / d * r; }
   }
   const rr = Math.hypot(me.pos.x, me.pos.z); if (rr > LIMIT) { me.pos.x *= LIMIT / rr; me.pos.z *= LIMIT / rr; }
-  const g2 = getH(me.pos.x, me.pos.z);
+  const g2 = me.raft || me.swim ? getH(me.pos.x, me.pos.z) : groundAt(me.pos.x, me.pos.z, me.pos.y);
   if (me.raft) { me.vel.y = 0; me.onGround = true; me.pos.y = Math.max(g2, -.12) + .42 + Math.sin(now / 700) * .05; rideRaft(dt, now); }
   else if (me.swim) { me.vel.y = 0; me.pos.y += (-1.05 + Math.sin(now / 500) * .05 - me.pos.y) * Math.min(1, dt * 6); me.onGround = false; }
   else {
@@ -2462,10 +2635,12 @@ function step(dt, now) {
   // target / prompt
   target = findTarget();
   const pt = promptText(target), pe = $('prompt');
-  if (pt) { pe.style.display = 'block'; pe.innerHTML = (isTouch ? '' : '<kbd>E</kbd>'); pe.append(pt); if (target.build && isDone(target.build) && !isTouch) { const k2 = document.createElement('kbd'); k2.textContent = 'G'; k2.style.marginLeft = '12px'; pe.append(k2, 'Taşı'); } } else if (!isTouch && (canUse(st.sel) || WEAR[st.sel])) { pe.style.display = 'block'; pe.innerHTML = '<kbd>E</kbd>'; pe.append(WEAR[st.sel] ? NAMES[st.sel] + ' giy' : useLabel(st.sel) + ': ' + NAMES[st.sel]); } else pe.style.display = 'none';
+  if (pt) { pe.style.display = 'block'; pe.innerHTML = (isTouch ? '' : '<kbd>E</kbd>'); pe.append(pt); if (target.build && isDone(target.build) && !isTouch) { const k2 = document.createElement('kbd'); k2.textContent = 'G'; k2.style.marginLeft = '12px'; pe.append(k2, 'Taşı'); } } else if (!isTouch && st.sel === 'mizrak') { pe.style.display = 'block'; pe.innerHTML = '<kbd>Q</kbd>Fırlat'; } else if (!isTouch && (canUse(st.sel) || WEAR[st.sel])) { pe.style.display = 'block'; pe.innerHTML = '<kbd>E</kbd>'; pe.append(WEAR[st.sel] ? NAMES[st.sel] + ' giy' : useLabel(st.sel) + ': ' + NAMES[st.sel]); } else pe.style.display = 'none';
   $('tPick').style.display = target && target.build && isDone(target.build) ? '' : 'none';
+  $('tThrow').style.display = st.sel === 'mizrak' && st.inv.mizrak > 0 ? '' : 'none';
+  updateGhost();
   $('tCrouch').textContent = me.crouch ? 'Kalk' : 'Eğil';
-  $('tAct').textContent = target ? (target.animal ? 'Vur' : target.place ? 'Kur' : target.sea ? 'Doldur' : target.raft ? 'İn' : target.lore ? 'İncele' : target.loot ? 'Al' : target.build && !isDone(target.build) ? 'İnşa et' : target.build ? 'Kullan' : target.node.def.needs ? 'Kes' : 'Topla') : canUse(st.sel) ? useLabel(st.sel) : WEAR[st.sel] ? 'Giy' : 'Vur';
+  $('tAct').textContent = target ? (target.animal ? 'Vur' : target.place ? 'Kur' : target.sea ? 'Doldur' : target.raft ? 'İn' : target.lore ? 'İncele' : target.loot || target.drop ? 'Al' : target.build && target.build.type === 'kapi' ? (target.build.d.o ? 'Kapat' : 'Aç') : target.build && !isDone(target.build) ? 'İnşa et' : target.build ? 'Kullan' : target.node.def.needs ? 'Kes' : 'Topla') : canUse(st.sel) ? useLabel(st.sel) : WEAR[st.sel] ? 'Giy' : 'Vur';
 }
 function angDiff(a, b) { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; }
 function setBar(id, v) { $(id).querySelector('b').style.width = Math.max(0, Math.min(100, v)) + '%'; }
@@ -2483,6 +2658,7 @@ function loop() {
     const p = u.sparks.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let y = p.getY(i) + dt * (1 + (i % 5) * .3); if (y > 2.6) { y = .4; p.setX(i, (Math.random() - .5) * .4); p.setZ(i, (Math.random() - .5) * .4); } p.setY(i, y); p.setX(i, p.getX(i) + Math.sin(tAcc * 3 + i) * dt * .2); } p.needsUpdate = true; } }
   if (started) {
     if (simLocal()) simAnimals(dt);
+    updateSpears(dt);
     renderAnimals(dt); animPurifiers(performance.now() / 1000);
     step(dt, now); sendPresence(now); sendAnimals(now);
     if (now - lastSave > 8000) { lastSave = now; persist(); }
@@ -2496,7 +2672,7 @@ function loop() {
   renderer.render(scene, camera);
 }
 addEventListener('visibilitychange', () => { if (document.hidden) { dirty = true; persist(); saveWorldLocal(); } });
-if (location.search.includes('debug')) window.__ada = { me, nodes, st, act, builds, craft, RECIPES, harvest, AU, select, remotes, SPAWN, getH, animals, pickUpBuild, useItem, findTarget, resolveAct, purState, hurt, animals, dayInfo, startSleep, wakeUp, LORE, isDone, boardRaft, leaveRaft, readLore, WRECK, playIntro, endIntro, get cine() { return cine; }, get started() { return started; }, get myChar() { return myChar; }, renderer, scene, makeAvatar, CHARS, animateAvatar, T };
+if (location.search.includes('debug')) window.__ada = { placeBuild, snapPiece, throwSpear, spears, drops, groundAt, get camYaw() { return camYaw; }, set camYaw(v) { camYaw = v; }, me, nodes, st, act, builds, craft, RECIPES, harvest, AU, select, remotes, SPAWN, getH, animals, pickUpBuild, useItem, findTarget, resolveAct, purState, hurt, animals, dayInfo, startSleep, wakeUp, LORE, isDone, boardRaft, leaveRaft, readLore, WRECK, playIntro, endIntro, get cine() { return cine; }, get started() { return started; }, get myChar() { return myChar; }, renderer, scene, makeAvatar, CHARS, animateAvatar, T };
 loop();
 }
 </script>
