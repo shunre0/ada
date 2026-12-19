@@ -108,6 +108,7 @@ body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;fon
 #loading{font-size:14px;margin-top:8px;color:#3d4a52}
 #touch{position:fixed;inset:0;z-index:4;display:none}
 #stick{position:fixed;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);display:none;z-index:6;pointer-events:none}
+#stick.rest{opacity:.55}
 #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.55)}
 #tbtns{right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 70px);display:none;flex-direction:column;gap:10px;align-items:flex-end}
 #tbtns button{width:68px;height:68px;border-radius:50%;background:var(--panel);font-weight:600;font-size:14px}
@@ -2086,7 +2087,7 @@ const QUESTS = [
   { id: 'q_kova', ch: 1, t: 'Kova yap (Üret › Su)', ok: () => st.inv.kova || st.inv.tuzlu || st.inv.temiz || st.flags.temiz },
   { id: 'q_su', ch: 1, t: 'Denizden su al, su arıtıcı kur ve arıtılmış suyu iç', ok: () => st.flags.temiz },
   { id: 'q_barinak', ch: 1, t: 'Bir barınak ya da çatılı bir ev kur', ok: () => bcount('barinak', isDone) || bcount('cati') },
-  { id: 'q_uyku', ch: 1, t: 'Barınağında ya da evinde dinlenene kadar uyu (Z)', ok: () => st.flags.uyku },
+  { id: 'q_uyku', ch: 1, t: 'Barınağında ya da evinde dinlenene kadar uyu', ok: () => st.flags.uyku },
   { id: 'q_kutu', ch: 1, t: 'Enkazın yanında turuncu bir şey parlıyor: kara kutuyu al', ok: () => st.inv.karakutu > 0 },
   { id: 'q_mizrak', ch: 2, t: 'Kendini koru: mızrak yap (Üret › Aletler)', ok: () => st.inv.mizrak > 0 || drops.length },
   { id: 'q_erzak', ch: 2, t: 'Yola çıkmadan erzak hazırla: 3 pişmiş ya da tütsülenmiş et', ok: () => (st.inv.pismis || 0) + (st.inv.tutsu || 0) >= 3 },
@@ -2126,14 +2127,14 @@ function chapterCard(n, text) {
 }
 const ARROWS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
 function survivalTip() {
-  if (st.bleed) return ['Kanıyorsun! Elindeyken sargı ya da ilk yardım çantası kullan (E)', 1];
+  if (st.bleed) return ['Kanıyorsun! Elindeyken sargı ya da ilk yardım çantası kullan' + (isTouch ? ' (ele al, turuncu buton)' : ' (E)'), 1];
   if (st.pois > 0) return ['Zehirlendin. Temiz su iç, dinlen', 1];
   if (st.hp < 30) return ['Sağlığın düşük. Ateşin yanında dinlen, pişmiş et ye', 1];
   if (st.wt < 25) return ['Çok susadın. Hindistan cevizi ya da temiz su iç', 1];
   if (st.fd < 25) return ['Çok acıktın. Böğürtlen ya da pişmiş et ye', 1];
   if (st.tmp < 35.8) return ['Üşüyorsun. Ateşin yanına git, kurulan, kıyafet giy', 0];
   if (st.tmp > 38.3) return ['Güneş çarpıyor. Gölgeye geç, şapka tak', 0];
-  if (st.en < 20) return ['Çok yorgunsun. Barınağında uyu (Z)', 0];
+  if (st.en < 20) return ['Çok yorgunsun. Barınağında uyu' + (isTouch ? '' : ' (Z)'), 0];
   if (st.wound && !st.band) return ['Yaran açık. Sargıyla sar', 0];
   return null;
 }
@@ -2396,6 +2397,13 @@ function animBursts(dt) {
 }
 
 /* ---------- controls ---------- */
+// on phones the joystick rests faded at the bottom left so players know where to drag
+let restKey = '';
+function stickRest() {
+  if (stick) return; const show = isTouch && started && !cine && !document.body.classList.contains('incine'), k = show + '|' + innerWidth + 'x' + innerHeight; if (k === restKey) return; restKey = k;
+  const s = $('stick'); if (!show) { s.style.display = 'none'; return; }
+  s.classList.add('rest'); s.style.display = 'block'; s.style.left = '28px'; s.style.top = (innerHeight - 170) + 'px'; $('knob').style.transform = '';
+}
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
   keys[e.code] = true;
@@ -2418,9 +2426,9 @@ let look = null, stick = null, pinch = null;
 cvs.addEventListener('pointerdown', e => {
   if (!started) return;
   cvs.setPointerCapture?.(e.pointerId);
-  if (e.pointerType === 'touch' && e.clientX < innerWidth * .45 && !stick) {
+  if ((e.pointerType === 'touch' || isTouch) && e.clientX < innerWidth * .45 && !stick) {
     stick = { id: e.pointerId, x: e.clientX, y: e.clientY };
-    const s = $('stick'); s.style.display = 'block'; s.style.left = (e.clientX - 60) + 'px'; s.style.top = (e.clientY - 60) + 'px'; $('knob').style.transform = '';
+    const s = $('stick'); restKey = ''; s.classList.remove('rest'); s.style.display = 'block'; s.style.left = (e.clientX - 60) + 'px'; s.style.top = (e.clientY - 60) + 'px'; $('knob').style.transform = '';
   } else if (!look) look = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), btn: e.button, mouse: e.pointerType === 'mouse' };
   else if (e.pointerType === 'touch' && !pinch) pinch = { id: e.pointerId, x: e.clientX, y: e.clientY };
 });
@@ -2440,7 +2448,7 @@ cvs.addEventListener('pointermove', e => {
   }
 });
 function endPtr(e) {
-  if (stick && e.pointerId === stick.id) { stick = null; input.x = input.z = 0; input.run = false; $('stick').style.display = 'none'; }
+  if (stick && e.pointerId === stick.id) { stick = null; input.x = input.z = 0; input.run = false; restKey = ''; }
   if (pinch && e.pointerId === pinch.id) pinch = null;
   if (look && e.pointerId === look.id) {
     // desktop: a short left click without dragging = attack / gather
@@ -2805,6 +2813,7 @@ function loop() {
   animBursts(dt);
   for (const id in builds) { const u = builds[id].obj.userData; if (u.flame) { u.flame.scale.set(1 + Math.sin(tAcc * 13 + u.flame.id) * .12, 1 + Math.sin(tAcc * 9 + u.flame.id) * .22, 1 + Math.cos(tAcc * 11) * .12); u.flame.rotation.y += dt * 2; u.glow.material.opacity = (.55 + Math.sin(tAcc * 17) * .08) * glowAmt;
     const p = u.sparks.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let y = p.getY(i) + dt * (1 + (i % 5) * .3); if (y > 2.6) { y = .4; p.setX(i, (Math.random() - .5) * .4); p.setZ(i, (Math.random() - .5) * .4); } p.setY(i, y); p.setX(i, p.getX(i) + Math.sin(tAcc * 3 + i) * dt * .2); } p.needsUpdate = true; } }
+  stickRest();
   if (started) {
     if (simLocal()) simAnimals(dt);
     updateSpears(dt); questTick(dt);
