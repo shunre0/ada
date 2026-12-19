@@ -21,11 +21,13 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffd84a;outline-offse
 #top{top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;pointer-events:none}
 #temp{font-size:13px;font-weight:600}
 #cond{display:flex;flex-wrap:wrap;gap:4px}#cond span{font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.14)}#cond .bad{background:#c94040}#cond .warn{background:#c98a2a}#cond .ok{background:#2f8f5a}
-#vig{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity 1s}
+#fxv{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity 1s}
 #stats{background:var(--panel);border-radius:16px;padding:8px 12px;display:grid;gap:5px;width:min(200px,44vw);pointer-events:none}
 .bar{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center;font-size:13px}
 .bar i{display:block;height:9px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
 .bar b{display:block;height:100%;border-radius:9px;transition:width .3s}
+#en b{background:#b48cff}.slot .dur{position:absolute;left:7px;bottom:5px;height:3px;border-radius:2px;background:#7fe07f}
+#sleepO{position:fixed;inset:0;z-index:12;display:none;place-items:center;background:rgba(5,8,20,.78);color:#fff;text-align:center}
 #hp b{background:#ff5d5d}#fd b{background:#ffb347}#wt b{background:#5cc8ff}
 #right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 #online,#clock{background:var(--panel);border-radius:12px;padding:5px 10px;font-size:13px;max-width:46vw;pointer-events:none}
@@ -132,6 +134,7 @@ body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;fon
     <div class="bar" id="hp">Sağlık<i><b></b></i></div>
     <div class="bar" id="fd">Tokluk<i><b></b></i></div>
     <div class="bar" id="wt">Su<i><b></b></i></div>
+    <div class="bar" id="en">Enerji<i><b></b></i></div>
     <div id="temp">Vücut 37.0°C</div>
     <div id="cond"></div>
   </div>
@@ -193,6 +196,7 @@ body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;fon
         <dt>Ye / İç</dt><dd>Yiyecek elindeyken turuncu butona ya da eşyaya tekrar dokun</dd>
         <dt>Çanta</dt><dd>Çanta butonu</dd>
         <dt>Yapıyı taşı</dt><dd>Yanındayken Taşı butonu, sonra turuncu butonla kur</dd>
+        <dt>Uyu</dt><dd>Barınak ya da hamak yanında turuncu buton</dd>
         <dt>Slot yerini değiştir</dt><dd>Eşyayı basılı tutup başka slota sürükle</dd>
         <dt>Ayarlar</dt><dd>Sağ üstteki Ayarlar butonu</dd>
       </dl></div>
@@ -210,6 +214,7 @@ body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;fon
         <dt>Çanta</dt><dd>E</dd>
         <dt>Yapıyı taşı</dt><dd>Yanındayken G, sonra elindeyken sol tıkla kur</dd>
         <dt>Sargı / merhem</dt><dd>Elindeyken F</dd>
+        <dt>Uyu / Uyan</dt><dd>Z (barınak ya da hamak yanında sol tık)</dd>
         <dt>Slot yerini değiştir</dt><dd>Eşyayı tutup başka slota sürükle</dd>
         <dt>Ayarlar</dt><dd>Esc</dd>
       </dl></div>
@@ -217,7 +222,8 @@ body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;fon
     <button id="closeS" class="closeX">Kapat</button>
   </div>
 </div>
-<div id="vig"></div>
+<div id="fxv"></div>
+<div id="sleepO"><div><h2 style="font-size:30px;margin:0">Uyuyorsun…</h2><p id="sleepTxt"></p><button id="wake">Uyan</button></div></div>
 <div id="dead"><div><h2 style="font-size:32px;margin:0">Bayıldın</h2><p id="deadWhy">Aç ya da susuz kaldın. Kumsalda uyanacaksın.</p><button id="revive">Uyan</button></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
@@ -266,7 +272,7 @@ function setDevice(m) {
   document.body.classList.toggle('touch', m);
   if (m) { $('tbtns').prepend($('craftBtn')); $('tbtns').prepend($('bagBtn')); } else { $('bottom').append($('bagBtn')); $('bottom').append($('craftBtn')); }
   document.querySelectorAll('#devRow button,#devRow2 button').forEach(b => b.className = (b.dataset.d === 'm') === m ? 'on' : '');
-  $('help').textContent = m ? 'Sol yarıda parmağını sürükleyerek yürü, sağ yarıda sürükleyerek etrafa bak. İki parmakla yakınlaş.' : 'WASD yürü, sol tık vur / topla, fareyi basılı tutup sürükleyerek bak, E çanta, R üret, G yapıyı taşı, F elindekini ye / iç, Boşluk zıpla, C eğil, Shift koş, Esc ayarlar.';
+  $('help').textContent = m ? 'Sol yarıda parmağını sürükleyerek yürü, sağ yarıda sürükleyerek etrafa bak. İki parmakla yakınlaş.' : 'WASD yürü, sol tık vur / topla, fareyi basılı tutup sürükleyerek bak, E çanta, R üret, G yapıyı taşı, Z uyu, F elindekini ye / iç, Boşluk zıpla, C eğil, Shift koş, Esc ayarlar.';
 }
 const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, detTouch ? 1.5 : 2));
@@ -724,11 +730,15 @@ const ICON = {
   sargi: '<rect x="6" y="9" width="20" height="14" rx="7" fill="#efe6cf"/><path d="M11 9 L11 23 M16 9 L16 23 M21 9 L21 23" stroke="#c9b98f" stroke-width="1.5"/>',
   ot: '<path d="M16 28 L16 10" stroke="#3f8f3a" stroke-width="2"/><ellipse cx="11" cy="14" rx="5" ry="2.6" fill="#7fcf6a" transform="rotate(-30 11 14)"/><ellipse cx="21" cy="12" rx="5" ry="2.6" fill="#7fcf6a" transform="rotate(30 21 12)"/><ellipse cx="12" cy="21" rx="5" ry="2.6" fill="#5fb54f" transform="rotate(-20 12 21)"/><circle cx="16" cy="8" r="2.5" fill="#d9a0e8"/>',
   merhem: '<rect x="8" y="12" width="16" height="14" rx="4" fill="#a4784a"/><ellipse cx="16" cy="12" rx="8" ry="3" fill="#6fbf5a"/>',
+  tutsu: '<path d="M6 18 Q4 8 14 7 Q26 6 26 16 Q26 25 15 25 Q8 25 6 18Z" fill="#5a2e1a"/><path d="M9 13 L23 11 M8 18 L24 16 M10 22 L22 21" stroke="#2e160a" stroke-width="1.8"/>',
+  curuk: '<path d="M6 18 Q4 8 14 7 Q26 6 26 16 Q26 25 15 25 Q8 25 6 18Z" fill="#6f7a3a"/><circle cx="12" cy="14" r="2.2" fill="#3e4a1c"/><circle cx="20" cy="19" r="2.8" fill="#3e4a1c"/><path d="M13 3 Q15 6 13 8 M19 2 Q21 5 19 7" stroke="#9aa65a" stroke-width="1.5" fill="none"/>',
+  bile: '<path d="M8 27 L20 8" stroke="#9a6a3a" stroke-width="4" stroke-linecap="round"/><path d="M16 6 Q27 4 27 13 Q21 12 18 14Z" fill="#c8d0d0"/><path d="M22 18 L28 24" stroke="#fff" stroke-width="2"/>',
+  hamak: '<path d="M4 6 L4 28 M28 6 L28 28" stroke="#8b5a2b" stroke-width="3"/><path d="M4 10 Q16 26 28 10" stroke="#d9c08a" stroke-width="5" fill="none"/>',
   barinak: '<path d="M3 27 L16 6 L29 27Z" fill="#8b5a2b"/><path d="M8 27 L16 13 L24 27Z" fill="#6cbf4f"/>',
 };
-const NAMES = { sapka: 'Hasır şapka', pelerin: 'Yaprak pelerin', sargi: 'Sargı', ot: 'Şifalı ot', merhem: 'Bitki merhemi', ates: 'Kamp ateşi', toplayici: 'Su toplayıcı', aritici: 'Su arıtıcı', barinak: 'Barınak', kova: 'Boş kova', tuzlu: 'Kova: deniz suyu', temiz: 'Kova: temiz su', et: 'Çiğ et', pismis: 'Pişmiş et', cubuk: 'Çubuk', tas: 'Taş', yaprak: 'Yaprak', ip: 'İp', kutuk: 'Kütük', ceviz: 'Hindistan cevizi', meyve: 'Böğürtlen', balta: 'Taş balta' };
-const ORDER = ['cubuk', 'tas', 'yaprak', 'ip', 'kutuk', 'ceviz', 'meyve', 'balta', 'et', 'pismis', 'kova', 'tuzlu', 'temiz', 'ates', 'toplayici', 'aritici', 'barinak', 'sapka', 'pelerin', 'sargi', 'ot', 'merhem'];
-const FOOD = { ceviz: { fd: 12, wt: 28 }, meyve: { fd: 14, wt: 4 }, et: { fd: 8, wt: 0, hp: -6 }, pismis: { fd: 38, wt: 0, hp: 6 }, temiz: { fd: 0, wt: 50 } };
+const NAMES = { hamak: 'Hamak', curuk: 'Bozuk yiyecek', tutsu: 'Tütsülenmiş et', sapka: 'Hasır şapka', pelerin: 'Yaprak pelerin', sargi: 'Sargı', ot: 'Şifalı ot', merhem: 'Bitki merhemi', ates: 'Kamp ateşi', toplayici: 'Su toplayıcı', aritici: 'Su arıtıcı', barinak: 'Barınak', kova: 'Boş kova', tuzlu: 'Kova: deniz suyu', temiz: 'Kova: temiz su', et: 'Çiğ et', pismis: 'Pişmiş et', cubuk: 'Çubuk', tas: 'Taş', yaprak: 'Yaprak', ip: 'İp', kutuk: 'Kütük', ceviz: 'Hindistan cevizi', meyve: 'Böğürtlen', balta: 'Taş balta' };
+const ORDER = ['cubuk', 'tas', 'yaprak', 'ip', 'kutuk', 'ceviz', 'meyve', 'balta', 'et', 'pismis', 'kova', 'tuzlu', 'temiz', 'ates', 'toplayici', 'aritici', 'barinak', 'sapka', 'pelerin', 'sargi', 'ot', 'merhem', 'tutsu', 'curuk', 'hamak'];
+const FOOD = { ceviz: { fd: 12, wt: 28 }, meyve: { fd: 14, wt: 4 }, et: { fd: 8, wt: 0, hp: -6 }, pismis: { fd: 38, wt: 0, hp: 6 }, tutsu: { fd: 30, wt: -4, hp: 3 }, curuk: { fd: 6, wt: 0, hp: -10 }, temiz: { fd: 0, wt: 50 } };
 const RECIPES = [
   { id: 'ip', name: 'İp', desc: 'Yaprakları örerek sağlam bir ip yap.', need: { yaprak: 3 }, give: 'ip' },
   { id: 'balta', name: 'Taş balta', desc: 'Ağaç kesip kütük toplamanı sağlar.', need: { cubuk: 2, tas: 2, ip: 1 }, give: 'balta', once: true },
@@ -741,6 +751,9 @@ const RECIPES = [
   { id: 'pelerin', name: 'Yaprak pelerin', desc: 'Gece soğuğuna karşı korur. Islakken korumaz.', need: { yaprak: 6, ip: 2 }, give: 'pelerin', once: true },
   { id: 'sargi', name: 'Sargı', desc: 'Kanayan yarayı sarar. Kirlenince değiştir.', need: { yaprak: 2, ip: 1 }, give: 'sargi' },
   { id: 'merhem', name: 'Bitki merhemi', desc: 'Şifalı otlardan merhem. Enfeksiyona iyi gelir.', need: { ot: 2, yaprak: 1 }, give: 'merhem' },
+  { id: 'tutsu', name: 'Et tütsüle', desc: 'Ateşin dumanında kurutulan et hiç bozulmaz.', need: { et: 2, yaprak: 2 }, give: 'tutsu', amt: 2, near: 'ates' },
+  { id: 'bile', name: 'Baltayı bile', desc: 'Körelmiş baltayı taşla bileyip sağlamlaştır.', need: { tas: 2 }, sharpen: true },
+  { id: 'hamak', name: 'Hamak', desc: 'Üzerinde uyursan çok daha iyi dinlenirsin.', need: { ip: 3, yaprak: 4, cubuk: 4 }, build: 'hamak' },
   { id: 'barinak', name: 'Barınak', desc: 'Bayılırsan burada uyanırsın.', need: { kutuk: 6, yaprak: 8, ip: 2 }, build: 'barinak' },
 ];
 const svg = (k, s = 32) => `<svg viewBox="0 0 32 32" width="${s}" height="${s}" aria-hidden="true">${ICON[k] || ''}</svg>`;
@@ -748,7 +761,7 @@ const svg = (k, s = 32) => `<svg viewBox="0 0 32 32" width="${s}" height="${s}" 
 /* ---------- held items & inventory ---------- */
 const USABLE = new Set(['tuzlu', 'sargi', 'merhem', 'ot']);
 const canUse = k => !!(k && (FOOD[k] || USABLE.has(k)));
-const DESC = { sapka: 'Çantanda oldukça giyersin. Öğlen güneşinde vücudun daha az ısınır.', pelerin: 'Çantanda oldukça giyersin. Gece daha az üşürsün (ıslakken işe yaramaz).', sargi: 'Kanamayı durdurur. Bir süre sonra kirlenir, yenisiyle değiştir.', ot: 'Eğrelti otlarından bulunur. Çiğnersen enfeksiyonu biraz azaltır.', merhem: 'Enfeksiyonu büyük ölçüde temizler ve yaranın iyileşmesini hızlandırır.', ates: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', toplayici: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', aritici: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', barinak: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', kova: 'Elindeyken denize ya da su toplayıcıya git ve sol tıkla.', tuzlu: 'Tuzlu, içilmez. Su arıtıcıya dök.', temiz: 'İçilebilir. Elindeyken F ile iç, kova boşalır.', et: 'Çiğ yenirse az doyurur ve biraz hasta eder. Ateşte pişir.', pismis: 'Çok doyurur, sağlığı da biraz artırır.', cubuk: 'Üretimde kullanılır.', tas: 'Üretimde kullanılır.', yaprak: 'İp örmek ve yapılar için.', ip: 'Balta, su toplayıcı ve barınak için.', kutuk: 'Kamp ateşi ve barınak için.', ceviz: 'İçince susuzluğu giderir, biraz da doyurur.', meyve: 'Yiyince doyurur.', balta: 'Elindeyken ağaç kesebilirsin.' };
+const DESC = { hamak: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', curuk: 'Bozulmuş. Yersen zehirlenirsin.', tutsu: 'Dumanda kurutulmuş et. Hiç bozulmaz.', sapka: 'Çantanda oldukça giyersin. Öğlen güneşinde vücudun daha az ısınır.', pelerin: 'Çantanda oldukça giyersin. Gece daha az üşürsün (ıslakken işe yaramaz).', sargi: 'Kanamayı durdurur. Bir süre sonra kirlenir, yenisiyle değiştir.', ot: 'Eğrelti otlarından bulunur. Çiğnersen enfeksiyonu biraz azaltır.', merhem: 'Enfeksiyonu büyük ölçüde temizler ve yaranın iyileşmesini hızlandırır.', ates: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', toplayici: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', aritici: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', barinak: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', kova: 'Elindeyken denize ya da su toplayıcıya git ve sol tıkla.', tuzlu: 'Tuzlu, içilmez. Su arıtıcıya dök.', temiz: 'İçilebilir. Elindeyken F ile iç, kova boşalır.', et: 'Çiğ yenirse az doyurur ve biraz hasta eder. Ateşte pişir.', pismis: 'Çok doyurur, sağlığı da biraz artırır.', cubuk: 'Üretimde kullanılır.', tas: 'Üretimde kullanılır.', yaprak: 'İp örmek ve yapılar için.', ip: 'Balta, su toplayıcı ve barınak için.', kutuk: 'Kamp ateşi ve barınak için.', ceviz: 'İçince susuzluğu giderir, biraz da doyurur.', meyve: 'Yiyince doyurur.', balta: 'Elindeyken ağaç kesebilirsin.' };
 function makeHeld(k) {
   const g = new T.Group(); const S_ = (c, r = .8) => new T.MeshStandardMaterial({ color: c, roughness: r });
   if (k === 'balta') { const h = new T.Mesh(new T.CylinderGeometry(.03, .035, .7, 6), new T.MeshStandardMaterial({ map: TEX.bark })); h.position.y = .2; const b = new T.Mesh(lumpy(.12, 1, .4, 5), new T.MeshStandardMaterial({ map: TEX.rock, color: '#bbb' })); b.scale.set(.45, 1.1, 1.4); b.position.set(0, .48, .1); const tie = new T.Mesh(new T.TorusGeometry(.05, .015, 5, 10), S_('#c9a46a')); tie.rotation.x = Math.PI / 2; tie.position.y = .44; g.add(h, b, tie); }
@@ -779,7 +792,8 @@ function renderBag() {
   if (!owned.length) { el.innerHTML = '<p>Çantan boş. Yerden çubuk, taş ve yaprak toplayarak başla.</p>'; return; }
   for (const k of owned) {
     const d = document.createElement('div'); d.className = 'item' + (st.sel === k ? ' sel' : '');
-    d.innerHTML = `${svg(k, 44)}<div><h3>${NAMES[k]} <span>×${st.inv[k]}</span></h3><p>${DESC[k]}</p></div>`;
+    const fr = PERISH[k] && st.fresh[k] !== undefined ? ` <em style="color:${st.fresh[k] < 90 ? '#c0392b' : '#2f8f5a'}">Bozulmaya ~${Math.max(1, Math.ceil(st.fresh[k] / 60))} dk${k === 'meyve' && st.inv.et ? ' (çiğ etle aynı çantada, hızlı bozuluyor)' : ''}</em>` : k === 'balta' ? ` <em>Sağlamlık %${Math.round(st.dur)}</em>` : '';
+    d.innerHTML = `${svg(k, 44)}<div><h3>${NAMES[k]} <span>×${st.inv[k]}</span></h3><p>${DESC[k]}${fr}</p></div>`;
     const bx = document.createElement('div'); bx.className = 'acts';
     const b1 = document.createElement('button'); b1.textContent = st.sel === k ? 'Elden bırak' : 'Ele al'; b1.onclick = () => select(st.sel === k ? null : k); bx.append(b1);
     if (canUse(k)) { const b2 = document.createElement('button'); b2.className = 'eat'; b2.textContent = k === 'ceviz' || k === 'temiz' || k === 'tuzlu' ? 'İç' : k === 'sargi' ? 'Sar' : k === 'merhem' ? 'Sür' : k === 'ot' ? 'Çiğne' : 'Ye'; b2.onclick = () => { useItem(k); renderBag(); }; bx.append(b2); }
@@ -790,8 +804,19 @@ function openBag() { renderBag(); renderSlots(); $('bagP').style.display = 'grid
 function closeBag() { $('bagP').style.display = 'none'; }
 
 /* ---------- game state ---------- */
-const st = { inv: {}, hp: 100, fd: 100, wt: 100, home: null, sel: null, order: null, tmp: 37, wet: 0, bleed: 0, wound: 0, band: 0, heal: 0, inf: 0, pois: 0 };
-const BODY_KEYS = ['tmp', 'wet', 'bleed', 'wound', 'band', 'heal', 'inf', 'pois'];
+const st = { inv: {}, hp: 100, fd: 100, wt: 100, home: null, sel: null, order: null, tmp: 37, wet: 0, bleed: 0, wound: 0, band: 0, heal: 0, inf: 0, pois: 0, en: 100, dur: 100, fresh: {} };
+const BODY_KEYS = ['tmp', 'wet', 'bleed', 'wound', 'band', 'heal', 'inf', 'pois', 'en', 'dur'];
+const PERISH = { et: 300, pismis: 720, meyve: 540 };
+let spoilT = 0;
+function spoil(dt) {
+  if ((spoilT += dt) < 1) return; const t = spoilT; spoilT = 0;
+  for (const k in PERISH) {
+    if (!(st.inv[k] > 0)) { delete st.fresh[k]; continue; }
+    if (st.fresh[k] === undefined) st.fresh[k] = PERISH[k];
+    st.fresh[k] -= t * (k === 'meyve' && st.inv.et > 0 ? 2.2 : 1) * (me.sleep ? .5 : 1);
+    if (st.fresh[k] <= 0) { st.inv[k]--; addItem('curuk', 1); st.fresh[k] = PERISH[k] * .6; toast(`Bir ${NAMES[k]} bozuldu`); if (st.sel === k && !(st.inv[k] > 0)) select(null); }
+  }
+}
 let dirty = false, invGained = {};
 function addItem(k, n) { st.inv[k] = (st.inv[k] || 0) + n; invGained[k] = (invGained[k] || 0) + n; dirty = true; renderSlots(); }
 function has(need) { return Object.entries(need).every(([k, n]) => (st.inv[k] || 0) >= n); }
@@ -827,6 +852,10 @@ function makeAvatar(color, name) {
   const hat = new T.Group(); { const hm = new T.MeshStandardMaterial({ color: '#e0c06a', roughness: .9 }); const br = new T.Mesh(new T.CylinderGeometry(.5, .52, .03, 16), hm); const cr = new T.Mesh(new T.CylinderGeometry(.2, .3, .22, 12), hm); cr.position.y = .12; const band = new T.Mesh(new T.CylinderGeometry(.305, .305, .05, 12), new T.MeshStandardMaterial({ color: '#8b5a2b' })); band.position.y = .04; hat.add(br, cr, band); hat.position.set(0, .26, 0); hat.rotation.x = -.08; hat.visible = false; headG.add(hat); }
   const cape = new T.Mesh(new T.CylinderGeometry(.3, .5, .85, 10, 1, true, Math.PI * .55, Math.PI * .9), new T.MeshStandardMaterial({ map: TEX.leaves, color: '#6faa4c', side: T.DoubleSide, alphaTest: .3, roughness: .9 })); cape.position.set(0, 1.2, -.02); cape.visible = false; upper.add(cape);
   return { g, legL, legR, armL, armR, headG, upper, hat, cape, phase: 0, blob, cr: 0, spd: 0, idle: Math.random() * 9, act: null };
+}
+function layDown(a, on, h, dt, reset) {
+  a.lay = (a.lay || 0) + ((on ? 1 : 0) - (a.lay || 0)) * Math.min(1, dt * 4);
+  a.g.rotation.order = 'YXZ'; a.g.rotation.x = -a.lay * Math.PI / 2; a.g.position.y += a.lay * h - (reset ? 0 : a.layOff || 0); a.layOff = a.lay * h; a.blob.visible = a.lay < .5;
 }
 function animateAvatar(a, speed, dt, swimming, crouch) {
   const k = Math.min(1, dt * 10);
@@ -903,6 +932,11 @@ function makeStructure(type) {
     const fun = new T.Mesh(new T.ConeGeometry(.85, .7, 6, 1, true), new T.MeshLambertMaterial({ color: '#6cbf4f', flatShading: true, side: T.DoubleSide })); fun.rotation.x = Math.PI; fun.position.y = 1.35; g.add(fun);
     const pot = new T.Mesh(new T.CylinderGeometry(.3, .25, .4, 7), L('#a4784a')); pot.position.y = .2; g.add(pot);
     const w = new T.Mesh(new T.CircleGeometry(.27, 7), new T.MeshLambertMaterial({ color: '#5cc8ff' })); w.rotation.x = -Math.PI / 2; w.position.y = .38; g.add(w);
+  } else if (type === 'hamak') {
+    const wood = new T.MeshStandardMaterial({ map: TEX.bark, color: '#a07850' });
+    for (const s_ of [-1, 1]) { const p_ = new T.Mesh(new T.CylinderGeometry(.07, .09, 1.6, 6), wood); p_.position.set(s_ * 1.3, .8, 0); g.add(p_); const p2 = p_.clone(); p2.position.x = s_ * 1.5; p2.rotation.z = s_ * .35; p2.position.y = .7; g.add(p2); }
+    const pts = []; for (let i = 0; i <= 12; i++) { const x = -1.25 + i / 12 * 2.5; pts.push(new T.Vector3(x, 1.25 - Math.sin(i / 12 * Math.PI) * .55, 0)); }
+    const curve = new T.CatmullRomCurve3(pts); const net_ = new T.Mesh(new T.TubeGeometry(curve, 16, .32, 6, false), new T.MeshStandardMaterial({ color: '#d9c08a', roughness: .95 })); net_.scale.z = .9; net_.scale.y = .35; net_.position.y = .8; g.add(net_);
   } else if (type === 'aritici') {
     const stoneM = new T.MeshStandardMaterial({ map: TEX.rock, color: '#bbb', roughness: .9 });
     for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2, r_ = new T.Mesh(lumpy(.2, 1, .45, i + 3), stoneM); r_.position.set(Math.cos(a) * .62, .14, Math.sin(a) * .62); g.add(r_); }
@@ -924,7 +958,7 @@ function makeStructure(type) {
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return g;
 }
-const BRAD = { ates: .7, toplayici: .6, barinak: 1.2, aritici: .8 };
+const BRAD = { ates: .7, toplayici: .6, barinak: 1.2, aritici: .8, hamak: 1 };
 const PURIFY_MS = 45000;
 function purState(b) { const w = +b.d.w || 0; return !w ? 'empty' : Date.now() >= w ? 'ready' : 'busy'; }
 function setPurifier(id, w) { const b = builds[id]; if (!b || b.type !== 'aritici') return; b.d.w = w; }
@@ -1050,7 +1084,7 @@ function startGuest(code) {
   p.on('error', e => { if (e.type === 'peer-unavailable') { setStatus('nohost'); } else if (!net.hostConn) setStatus('offline'); });
   p.on('disconnected', () => setTimeout(() => { if (!p.destroyed && p.disconnected) p.reconnect(); }, 3000));
 }
-function saveData() { return { order: st.order, sel: st.sel, inv: st.inv, hp: Math.round(st.hp), fd: Math.round(st.fd), wt: Math.round(st.wt), home: st.home, body: Object.fromEntries(BODY_KEYS.map(k => [k, +(+st[k]).toFixed(2)])), p: [+me.pos.x.toFixed(1), +me.pos.y.toFixed(1), +me.pos.z.toFixed(1)], ts: Date.now() }; }
+function saveData() { return { order: st.order, sel: st.sel, inv: st.inv, hp: Math.round(st.hp), fd: Math.round(st.fd), wt: Math.round(st.wt), home: st.home, fresh: st.fresh, body: Object.fromEntries(BODY_KEYS.map(k => [k, +(+st[k]).toFixed(2)])), p: [+me.pos.x.toFixed(1), +me.pos.y.toFixed(1), +me.pos.z.toFixed(1)], ts: Date.now() }; }
 function persist() { if (!dirty || !started) return; dirty = false; lsSet('ada_save_' + net.code, saveData()); }
 function applySave(s) {
   if (!s || typeof s !== 'object') return;
@@ -1058,7 +1092,8 @@ function applySave(s) {
   if (inv.balta > 1) inv.balta = 1;
   st.order = Array.isArray(s.order) ? s.order.slice(0, 8) : null; st.inv = inv; st.sel = ORDER.includes(s.sel) && inv[s.sel] > 0 ? s.sel : null; ['hp', 'fd', 'wt'].forEach(k => { if (isFinite(s[k])) st[k] = Math.min(100, Math.max(10, +s[k])); });
   if (s.body && typeof s.body === 'object') for (const k of BODY_KEYS) if (isFinite(s.body[k])) st[k] = +s.body[k];
-  st.tmp = Math.min(40, Math.max(34.5, st.tmp));
+  st.tmp = Math.min(40, Math.max(34.5, st.tmp)); st.en = Math.max(15, Math.min(100, st.en)); st.dur = Math.max(1, Math.min(100, st.dur));
+  st.fresh = {}; if (s.fresh && typeof s.fresh === 'object') for (const k in PERISH) if (isFinite(s.fresh[k])) st.fresh[k] = Math.max(5, +s.fresh[k]);
   if (Array.isArray(s.home) && isFinite(s.home[0]) && isFinite(s.home[1])) st.home = [+s.home[0], +s.home[1]];
   if (Array.isArray(s.p) && s.p.every(isFinite) && Math.hypot(s.p[0], s.p[2]) < LIMIT) me.pos.set(+s.p[0], getH(+s.p[0], +s.p[2]) + .3, +s.p[2]);
   renderSlots();
@@ -1068,7 +1103,7 @@ function upsertRemote(id, pr) {
   let r = remotes[id];
   const name = String(pr.n || 'Arkadaş').slice(0, 16), color = /^#[0-9a-f]{6}$/i.test(pr.c) ? pr.c : '#2bb3c0';
   if (!r || r.name !== name || r.color !== color) { if (r) scene.remove(r.av.g); r = remotes[id] = { av: makeAvatar(color, name), name, color, target: new T.Vector3(...pr.p), yaw: 0, speed: 0, sw: pr.sw }; r.av.g.position.copy(r.target); renderOnline(); }
-  r.target.set(...pr.p); r.yaw = +pr.r || 0; r.speed = +pr.v || 0; r.swim = !!pr.s; r.cr = !!pr.cr; setHeld(r.av, typeof pr.h === 'string' ? pr.h : null); r.av.hat.visible = !!(pr.w & 1); r.av.cape.visible = !!(pr.w & 2); r.seen = performance.now();
+  r.target.set(...pr.p); r.yaw = +pr.r || 0; r.speed = +pr.v || 0; r.swim = !!pr.s; r.cr = !!pr.cr; r.sl = pr.sl === 2 ? 2 : pr.sl ? 1 : 0; setHeld(r.av, typeof pr.h === 'string' ? pr.h : null); r.av.hat.visible = !!(pr.w & 1); r.av.cape.visible = !!(pr.w & 2); r.seen = performance.now();
   if (pr.sw !== r.sw) { if (r.sw !== undefined) playAct(r.av, ['pick', 'chop', 'reach', 'eat', 'hit'].includes(pr.an) ? pr.an : 'hit'); r.sw = pr.sw; }
 }
 function removeRemote(id) { const r = remotes[id]; if (r) { scene.remove(r.av.g); delete remotes[id]; renderOnline(); } }
@@ -1092,7 +1127,7 @@ let swingCount = 0, lastAct = 'hit', lastPres = 0, lastPresStr = '', lastPresSen
 function sendPresence(now) {
   if (now - lastPres < 80) return; lastPres = now;
   if (!(net.host ? net.conns.length : net.hostConn && net.hostConn.open)) return;
-  const d = { k: 'p', w: (st.inv.sapka ? 1 : 0) | (st.inv.pelerin ? 2 : 0), id: net.peer && net.peer.id, n: myName, c: myColor, p: [+me.pos.x.toFixed(2), +me.pos.y.toFixed(2), +me.pos.z.toFixed(2)], r: +me.yaw.toFixed(2), v: +me.speed.toFixed(1), s: me.swim ? 1 : 0, cr: me.crouch ? 1 : 0, sw: swingCount, an: lastAct, h: st.sel || 0 };
+  const d = { k: 'p', sl: me.sleep ? (me.sleep === 'hamak' ? 2 : 1) : 0, w: (st.inv.sapka ? 1 : 0) | (st.inv.pelerin ? 2 : 0), id: net.peer && net.peer.id, n: myName, c: myColor, p: [+me.pos.x.toFixed(2), +me.pos.y.toFixed(2), +me.pos.z.toFixed(2)], r: +me.yaw.toFixed(2), v: +me.speed.toFixed(1), s: me.swim ? 1 : 0, cr: me.crouch ? 1 : 0, sw: swingCount, an: lastAct, h: st.sel || 0 };
   const str = JSON.stringify(d); if (str === lastPresStr && now - lastPresSent < 1000) return; lastPresStr = str; lastPresSent = now;
   sendNet(d);
 }
@@ -1108,9 +1143,9 @@ function ensureOrder() {
 function slotEl(k, i, inBag) {
   const n = k ? st.inv[k] || 0 : 0;
   const b = document.createElement('button'); b.dataset.i = i;
-  b.className = 'slot' + (!k ? ' empty' : '') + (k && !n ? ' ghost' : '') + (k && n && FOOD[k] ? ' use' : '') + (k && n && st.sel === k ? ' sel' : '');
+  b.className = 'slot' + (!k ? ' empty' : '') + (k && !n ? ' ghost' : '') + (k && n && canUse(k) ? ' use' : '') + (k && n && st.sel === k ? ' sel' : '');
   b.title = k ? NAMES[k] + (FOOD[k] ? ' (seçiliyken tekrar bas: ye/iç)' : '') + ' · sürükleyip yerini değiştir' : 'Boş slot';
-  b.innerHTML = (k ? svg(k) : '') + `<small>${k && n && k !== 'balta' ? n : ''}</small><u>${i + 1}</u>`;
+  b.innerHTML = (k ? svg(k) : '') + `<small>${k && n && k !== 'balta' ? n : ''}</small><u>${i + 1}</u>` + (k === 'balta' && n ? `<i class="dur" style="width:${Math.max(4, st.dur * .7)}%;background:${st.dur < 25 ? '#ff6b5b' : st.dur < 55 ? '#ffc04d' : '#7fe07f'}"></i>` : '');
   b.addEventListener('pointerdown', e => slotDown(e, i, b));
   return b;
 }
@@ -1157,9 +1192,10 @@ function renderRecipes() {
     const row = document.createElement('div'); row.className = 'rec';
     const need = Object.entries(r.need).map(([k, n]) => `<b class="${(st.inv[k] || 0) >= n ? '' : 'no'}">${n} ${NAMES[k]}</b> <span>(${st.inv[k] || 0})</span>`).join(', ');
     const owned = r.once && st.inv[r.give];
-    row.innerHTML = `${svg(r.give || r.build, 40)}<div><h3>${r.name}</h3><div class="need">${need}</div><div class="need">${r.desc}</div></div>`;
+    const noAxe = r.sharpen && !st.inv.balta;
+    row.innerHTML = `${svg(r.give || r.build || r.id, 40)}<div><h3>${r.name}</h3><div class="need">${need}</div><div class="need">${r.desc}</div></div>`;
     const far = r.near && !nearFire();
-    const b = document.createElement('button'); b.textContent = owned ? 'Var' : far ? 'Ateş yok' : r.build ? 'Kur' : 'Üret'; b.disabled = owned || far || !has(r.need);
+    const b = document.createElement('button'); b.textContent = owned ? 'Var' : far ? 'Ateş yok' : noAxe ? 'Balta yok' : r.sharpen ? 'Bile' : r.build ? 'Kur' : 'Üret'; b.disabled = owned || far || noAxe || !has(r.need);
     b.onclick = () => craft(r); row.append(b); el.append(row);
   }
 }
@@ -1168,7 +1204,8 @@ function craft(r) {
   if (r.near && !nearFire()) { toast('Bunun için kamp ateşinin yanında ol'); return; }
   for (const [k, n] of Object.entries(r.need)) st.inv[k] -= n;
   sfx('craft');
-  if (r.give) { addItem(r.give, 1); toast(r.name + ' üretildi'); }
+  if (r.sharpen) { if (!st.inv.balta) { for (const [k, n] of Object.entries(r.need)) st.inv[k] += n; return; } st.dur = Math.min(100, st.dur + 45); toast('Balta bilendi (' + Math.round(st.dur) + '%)'); }
+  else if (r.give) { addItem(r.give, r.amt || 1); if (r.give === 'balta') st.dur = 100; toast(r.name + ' üretildi'); }
   else {
     if (!placeBuild(r.build)) { for (const [k, n] of Object.entries(r.need)) st.inv[k] += n; return; }
     toast(r.name + ' kuruldu'); closePanel();
@@ -1337,7 +1374,7 @@ function promptText(t) {
   if (t.build.type === 'toplayici') { const left = Math.ceil((lastDrink + 60000 - Date.now()) / 1000); return left > 0 ? `Su birikiyor (${left} sn)` : st.inv.kova ? 'Kovaya yağmur suyu al' : 'Su almak için boş kova gerekli'; }
   if (t.build.type === 'aritici') { const s = purState(t.build); if (s === 'busy') return `Arıtılıyor… ${Math.ceil((t.build.d.w - Date.now()) / 1000)} sn`; if (s === 'ready') return st.inv.kova ? 'Temiz suyu kovaya al' : 'Temiz su hazır, almak için boş kova gerekli'; return st.inv.tuzlu ? 'Deniz suyunu arıtıcıya dök' : 'Arıtmak için kovayla deniz suyu getir'; }
   if (t.build.type === 'ates') return 'Ateşin yanında ısın';
-  if (t.build.type === 'barinak') return 'Barınak';
+  if (t.build.type === 'barinak' || t.build.type === 'hamak') return st.en > 92 ? (t.build.type === 'hamak' ? 'Hamak' : 'Barınak') + ' (uykun yok)' : 'Uyu';
   return '';
 }
 function useItem(k) {
@@ -1361,10 +1398,18 @@ function useItem(k) {
   st.inv[k]--; st.fd = Math.min(100, st.fd + f.fd); st.wt = Math.min(100, st.wt + f.wt); if (f.hp) st.hp = Math.max(1, Math.min(100, st.hp + f.hp)); dirty = true;
   if (me.av) { playAct(me.av, 'eat'); lastAct = 'eat'; swingCount++; }
   sfx(k === 'ceviz' || k === 'temiz' ? 'drink' : 'eat');
-  toast(k === 'temiz' ? 'Temiz su içtin, kova boşaldı' : NAMES[k] + (k === 'ceviz' ? ' içtin' : ' yedin') + (k === 'et' ? ', midene dokundu' : '')); renderSlots();
+  if (k === 'curuk') { st.pois = Math.max(st.pois, 45); st.inf = Math.min(100, st.inf + 10); }
+  toast(k === 'curuk' ? 'Bozuk yiyecek yedin, midene oturdu' : k === 'temiz' ? 'Temiz su içtin, kova boşaldı' : NAMES[k] + (k === 'ceviz' ? ' içtin' : ' yedin') + (k === 'et' ? ', midene dokundu' : '')); renderSlots();
 }
 const chopHits = {};
+function wearAxe(n) {
+  if (!st.inv.balta) return; const before = st.dur; st.dur = Math.max(0, st.dur - n); dirty = true;
+  if (st.dur <= 0) { st.inv.balta = 0; st.dur = 100; select(null); sfx('fall'); toast('Taş baltan kırıldı! Yenisini üret'); }
+  else if (before >= 25 && st.dur < 25) toast('Balta körelmeye başladı, taşla bile (Üret)');
+  renderSlots();
+}
 function act() {
+  if (me.sleep) { wakeUp(); return; }
   if (!started || dead || (me.av.act && me.av.act.t < .8)) return;
   const t = target;
   if (!t && canUse(st.sel) && isTouch) { useItem(st.sel); return; }
@@ -1380,7 +1425,7 @@ function act() {
 }
 function resolveAct(t) {
   if (t.animal) {
-    const an = t.animal, dmg = st.sel === 'balta' ? 2 : 1; sfx('chop'); burst(an.rx, getH(an.rx, an.rz) + .4, an.rz, '#7a2a20', 5); an.flash = .25;
+    const an = t.animal, dmg = st.sel === 'balta' ? (st.dur < 20 ? 1 : 2) : 1; if (st.sel === 'balta') wearAxe(1.5); sfx('chop'); burst(an.rx, getH(an.rx, an.rz) + .4, an.rz, '#7a2a20', 5); an.flash = .25;
     if (simLocal()) gotLoot(an, hitAnimal(an, dmg, me.pos.x, me.pos.z));
     else sendNet({ k: 'hitA', id: an.id, dmg, x: me.pos.x, z: me.pos.z, by: net.peer && net.peer.id });
     return;
@@ -1389,7 +1434,8 @@ function resolveAct(t) {
     const o = t.node, d = o.def;
     if (!available(o)) return;
     if (d.needs && !st.inv[d.needs]) { sfx('swish'); toast('Önce taş balta üret'); return; }
-    if (d.needs) { chopHits[o.id] = (chopHits[o.id] || 0) + 1; sfx('chop'); burst(o.x, o.y + 1.2, o.z, '#c9a46a', 6); if (chopHits[o.id] < 3) { toast('Kesiyorsun… ' + chopHits[o.id] + '/3'); return; } chopHits[o.id] = 0; sfx('fall'); }
+    if (d.needs && Math.random() < .2) { wearAxe(6); sfx('swish'); toast('Balta sert gövdeden sekti!'); return; }
+    if (d.needs) { wearAxe(2.5); if (!st.inv.balta) return; chopHits[o.id] = (chopHits[o.id] || 0) + 1; sfx('chop'); burst(o.x, o.y + 1.2, o.z, '#c9a46a', 6); if (chopHits[o.id] < 3) { toast('Kesiyorsun… ' + chopHits[o.id] + '/3'); return; } chopHits[o.id] = 0; sfx('fall'); }
     else sfx('pick');
     addItem(d.item, d.amt); toast(`+${d.amt} ${NAMES[d.item]}`);
     if (o.type === 'fern' && Math.random() < .35) { addItem('ot', 1); toast('+1 Şifalı ot buldun'); }
@@ -1409,6 +1455,7 @@ function resolveAct(t) {
     if (Date.now() - lastDrink < 60000) { toast('Su henüz birikmedi'); return; }
     if (!(st.inv.kova > 0)) { toast('Yağmur suyunu almak için boş kova gerekli'); return; }
     lastDrink = Date.now(); st.inv.kova--; addItem('temiz', 1); select('temiz'); sfx('drink'); toast('Kovan yağmur suyuyla doldu. Elindeyken iç');
+  } else if (t.build.type === 'barinak' || t.build.type === 'hamak') { startSleep(t.build.type);
   } else if (t.build.type === 'ates') { st.hp = Math.min(100, st.hp + 5); toast('Ateş ısıtıyor'); }
 }
 const BURST = { cubuk: '#b07a45', tas: '#c3c8c8', yaprak: '#7cc35a', ceviz: '#8b5a2b', meyve: '#e0304d', kutuk: '#c9a46a' };
@@ -1431,6 +1478,7 @@ addEventListener('keydown', e => {
   if ((e.code === 'KeyR' || e.code === 'Tab') && !e.repeat) { e.preventDefault(); if ($('bagP').style.display === 'grid') closeBag(); $('panel').style.display === 'grid' ? closePanel() : openPanel(); }
   if (e.code === 'KeyC' && !e.repeat) me.crouch = !me.crouch;
   if (e.code === 'Escape') { if ($('bagP').style.display === 'grid') closeBag(); else if ($('panel').style.display === 'grid') closePanel(); else $('setP').style.display = $('setP').style.display === 'grid' ? 'none' : 'grid'; }
+  if (e.code === 'KeyZ' && !e.repeat) { me.sleep ? wakeUp() : startSleep(); }
   if (e.code === 'KeyG' && !e.repeat && target && target.build) pickUpBuild(target.build);
   if (/^Digit[1-8]$/.test(e.code)) tapSlot(+e.code.slice(5) - 1);
   if (e.code === 'KeyF' && canUse(st.sel)) useItem(st.sel);
@@ -1477,6 +1525,7 @@ cvs.addEventListener('pointerup', endPtr); cvs.addEventListener('pointercancel',
 cvs.addEventListener('wheel', e => { camDist = Math.min(14, Math.max(3.5, camDist + e.deltaY * .01)); e.preventDefault(); }, { passive: false });
 cvs.addEventListener('contextmenu', e => e.preventDefault());
 $('tAct').addEventListener('pointerdown', e => { e.preventDefault(); act(); });
+$('wake').onclick = () => wakeUp();
 $('tPick').addEventListener('pointerdown', e => { e.preventDefault(); if (target && target.build) pickUpBuild(target.build); });
 $('tJump').addEventListener('pointerdown', e => { e.preventDefault(); if (me.crouch) me.crouch = false; else input.jump = true; });
 $('tCrouch').addEventListener('pointerdown', e => { e.preventDefault(); me.crouch = !me.crouch; });
@@ -1523,7 +1572,7 @@ $('join').onclick = () => {
 $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('join').click(); });
 addEventListener('pagehide', () => { dirty = true; persist(); try { sendNet({ k: 'bye', id: net.peer && net.peer.id }); } catch { } });
 $('revive').onclick = () => {
-  dead = false; $('dead').style.display = 'none'; st.hp = 60; st.fd = Math.max(st.fd, 40); st.wt = Math.max(st.wt, 40); st.tmp = 37; st.wet = 0; st.bleed = 0; st.pois = 0; st.inf = Math.min(st.inf, 25);
+  wakeUp(); dead = false; $('dead').style.display = 'none'; st.en = Math.max(st.en, 50); st.hp = 60; st.fd = Math.max(st.fd, 40); st.wt = Math.max(st.wt, 40); st.tmp = 37; st.wet = 0; st.bleed = 0; st.pois = 0; st.inf = Math.min(st.inf, 25);
   if (st.home) me.pos.set(st.home[0], getH(st.home[0], st.home[1]) + .5, st.home[1]); else me.pos.copy(SPAWN).y += .5;
   dirty = true;
 };
@@ -1604,7 +1653,7 @@ function hurt(dmg, why, bleed) {
   if (st.hp <= 0) die('Yaraların yüzünden bayıldın.');
 }
 let vigT = 0;
-function flashVig(c) { const v = $('vig'); v.style.transition = 'none'; v.style.background = `radial-gradient(circle, transparent 45%, ${c})`; v.style.opacity = 1; vigT = .4; requestAnimationFrame(() => { v.style.transition = 'opacity 1s'; }); }
+function flashVig(c) { const v = $('fxv'); v.style.transition = 'none'; v.style.background = `radial-gradient(circle, transparent 45%, ${c})`; v.style.opacity = 1; vigT = .4; requestAnimationFrame(() => { v.style.transition = 'opacity 1s'; }); }
 function die(why) { if (dead) return; st.hp = 0; dead = true; $('deadWhy').textContent = why + ' ' + (st.home ? 'Barınağında uyanacaksın.' : 'Kumsalda uyanacaksın.'); $('dead').style.display = 'grid'; }
 function inShade() {
   for (const id in builds) { const b = builds[id]; if (b.type === 'barinak' && (b.x - me.pos.x) ** 2 + (b.z - me.pos.z) ** 2 < 6) return true; }
@@ -1612,6 +1661,30 @@ function inShade() {
   return false;
 }
 let shadeCache = false, shadeT = 0, condStr = '';
+function canSleepHere() {
+  for (const id in builds) { const b = builds[id]; const d = (b.x - me.pos.x) ** 2 + (b.z - me.pos.z) ** 2; if (b.type === 'hamak' && d < 6) return 'hamak'; if (b.type === 'barinak' && d < 8) return 'barinak'; }
+  return 'yer';
+}
+let sleepT = 0;
+function startSleep(where) {
+  if (me.sleep || dead || me.swim) return; if (st.en > 92) { toast('Uykun yok'); return; }
+  me.sleep = where || canSleepHere(); me.crouch = false;
+  if (me.sleep !== 'yer') { let bb = null, bd = 99; for (const id in builds) { const b = builds[id]; if (b.type !== me.sleep) continue; const d = Math.hypot(b.x - me.pos.x, b.z - me.pos.z); if (d < bd) { bd = d; bb = b; } }
+    if (bb) { me.pos.set(bb.x, getH(bb.x, bb.z), bb.z); me.yaw = (bb.d.r || 0) + (me.sleep === 'hamak' ? Math.PI / 2 : 0); if (me.sleep === 'hamak') { me.pos.x -= Math.cos(bb.d.r || 0) * .7; me.pos.z += Math.sin(bb.d.r || 0) * .7; } } } sleepT = 0; $('sleepO').style.display = 'grid'; closeBag(); closePanel();
+  $('sleepTxt').textContent = { hamak: 'Hamakta derin uykudasın.', barinak: 'Barınağın altında rahat uyuyorsun.', yer: 'Yerde yatıyorsun. Uyku kalitesi düşük, kâbus görebilirsin.' }[me.sleep];
+  dirty = true;
+}
+function wakeUp(msg) { if (!me.sleep) return; me.sleep = null; $('sleepO').style.display = 'none'; if (msg) toast(msg); }
+function sleepTick(dt) {
+  if (!me.sleep) return;
+  const rate = { hamak: 2.2, barinak: 1.3, yer: .6 }[me.sleep]; st.en = Math.min(100, st.en + dt * rate);
+  if (st.fd < 30 || st.wt < 30) st.en -= dt * rate * .4;
+  if ((sleepT += dt) > 8) { sleepT = 0; const night = 1 - dayInfo().day;
+    const risk = me.sleep === 'yer' ? .14 + night * .08 : me.sleep === 'barinak' ? .03 : 0;
+    if (Math.random() < risk) { st.en = Math.max(0, st.en - 6); wakeUp(Math.random() < .5 ? 'Kâbus görüp uyandın' : 'Dalgaların ve rüzgârın sesiyle uyandın'); return; } }
+  if (st.bleed || st.tmp < 35 || st.hp < 15) { wakeUp(st.bleed ? 'Kanaman yüzünden uyuyamıyorsun' : st.tmp < 35 ? 'Soğuktan uyandın' : 'Çok kötü hissediyorsun, uyandın'); return; }
+  if (st.en >= 100) wakeUp('Dinlenmiş olarak uyandın');
+}
 function body(dt, run) {
   const d = dayInfo(), sunAmt = Math.max(0, (d.y - .25) / .75), night = 1 - d.day;
   if ((shadeT -= dt) <= 0) { shadeT = .5; shadeCache = inShade(); }
@@ -1633,7 +1706,10 @@ function body(dt, run) {
   } else if (st.inf > 0 && st.inf < 30) st.inf = Math.max(0, st.inf - dt * .05);
   if (st.pois > 0) st.pois = Math.max(0, st.pois - dt);
   // effects
-  const mult = (st.inf > 30 ? 1.3 : 1) * (st.tmp > 38.6 ? 1.7 : 1);
+  spoil(dt); sleepTick(dt);
+  if (!me.sleep) st.en = Math.max(0, st.en - dt * (run && me.speed > 5 ? .09 : .045) * (st.inf > 30 ? 1.4 : 1));
+  if (st.en <= 0) st.hp -= dt * .1;
+  const mult = (st.inf > 30 ? 1.3 : 1) * (st.tmp > 38.6 ? 1.7 : 1) * (me.sleep ? .5 : 1);
   if (st.tmp > 39.3) st.hp -= dt * .2; if (st.tmp < 35) st.hp -= dt * .22; if (st.inf > 80) st.hp -= dt * .15;
   if (st.hp <= 0) die(st.tmp > 39.3 ? 'Güneş çarpması yüzünden bayıldın.' : st.tmp < 35 ? 'Hipotermiden bayıldın.' : st.inf > 80 ? 'Enfeksiyon yüzünden bayıldın.' : st.bleed ? 'Çok kan kaybettin.' : 'Bayıldın.');
   // HUD
@@ -1647,10 +1723,11 @@ function body(dt, run) {
   if (st.wound && st.band > 0) c.push(['ok', 'Sargılı']); else if (st.wound && st.band < 0) c.push(['warn', 'Sargı kirli']); else if (st.wound) c.push(['warn', 'Açık yara']);
   if (st.inf > 30) c.push(['bad', 'Enfeksiyon']); else if (st.inf > 8) c.push(['warn', 'Yara iltihaplanıyor']);
   if (st.pois > 0) c.push(['bad', 'Mide bulantısı']);
+  if (st.en < 8) c.push(['bad', 'Bitkin']); else if (st.en < 25) c.push(['warn', 'Yorgun']);
   if (shadeCache && sunAmt > .2) c.push(['ok', 'Gölgede']);
   const cs = c.map(x => x.join(':')).join('|'); if (cs !== condStr) { condStr = cs; $('cond').innerHTML = c.map(([k, t]) => `<span class="${k}">${t}</span>`).join(''); }
   // vignette
-  if (vigT > 0) vigT -= dt; else { const v = $('vig'); let col = null, o = 0;
+  if (vigT > 0) vigT -= dt; else { const v = $('fxv'); let col = null, o = 0;
     if (st.tmp > 38.6) { col = 'rgba(255,120,40,.5)'; o = Math.min(1, (st.tmp - 38.6) / 1.2); } else if (st.tmp < 35.6) { col = 'rgba(120,180,255,.55)'; o = Math.min(1, (35.6 - st.tmp) / 1.2); } else if (st.pois > 0) { col = 'rgba(120,170,40,.45)'; o = Math.min(1, st.pois / 20); }
     if (col) v.style.background = `radial-gradient(circle, transparent 50%, ${col})`; v.style.opacity = o.toFixed(2); }
   return mult;
@@ -1658,6 +1735,7 @@ function body(dt, run) {
 function step(dt, now) {
   // input
   let ix = input.x, iz = input.z, run = input.run;
+  if (me.sleep) { ix = iz = 0; run = false; for (const k in keys) if (/^(Key[WASD]|Arrow)/.test(k)) keys[k] = false; }
   if (keys.KeyW || keys.ArrowUp) iz += 1; if (keys.KeyS || keys.ArrowDown) iz -= 1;
   if (keys.KeyA || keys.ArrowLeft) ix -= 1; if (keys.KeyD || keys.ArrowRight) ix += 1;
   if (keys.ShiftLeft || keys.ShiftRight) run = true;
@@ -1666,15 +1744,16 @@ function step(dt, now) {
   let mx = rx * ix + fx * iz, mz = rz * ix + fz * iz;
   const ground = getH(me.pos.x, me.pos.z);
   me.swim = ground < -1.25;
-  const tired = st.fd < 5 || st.wt < 5 || st.inf > 60 || st.tmp < 35 || st.pois > 0;
+  const tired = st.en < 25 || st.fd < 5 || st.wt < 5 || st.inf > 60 || st.tmp < 35 || st.pois > 0;
   if (me.swim) me.crouch = false;
-  const spd = (me.swim ? 3 : me.crouch ? 2.2 : (run && !tired ? 7.5 : 4.5)) * (st.tmp < 35 || st.inf > 80 ? .8 : 1);
+  const spd = (me.swim ? 3 : me.crouch ? 2.2 : (run && !tired ? 7.5 : 4.5)) * (st.tmp < 35 || st.inf > 80 || st.en < 8 ? .8 : 1);
   const ml = Math.hypot(mx, mz);
   if (ml > .05) { me.yaw = Math.atan2(mx, mz); }
   me.pos.x += mx * spd * dt; me.pos.z += mz * spd * dt;
   me.speed = ml * spd;
   // collisions
   for (const c of colliders) {
+    if (me.sleep) break;
     if (c.node && !c.node.shown) continue;
     const dx = me.pos.x - c.x, dz = me.pos.z - c.z, d = Math.hypot(dx, dz), r = c.r + .35;
     if (d < r && d > 1e-4) { me.pos.x = c.x + dx / d * r; me.pos.z = c.z + dz / d * r; }
@@ -1691,12 +1770,12 @@ function step(dt, now) {
   }
   input.jump = false;
   // avatar
-  me.av.g.position.copy(me.pos); me.av.g.rotation.y += angDiff(me.av.g.rotation.y, me.yaw) * Math.min(1, dt * 12);
+  me.av.g.position.copy(me.pos); me.av.g.rotation.y += angDiff(me.av.g.rotation.y, me.yaw) * Math.min(1, dt * 12); layDown(me.av, !!me.sleep, me.sleep === 'hamak' ? .75 : .18, dt, true);
   { const pp = me.av.phase; animateAvatar(me.av, me.speed, dt, me.swim, me.crouch); if (me.speed > 1 && (me.onGround || me.swim) && Math.floor(me.av.phase / Math.PI) !== Math.floor(pp / Math.PI)) sfx('step'); }
   // remotes
   for (const k in remotes) {
     const r = remotes[k], g = r.av.g;
-    g.position.lerp(r.target, Math.min(1, dt * 10)); g.rotation.y += angDiff(g.rotation.y, r.yaw) * Math.min(1, dt * 10);
+    g.position.lerp(r.target, Math.min(1, dt * 10)); g.rotation.y += angDiff(g.rotation.y, r.yaw) * Math.min(1, dt * 10); layDown(r.av, !!r.sl, r.sl === 2 ? .75 : .18, dt);
     animateAvatar(r.av, r.speed, dt, r.swim, r.cr);
   }
   // camera
@@ -1741,7 +1820,7 @@ function loop() {
     renderAnimals(dt); animPurifiers(performance.now() / 1000);
     step(dt, now); sendPresence(now); sendAnimals(now);
     if (now - lastSave > 8000) { lastSave = now; persist(); }
-    setBar('hp', st.hp); setBar('fd', st.fd); setBar('wt', st.wt);
+    setBar('hp', st.hp); setBar('fd', st.fd); setBar('wt', st.wt); setBar('en', st.en);
   } else {
     const a = tAcc * .05; camera.position.set(Math.sin(a) * 120, 45, Math.cos(a) * 120); camera.lookAt(0, 0, 0); me.pos.set(0, 0, 0);
   }
@@ -1749,7 +1828,7 @@ function loop() {
   renderer.render(scene, camera);
 }
 addEventListener('visibilitychange', () => { if (document.hidden) { dirty = true; persist(); saveWorldLocal(); } });
-if (location.search.includes('debug')) window.__ada = { me, nodes, st, act, builds, craft, RECIPES, harvest, AU, select, remotes, SPAWN, getH, animals, pickUpBuild, useItem, findTarget, resolveAct, purState, hurt, animals, dayInfo };
+if (location.search.includes('debug')) window.__ada = { me, nodes, st, act, builds, craft, RECIPES, harvest, AU, select, remotes, SPAWN, getH, animals, pickUpBuild, useItem, findTarget, resolveAct, purState, hurt, animals, dayInfo, startSleep, wakeUp };
 loop();
 }
 </script>
