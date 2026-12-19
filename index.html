@@ -110,10 +110,15 @@ body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;fon
 #stick{position:fixed;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);display:none;z-index:6;pointer-events:none}
 #stick.rest{opacity:.55}
 #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.55)}
-#tbtns{right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 70px);display:none;flex-direction:column;gap:10px;align-items:flex-end}
-#tbtns button{width:68px;height:68px;border-radius:50%;background:var(--panel);font-weight:600;font-size:14px}
-#tbtns #tAct{width:84px;height:84px;background:var(--accent);font-size:16px}
-body.touch #tbtns{display:flex}
+#tbtns{right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:250px;height:230px;display:none}
+#tbtns button{position:absolute;width:62px;height:62px;border-radius:50%;background:rgba(13,33,48,.55);border:2px solid rgba(255,255,255,.35);font-weight:600;font-size:13px;pointer-events:auto;padding:0}
+#tbtns #tAct{right:0;bottom:0;width:100px;height:100px;background:var(--accent);border-color:rgba(255,255,255,.6);font-size:18px}
+#tbtns #tJump{right:18px;bottom:118px}
+#tbtns #tCrouch{right:118px;bottom:14px}
+#tbtns #tThrow{right:100px;bottom:96px;background:rgba(201,64,64,.7)}
+#tbtns #tPick{right:182px;bottom:70px}
+body.touch #tbtns{display:block}
+#mbtns{display:none;gap:8px;pointer-events:auto}body.touch #mbtns{display:flex}#mbtns button{width:auto!important;height:42px!important;border-radius:999px!important;padding:0 16px!important;font-size:14px!important}#mbtns #bagBtn{background:var(--sea)!important}
 body.touch #bottom{bottom:max(10px,env(safe-area-inset-bottom))}
 body.touch .slot u{display:none}
 @media (max-width:600px){.slot{width:40px;height:46px;border-radius:10px}.slot svg{width:22px;height:22px}#bottom{gap:4px}}
@@ -180,6 +185,7 @@ body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;fon
     <div style="display:flex;gap:6px"><button id="setBtn" aria-label="Ayarlar">Ayarlar</button><button id="roomBtn" hidden></button></div>
     <div id="clock">Gündüz</div>
     <div id="online">Tek başına</div>
+    <div id="mbtns"></div>
   </div>
 </div>
 <div class="hud" id="toast"></div>
@@ -311,7 +317,7 @@ let isTouch = (() => { try { const v = localStorage.getItem('ada_device'); if (v
 function setDevice(m) {
   isTouch = m; try { localStorage.setItem('ada_device', m ? 'm' : 'pc'); } catch { }
   document.body.classList.toggle('touch', m);
-  if (m) { $('tbtns').prepend($('craftBtn')); $('tbtns').prepend($('bagBtn')); } else { $('bottom').append($('bagBtn')); $('bottom').append($('craftBtn')); }
+  if (m) { $('mbtns').append($('bagBtn'), $('craftBtn')); } else { $('bottom').append($('bagBtn')); $('bottom').append($('craftBtn')); }
   document.querySelectorAll('#devRow button,#devRow2 button').forEach(b => b.className = (b.dataset.d === 'm') === m ? 'on' : '');
   $('help').textContent = m ? 'Sol yarıda parmağını sürükleyerek yürü, sağ yarıda sürükleyerek etrafa bak. İki parmakla yakınlaş.' : 'WASD yürü, sol tık vur / topla, fareyi basılı tutup sürükleyerek bak, E al / kullan (elindekini ye, iç, giy), Q mızrak fırlat, B çanta, R üret, G yapıyı taşı, Z uyu, Boşluk zıpla, C eğil, Shift koş, Esc ayarlar.';
 }
