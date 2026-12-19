@@ -26,6 +26,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffd84a;outline-offse
 body.incine .hud{display:none!important}
 #cineO{position:fixed;inset:0;z-index:16;display:none;pointer-events:none}#cineO .bar1,#cineO .bar2{position:absolute;left:0;right:0;height:9vh;background:#000}#cineO .bar1{top:0}#cineO .bar2{bottom:0}#cineFade,#cineRed{position:absolute;inset:0;background:#000;opacity:1}#cineRed{background:radial-gradient(circle,transparent 30%,#c00);opacity:0}#cineSub{position:absolute;left:50%;bottom:11vh;transform:translateX(-50%);width:min(760px,92vw);text-align:center;color:#fff;font-size:clamp(16px,2.4vw,22px);text-shadow:0 2px 6px #000;margin:0}#cineSub b{color:#ffd27a}#cineSkip{position:absolute;right:14px;top:calc(9vh + 10px);pointer-events:auto;background:#0008;color:#fff;font-size:14px;padding:0 14px;min-height:34px}
 #fxv{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity 1s}
+#leftcol{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+#quest{background:var(--panel);border-radius:14px;padding:8px 12px;width:min(250px,48vw);font-size:13px;line-height:1.3;pointer-events:auto;display:none}#quest h4{margin:0 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#ffd84a}#quest .q{display:flex;gap:6px;align-items:flex-start}#quest .q b{flex:none;width:14px;height:14px;border:2px solid #ffd84a;border-radius:4px;margin-top:1px}#quest .q.ok{opacity:.5;text-decoration:line-through}#quest .q.ok b{background:#5fbf4a;border-color:#5fbf4a}#quest .dir{color:#cfe3f0;font-size:12px;margin-top:3px}#quest .tip{margin-top:6px;padding:4px 8px;border-radius:8px;background:#c94040;font-size:12px}#quest .tip.w{background:#c98a2a}#quest.min .q.ok,#quest.min .dir{display:none}
+#chap{position:fixed;inset:0;z-index:13;display:none;place-items:center;pointer-events:none;background:radial-gradient(rgba(0,0,0,.55),rgba(0,0,0,.2) 70%);text-align:center;color:#fff;opacity:0;transition:opacity .8s}#chap.on{opacity:1}#chap small{display:block;font-size:14px;letter-spacing:.3em;text-transform:uppercase;color:#ffd84a}#chap h1{margin:6px 0;font-size:clamp(30px,6vw,56px)}#chap p{max-width:min(560px,88vw);margin:0 auto;font-size:17px;color:#e8eef2}
 #stats{background:var(--panel);border-radius:16px;padding:8px 12px;display:grid;gap:5px;width:min(200px,44vw);pointer-events:none}
 .bar{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center;font-size:13px}
 .bar i{display:block;height:9px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
@@ -161,6 +164,7 @@ body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;fon
 </div>
 
 <div class="hud" id="top">
+  <div id="leftcol">
   <div id="stats">
     <div class="bar" id="hp">Sağlık<i><b></b></i></div>
     <div class="bar" id="fd">Tokluk<i><b></b></i></div>
@@ -168,6 +172,8 @@ body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;fon
     <div class="bar" id="en">Enerji<i><b></b></i></div>
     <div id="temp">Vücut 37.0°C</div>
     <div id="cond"></div>
+  </div>
+  <div id="quest" aria-live="polite"></div>
   </div>
   <div id="right">
     <div style="display:flex;gap:6px"><button id="setBtn" aria-label="Ayarlar">Ayarlar</button><button id="roomBtn" hidden></button></div>
@@ -255,6 +261,7 @@ body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;fon
 <div id="fxv"></div>
 <div id="cineO"><div id="cineRed"></div><div id="cineFade"></div><div class="bar1"></div><div class="bar2"></div><p id="cineSub"></p><button id="cineSkip">Geç ▸</button></div>
 <div id="waitO"><div class="lbox2"><h2 id="waitT"></h2><p id="waitP"></p><button id="waitLink">Davet linkini kopyala</button><button id="waitSolo" class="ghostBtn">Tek başına başla</button></div></div>
+<div id="chap"><div><small id="chapS"></small><h1 id="chapH"></h1><p id="chapP"></p></div></div>
 <div id="loreP"><div class="lbox"><h2 id="loreT"></h2><p id="loreB"></p><small id="loreN"></small><button id="loreX">Kapat</button></div></div>
 <div id="sleepO"><div><h2 style="font-size:30px;margin:0">Uyuyorsun…</h2><p id="sleepTxt"></p><button id="wake">Uyan</button></div></div>
 <div id="dead"><div><h2 style="font-size:32px;margin:0">Bayıldın</h2><p id="deadWhy">Aç ya da susuz kaldın. Kumsalda uyanacaksın.</p><button id="revive">Uyan</button></div></div>
@@ -712,6 +719,8 @@ function noiseHit(freq, type, dur, peak, when = 0, dest = AU.fx, q = 1) {
 }
 function sfx(k) {
   if (!AU.ctx || AU.ctx.state !== 'running') return;
+  if (k === 'scream') { tone(1400, 420, 1.1, .16, 'sawtooth'); tone(1900, 600, .9, .08, 'square', AU.fx, .05); tone(160, 60, 1.4, .3, 'triangle'); noiseHit(900, 'bandpass', 1.2, .25, 0, AU.fx, 3); return; }
+  if (k === 'sting') { tone(110, 55, 2.2, .35, 'sawtooth'); tone(220, 110, 2, .12, 'triangle', AU.fx, .1); noiseHit(200, 'lowpass', 1.8, .3); return; }
   if (k === 'pick') { noiseHit(2500, 'bandpass', .12, .25); tone(520, 880, .12, .12, 'sine', AU.fx, .05); }
   else if (k === 'chop') { noiseHit(380, 'lowpass', .18, .6); tone(140, 70, .15, .35, 'triangle'); }
   else if (k === 'fall') { noiseHit(200, 'lowpass', .9, .5, .1); tone(90, 40, .8, .3, 'sine', AU.fx, .15); }
@@ -769,6 +778,7 @@ const ICON = {
   ilkyardim: '<rect x="4" y="8" width="24" height="18" rx="3" fill="#d63a3a"/><rect x="12" y="5" width="8" height="4" rx="1.5" fill="#a82a2a"/><path d="M16 11 L16 23 M10 17 L22 17" stroke="#fff" stroke-width="4"/>',
   su: '<rect x="11" y="8" width="10" height="20" rx="3" fill="#8fd3f5" opacity=".9"/><rect x="13" y="4" width="6" height="5" rx="1" fill="#2a6fb0"/><rect x="11" y="14" width="10" height="6" fill="#2a6fb0"/>',
   kraker: '<rect x="5" y="9" width="22" height="15" rx="2" fill="#f2c14e"/><circle cx="11" cy="16" r="1.3" fill="#b07a20"/><circle cx="16" cy="14" r="1.3" fill="#b07a20"/><circle cx="21" cy="17" r="1.3" fill="#b07a20"/>',
+  karakutu: '<rect x="5" y="9" width="22" height="16" rx="2" fill="#f07a1a"/><path d="M5 13 H27 M5 21 H27" stroke="#fff" stroke-width="1.5"/><path d="M20 9 L24 16 L19 25" stroke="#3a2a18" stroke-width="1.2" fill="none"/>',
   mizrak: '<path d="M6 28 L24 8" stroke="#9a6a3a" stroke-width="3" stroke-linecap="round"/><path d="M22 6 L29 3 L26 10Z" fill="#8d918d"/><path d="M20 11 L23 14" stroke="#c9a46a" stroke-width="2.5"/>',
   zemin: '<path d="M4 18 L16 12 L28 18 L16 24Z" fill="#c8955a"/><path d="M8 20 L20 14 M12 22 L24 16" stroke="#8b5a2b" stroke-width="1.2"/><path d="M4 18 L4 21 L16 27 L28 21 L28 18 L16 24Z" fill="#8b5a2b"/>',
   duvar: '<rect x="6" y="6" width="20" height="21" fill="#b07c48"/><path d="M10 6 V27 M14 6 V27 M18 6 V27 M22 6 V27" stroke="#7a4f28" stroke-width="1.3"/><path d="M6 12 H26 M6 21 H26" stroke="#5a3a1e" stroke-width="1.6"/>',
@@ -780,8 +790,8 @@ const ICON = {
   hamak: '<path d="M4 6 L4 28 M28 6 L28 28" stroke="#8b5a2b" stroke-width="3"/><path d="M4 10 Q16 26 28 10" stroke="#d9c08a" stroke-width="5" fill="none"/>',
   barinak: '<path d="M3 27 L16 6 L29 27Z" fill="#8b5a2b"/><path d="M8 27 L16 13 L24 27Z" fill="#6cbf4f"/>',
 };
-const NAMES = { mizrak: 'Mızrak', zemin: 'Ahşap zemin', duvar: 'Kütük duvar', kapi: 'Kapılı duvar', pencere: 'Pencereli duvar', cati: 'Yaprak çatı', ilkyardim: 'İlk yardım çantası', su: 'Su şişesi', kraker: 'Kraker paketi', ceket: 'Ceket', sal: 'Sal', hamak: 'Hamak', curuk: 'Bozuk yiyecek', tutsu: 'Tütsülenmiş et', sapka: 'Hasır şapka', pelerin: 'Yaprak pelerin', sargi: 'Sargı', ot: 'Şifalı ot', merhem: 'Bitki merhemi', ates: 'Kamp ateşi', toplayici: 'Su toplayıcı', aritici: 'Su arıtıcı', barinak: 'Barınak', kova: 'Boş kova', tuzlu: 'Kova: deniz suyu', temiz: 'Kova: temiz su', et: 'Çiğ et', pismis: 'Pişmiş et', cubuk: 'Çubuk', tas: 'Taş', yaprak: 'Yaprak', ip: 'İp', kutuk: 'Kütük', ceviz: 'Hindistan cevizi', meyve: 'Böğürtlen', balta: 'Taş balta' };
-const ORDER = ['cubuk', 'tas', 'yaprak', 'ip', 'kutuk', 'ceviz', 'meyve', 'balta', 'et', 'pismis', 'kova', 'tuzlu', 'temiz', 'ates', 'toplayici', 'aritici', 'barinak', 'sapka', 'pelerin', 'sargi', 'ot', 'merhem', 'tutsu', 'curuk', 'hamak', 'sal', 'ilkyardim', 'su', 'kraker', 'ceket', 'mizrak', 'zemin', 'duvar', 'kapi', 'pencere', 'cati'];
+const NAMES = { karakutu: 'Kara kutu', mizrak: 'Mızrak', zemin: 'Ahşap zemin', duvar: 'Kütük duvar', kapi: 'Kapılı duvar', pencere: 'Pencereli duvar', cati: 'Yaprak çatı', ilkyardim: 'İlk yardım çantası', su: 'Su şişesi', kraker: 'Kraker paketi', ceket: 'Ceket', sal: 'Sal', hamak: 'Hamak', curuk: 'Bozuk yiyecek', tutsu: 'Tütsülenmiş et', sapka: 'Hasır şapka', pelerin: 'Yaprak pelerin', sargi: 'Sargı', ot: 'Şifalı ot', merhem: 'Bitki merhemi', ates: 'Kamp ateşi', toplayici: 'Su toplayıcı', aritici: 'Su arıtıcı', barinak: 'Barınak', kova: 'Boş kova', tuzlu: 'Kova: deniz suyu', temiz: 'Kova: temiz su', et: 'Çiğ et', pismis: 'Pişmiş et', cubuk: 'Çubuk', tas: 'Taş', yaprak: 'Yaprak', ip: 'İp', kutuk: 'Kütük', ceviz: 'Hindistan cevizi', meyve: 'Böğürtlen', balta: 'Taş balta' };
+const ORDER = ['cubuk', 'tas', 'yaprak', 'ip', 'kutuk', 'ceviz', 'meyve', 'balta', 'et', 'pismis', 'kova', 'tuzlu', 'temiz', 'ates', 'toplayici', 'aritici', 'barinak', 'sapka', 'pelerin', 'sargi', 'ot', 'merhem', 'tutsu', 'curuk', 'hamak', 'sal', 'ilkyardim', 'su', 'kraker', 'ceket', 'mizrak', 'zemin', 'duvar', 'kapi', 'pencere', 'cati', 'karakutu'];
 const FOOD = { ceviz: { fd: 12, wt: 28 }, meyve: { fd: 14, wt: 4 }, et: { fd: 8, wt: 0, hp: -6 }, pismis: { fd: 38, wt: 0, hp: 6 }, su: { fd: 0, wt: 35 }, kraker: { fd: 18, wt: -3 }, tutsu: { fd: 30, wt: -4, hp: 3 }, curuk: { fd: 6, wt: 0, hp: -10 }, temiz: { fd: 0, wt: 50 } };
 const RECIPES = [
   { id: 'ip', cat: 'alet', name: 'İp', desc: 'Yaprakları örerek sağlam bir ip yap.', need: { yaprak: 3 }, give: 'ip' },
@@ -812,7 +822,7 @@ const svg = (k, s = 32) => `<svg viewBox="0 0 32 32" width="${s}" height="${s}" 
 /* ---------- held items & inventory ---------- */
 const USABLE = new Set(['tuzlu', 'sargi', 'merhem', 'ot', 'ilkyardim']);
 const canUse = k => !!(k && (FOOD[k] || USABLE.has(k)));
-const DESC = { mizrak: 'Elindeyken sol tıkla dürt, Q ile fırlat (telefonda Fırlat butonu). Fırlattıktan sonra gidip E ile geri al.', zemin: 'Elindeyken önüne bak ve sol tıkla yerleştir. Izgaraya oturur, üstünde yürünür.', duvar: 'Zeminin kenarına oturur. Elindeyken bakarak yerleştir.', kapi: 'Kapısı olan duvar. Kurduktan sonra E ile aç ya da kapat.', pencere: 'Penceresi olan duvar. Işık ve manzara içeri girer.', cati: 'Duvarların üstüne oturur. Altında gölgede kalırsın ve rahat uyursun.', ilkyardim: 'Uçaktan kalma. Kanamayı durdurur, yarayı temizleyip sarar, sağlığını artırır.', su: 'Uçaktan kalma kapalı şişe su.', kraker: 'Uçaktan kalma kraker. Biraz doyurur ama susatır.', ceket: 'Bavuldan çıktı. Giyince gece daha az üşürsün (ıslakken işe yaramaz). Pelerinle birlikte giyersen çok daha sıcak tutar.', sal: 'Taşıyorsun. Kıyıda sol tıkla ve suya bırak.', hamak: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', curuk: 'Bozulmuş. Yersen zehirlenirsin.', tutsu: 'Dumanda kurutulmuş et. Hiç bozulmaz.', sapka: 'Başına giy. Öğlen güneşinde vücudun daha az ısınır.', pelerin: 'Sırtına giy. Gece daha az üşürsün (ıslakken işe yaramaz).', sargi: 'Kanamayı durdurur, yaranın daha hızlı iyileşmesini sağlar.', ot: 'Eğrelti otlarından bulunur. Çiğnersen biraz iyi gelir, merhem yapılır.', merhem: 'Sağlığını artırır ve yaranın iyileşmesini çok hızlandırır.', ates: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', toplayici: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', aritici: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', barinak: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', kova: 'Elindeyken denize ya da su toplayıcıya git ve sol tıkla.', tuzlu: 'Tuzlu, içilmez. Su arıtıcıya dök.', temiz: 'İçilebilir. Elindeyken E ile iç, kova boşalır.', et: 'Çiğ yenirse az doyurur ve biraz hasta eder. Ateşte pişir.', pismis: 'Çok doyurur, sağlığı da biraz artırır.', cubuk: 'Üretimde kullanılır.', tas: 'Üretimde kullanılır.', yaprak: 'İp örmek ve yapılar için.', ip: 'Balta, su toplayıcı ve barınak için.', kutuk: 'Kamp ateşi ve barınak için.', ceviz: 'İçince susuzluğu giderir, biraz da doyurur.', meyve: 'Yiyince doyurur.', balta: 'Elindeyken ağaç kesebilirsin.' };
+const DESC = { karakutu: 'Uçağın uçuş kayıt cihazı. Ezilmiş, kaydı okumak için elektrik lazım.', mizrak: 'Elindeyken sol tıkla dürt, Q ile fırlat (telefonda Fırlat butonu). Fırlattıktan sonra gidip E ile geri al.', zemin: 'Elindeyken önüne bak ve sol tıkla yerleştir. Izgaraya oturur, üstünde yürünür.', duvar: 'Zeminin kenarına oturur. Elindeyken bakarak yerleştir.', kapi: 'Kapısı olan duvar. Kurduktan sonra E ile aç ya da kapat.', pencere: 'Penceresi olan duvar. Işık ve manzara içeri girer.', cati: 'Duvarların üstüne oturur. Altında gölgede kalırsın ve rahat uyursun.', ilkyardim: 'Uçaktan kalma. Kanamayı durdurur, yarayı temizleyip sarar, sağlığını artırır.', su: 'Uçaktan kalma kapalı şişe su.', kraker: 'Uçaktan kalma kraker. Biraz doyurur ama susatır.', ceket: 'Bavuldan çıktı. Giyince gece daha az üşürsün (ıslakken işe yaramaz). Pelerinle birlikte giyersen çok daha sıcak tutar.', sal: 'Taşıyorsun. Kıyıda sol tıkla ve suya bırak.', hamak: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', curuk: 'Bozulmuş. Yersen zehirlenirsin.', tutsu: 'Dumanda kurutulmuş et. Hiç bozulmaz.', sapka: 'Başına giy. Öğlen güneşinde vücudun daha az ısınır.', pelerin: 'Sırtına giy. Gece daha az üşürsün (ıslakken işe yaramaz).', sargi: 'Kanamayı durdurur, yaranın daha hızlı iyileşmesini sağlar.', ot: 'Eğrelti otlarından bulunur. Çiğnersen biraz iyi gelir, merhem yapılır.', merhem: 'Sağlığını artırır ve yaranın iyileşmesini çok hızlandırır.', ates: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', toplayici: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', aritici: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', barinak: 'Taşıyorsun. Elindeyken sol tıkla ve yere kur.', kova: 'Elindeyken denize ya da su toplayıcıya git ve sol tıkla.', tuzlu: 'Tuzlu, içilmez. Su arıtıcıya dök.', temiz: 'İçilebilir. Elindeyken E ile iç, kova boşalır.', et: 'Çiğ yenirse az doyurur ve biraz hasta eder. Ateşte pişir.', pismis: 'Çok doyurur, sağlığı da biraz artırır.', cubuk: 'Üretimde kullanılır.', tas: 'Üretimde kullanılır.', yaprak: 'İp örmek ve yapılar için.', ip: 'Balta, su toplayıcı ve barınak için.', kutuk: 'Kamp ateşi ve barınak için.', ceviz: 'İçince susuzluğu giderir, biraz da doyurur.', meyve: 'Yiyince doyurur.', balta: 'Elindeyken ağaç kesebilirsin.' };
 function makeSpear() {
   const g = new T.Group();
   const sh = new T.Mesh(new T.CylinderGeometry(.022, .026, 1.7, 6), new T.MeshStandardMaterial({ map: TEX.bark, color: '#c9a06a' })); g.add(sh);
@@ -847,8 +857,8 @@ function select(k) {
   st.sel = k; if (me.av) setHeld(me.av, k); renderSlots(); if ($('bagP').style.display === 'grid') renderBag();
 }
 const WEAR = { sapka: 'bas', ceket: 'govde', pelerin: 'sirt' }, WSLOTS = [['bas', 'Baş'], ['govde', 'Gövde'], ['sirt', 'Sırt']];
-const ICAT = { saglik: ['ilkyardim', 'sargi', 'ot', 'merhem'], yemek: ['et', 'pismis', 'tutsu', 'meyve', 'kraker', 'curuk'], su: ['su', 'ceviz', 'kova', 'tuzlu', 'temiz'], alet: ['balta', 'mizrak'], malzeme: ['cubuk', 'tas', 'yaprak', 'ip', 'kutuk'], yapi: ['ates', 'toplayici', 'aritici', 'barinak', 'hamak', 'sal', 'zemin', 'duvar', 'kapi', 'pencere', 'cati'], kiyafet: ['sapka', 'pelerin', 'ceket'] };
-const BCATS = [['all', 'Tümü'], ['saglik', 'Sağlık'], ['yemek', 'Yemek'], ['su', 'Su'], ['alet', 'Aletler'], ['malzeme', 'Malzeme'], ['yapi', 'Yapılar'], ['kiyafet', 'Kıyafet']];
+const ICAT = { saglik: ['ilkyardim', 'sargi', 'ot', 'merhem'], yemek: ['et', 'pismis', 'tutsu', 'meyve', 'kraker', 'curuk'], su: ['su', 'ceviz', 'kova', 'tuzlu', 'temiz'], alet: ['balta', 'mizrak'], malzeme: ['cubuk', 'tas', 'yaprak', 'ip', 'kutuk'], yapi: ['ates', 'toplayici', 'aritici', 'barinak', 'hamak', 'sal', 'zemin', 'duvar', 'kapi', 'pencere', 'cati'], kiyafet: ['sapka', 'pelerin', 'ceket'], onemli: ['karakutu'] };
+const BCATS = [['all', 'Tümü'], ['saglik', 'Sağlık'], ['yemek', 'Yemek'], ['su', 'Su'], ['alet', 'Aletler'], ['malzeme', 'Malzeme'], ['yapi', 'Yapılar'], ['kiyafet', 'Kıyafet'], ['onemli', 'Önemli']];
 let bagCat = 'all', bagSel = null;
 const useLabel = k => ['ceviz', 'temiz', 'tuzlu', 'su'].includes(k) ? 'İç' : k === 'ilkyardim' ? 'Kullan' : k === 'sargi' ? 'Sar' : k === 'merhem' ? 'Sür' : k === 'ot' ? 'Çiğne' : 'Ye';
 const wearBits = () => (st.wear.bas === 'sapka' ? 1 : 0) | (st.wear.sirt === 'pelerin' ? 2 : 0) | (st.wear.govde === 'ceket' ? 4 : 0);
@@ -891,7 +901,7 @@ function openBag() { renderBag(); renderSlots(); $('bagP').style.display = 'grid
 function closeBag() { $('bagP').style.display = 'none'; }
 
 /* ---------- game state ---------- */
-const st = { unslot: [], wear: {}, inv: {}, hp: 100, fd: 100, wt: 100, home: null, sel: null, order: null, tmp: 37, wet: 0, bleed: 0, wound: 0, band: 0, heal: 0, inf: 0, pois: 0, en: 100, dur: 100, fresh: {}, lore: [] };
+const st = { flags: {}, unslot: [], wear: {}, inv: {}, hp: 100, fd: 100, wt: 100, home: null, sel: null, order: null, tmp: 37, wet: 0, bleed: 0, wound: 0, band: 0, heal: 0, inf: 0, pois: 0, en: 100, dur: 100, fresh: {}, lore: [] };
 const BODY_KEYS = ['tmp', 'wet', 'bleed', 'wound', 'band', 'heal', 'inf', 'pois', 'en', 'dur'];
 const PERISH = { et: 300, pismis: 720, meyve: 540 };
 let spoilT = 0;
@@ -1593,6 +1603,7 @@ function refreshWreck(t) {
 }
 function lootWreck(l) {
   if (harvest[l.id] > Date.now()) return;
+  st.flags.enkaz = 1;
   addItem(l.item, l.n); if (l.extra) for (const k in l.extra) addItem(k, l.extra[k]);
   saveHarvest(l.id, Date.now() + 1e12); sfx('pick'); burst(l.x, getH(l.x, l.z) + .4, l.z, '#ffffff', 6);
   toast(`+${l.n} ${NAMES[l.item]}` + (l.extra ? ', ' + Object.entries(l.extra).map(([k, n]) => `+${n} ${NAMES[k]}`).join(', ') : ''));
@@ -1650,7 +1661,7 @@ const remotes = {}; // peerId -> {av, target, yaw, speed, name, color}
 function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } }
 const worldKey = () => 'ada_world_' + net.code;
-function saveWorldLocal() { if (net.host) lsSet(worldKey(), { intro: worldIntro, harvest, builds: Object.fromEntries(Object.entries(builds).map(([id, b]) => [id, b.d])) }); }
+function saveWorldLocal() { if (net.host) lsSet(worldKey(), { story, intro: worldIntro, harvest, builds: Object.fromEntries(Object.entries(builds).map(([id, b]) => [id, b.d])) }); }
 function sendAll(msg, except) { for (const c of net.conns) if (c !== except && c.open) try { c.send(msg); } catch { } }
 function sendNet(msg) { if (net.host) sendAll(msg); else if (net.hostConn && net.hostConn.open) try { net.hostConn.send(msg); } catch { } }
 function saveHarvest(id, until) { harvest[id] = until; refreshNodes(); sendNet({ k: 'hv', id, u: until }); saveWorldLocal(); }
@@ -1667,6 +1678,8 @@ function onMsg(m, from) {
   else if (m.k === 'br' && typeof m.id === 'string') { removeBuild(m.id); if (net.host) { sendAll(m, from); saveWorldLocal(); } }
   else if (m.k === 'sg' && typeof m.id === 'string' && isFinite(m.s) && builds[m.id]) { const b = builds[m.id]; b.d.s = Math.max(+b.d.s || 0, +m.s); applyStage(b); if (net.host) { sendAll(m, from); saveWorldLocal(); } }
   else if (m.k === 'mv' && typeof m.id === 'string' && builds[m.id] && [m.x, m.z, m.r].every(Number.isFinite)) { moveBuild(m.id, +m.x, +m.z, +m.r); if (net.host) { sendAll(m, from); if (m.f) saveWorldLocal(); } }
+  else if (m.k === 'qd' && net.host && typeof m.id === 'string') storyDone(m.id);
+  else if (m.k === 'qs' && !net.host && m.s) applyStory(m.s);
   else if (m.k === 'dr' && typeof m.id === 'string' && builds[m.id]) { builds[m.id].d.o = m.o ? 1 : 0; applyDoor(builds[m.id]); if (net.host) { sendAll(m, from); saveWorldLocal(); } }
   else if (m.k === 'th' && Array.isArray(m.p) && Array.isArray(m.v) && m.p.concat(m.v).every(Number.isFinite)) { spawnSpear(m.p, m.v, false); if (net.host) sendAll(m, from); }
   else if (m.k === 'pw' && typeof m.id === 'string' && isFinite(m.w)) { setPurifier(m.id, +m.w); if (net.host) { sendAll(m, from); saveWorldLocal(); } }
@@ -1676,6 +1689,7 @@ function onMsg(m, from) {
   else if (m.k === 'loot' && !net.host) { const an = animalById(m.id); if (an && isFinite(m.n)) gotLoot(an, Math.min(5, Math.max(0, +m.n))); }
   else if (m.k === 'intro' && !net.host && !started && !cine) { hideWait(); setTimeout(() => playIntro(false), 1300); }
   else if (m.k === 'init' && !net.host) {
+    if (m.story) applyStory(m.story, true);
     if (m.ch === myChar) { setChar(otherChar(myChar)); upsertSave(net.code, { ch: myChar }); toast(`${CHARS[m.ch].name} arkadaşında, sen ${myName} oldun`); }
     if (!started && !cine) { if (guestHasSave) enterGame(); else if (m.intro) playIntro(true); else $('waitT').textContent = 'Hikâye başlamak üzere…'; } for (const id in (m.harvest || {})) if (isFinite(m.harvest[id])) harvest[id] = +m.harvest[id]; refreshNodes(); for (const id in (m.builds || {})) addBuild(id, m.builds[id]); }
 }
@@ -1689,6 +1703,7 @@ function startHost(code) {
   net.host = true; net.code = code;
   const w0 = lsGet(worldKey()), w = w0 || {};
   worldIntro = w0 ? w.intro !== false : false;
+  if (w.story) applyStory(w.story, true);
   for (const id in (w.harvest || {})) harvest[id] = +w.harvest[id];
   for (const id in (w.builds || {})) addBuild(id, w.builds[id]);
   refreshNodes();
@@ -1700,7 +1715,7 @@ function startHost(code) {
     p.on('connection', c => {
       c.on('open', () => {
         net.conns.push(c);
-        c.send({ k: 'init', intro: worldIntro, ch: myChar, harvest, builds: Object.fromEntries(Object.entries(builds).map(([id, b]) => [id, b.d])) });
+        c.send({ k: 'init', story, intro: worldIntro, ch: myChar, harvest, builds: Object.fromEntries(Object.entries(builds).map(([id, b]) => [id, b.d])) });
         lastPresStr = ''; toast('Biri adaya geldi'); renderOnline();
         if (!worldIntro && $('waitO').style.display === 'grid') { c.send({ k: 'intro' }); hideWait(); setTimeout(() => playIntro(false), 1500); }
       });
@@ -1737,7 +1752,7 @@ function startGuest(code) {
   p.on('error', e => { if (e.type === 'peer-unavailable') { setStatus('nohost'); } else if (!net.hostConn) setStatus('offline'); });
   p.on('disconnected', () => setTimeout(() => { if (!p.destroyed && p.disconnected) p.reconnect(); }, 3000));
 }
-function saveData() { return { unslot: st.unslot, wear: st.wear, order: st.order, sel: st.sel, inv: drops.length ? { ...st.inv, mizrak: (st.inv.mizrak || 0) + drops.length } : st.inv, hp: Math.round(st.hp), fd: Math.round(st.fd), wt: Math.round(st.wt), home: st.home, fresh: st.fresh, lore: st.lore, body: Object.fromEntries(BODY_KEYS.map(k => [k, +(+st[k]).toFixed(2)])), p: [+me.pos.x.toFixed(1), +me.pos.y.toFixed(1), +me.pos.z.toFixed(1)], ts: Date.now() }; }
+function saveData() { return { flags: st.flags, unslot: st.unslot, wear: st.wear, order: st.order, sel: st.sel, inv: drops.length ? { ...st.inv, mizrak: (st.inv.mizrak || 0) + drops.length } : st.inv, hp: Math.round(st.hp), fd: Math.round(st.fd), wt: Math.round(st.wt), home: st.home, fresh: st.fresh, lore: st.lore, body: Object.fromEntries(BODY_KEYS.map(k => [k, +(+st[k]).toFixed(2)])), p: [+me.pos.x.toFixed(1), +me.pos.y.toFixed(1), +me.pos.z.toFixed(1)], ts: Date.now() }; }
 function persist() { if (!dirty || !started) return; dirty = false; lsSet('ada_save_' + net.code, saveData()); upsertSave(net.code, { ch: myChar, host: net.host }); }
 addEventListener('visibilitychange', () => { if (document.hidden && started) { dirty = true; persist(); } });
 function applySave(s) {
@@ -1747,6 +1762,7 @@ function applySave(s) {
   st.order = Array.isArray(s.order) ? s.order.slice(0, 8) : null; st.inv = inv; st.sel = ORDER.includes(s.sel) && inv[s.sel] > 0 ? s.sel : null; ['hp', 'fd', 'wt'].forEach(k => { if (isFinite(s[k])) st[k] = Math.min(100, Math.max(10, +s[k])); });
   if (s.body && typeof s.body === 'object') for (const k of BODY_KEYS) if (isFinite(s.body[k])) st[k] = +s.body[k];
   st.tmp = Math.min(40, Math.max(34.5, st.tmp)); st.en = Math.max(15, Math.min(100, st.en)); st.dur = Math.max(1, Math.min(100, st.dur));
+  st.flags = s.flags && typeof s.flags === 'object' ? { ...s.flags } : {};
   st.unslot = Array.isArray(s.unslot) ? s.unslot.filter(k => ORDER.includes(k)) : [];
   st.wear = {}; if (s.wear && typeof s.wear === 'object') { for (const [k, sl] of Object.entries(WEAR)) if (s.wear[sl] === k) st.wear[sl] = k; } else for (const k of ['sapka', 'pelerin']) if (st.inv[k] > 0) { st.inv[k]--; st.wear[WEAR[k]] = k; }
   st.lore = Array.isArray(s.lore) ? s.lore.filter(x => typeof x === 'string').slice(0, 20) : [];
@@ -1933,6 +1949,7 @@ const ANIM = {
   crab: { n: 22, lo: .3, hi: 1.8, hp: 1, speed: 1.1, flee: 4, loot: 1, name: 'Yengeç', resp: 150 },
   boar: { n: 14, lo: 3, hi: 18, hp: 6, speed: 1.4, flee: 6.5, loot: 3, name: 'Yaban domuzu', resp: 240 },
 };
+const DEVDEF = { n: 0, lo: 1, hi: 40, hp: 16, speed: 1.5, flee: 0, loot: 6, name: 'Dev yengeç', resp: 1e13 };
 const animals = [];
 function makeCrab() {
   const g = new T.Group(), shell = new T.MeshStandardMaterial({ color: '#c8462c', roughness: .5 }), dark = new T.MeshStandardMaterial({ color: '#7a2516', roughness: .6 });
@@ -1976,12 +1993,18 @@ function makeBoar() {
     }
   }
 }
+// the giant crab guarding the fences (story chapter 2)
+const SITE = (() => { for (const ang of [1.55, 1.2, 1.9, .9, 2.2]) { for (let r = LIMIT - 20; r > 40; r -= 2) { const x = Math.sin(ang) * r, z = Math.cos(ang) * r, h = getH(x, z); if (h > 5 && h < 16 && Math.abs(getH(x + 4, z) - getH(x - 4, z)) < 2.2 && Math.abs(getH(x, z + 4) - getH(x, z - 4)) < 2.2) return { x, z, ang }; } } return { x: 60, z: 20, ang: 1.2 }; })();
+{ const m = makeCrab(); m.g.scale.setScalar(3.3); m.mats[0].color.set('#6b3a8a'); scene.add(m.g); const x = SITE.x + 3, z = SITE.z + 3;
+  animals.push({ id: 'dev0', type: 'dev', def: DEVDEF, hx: x, hz: z, x, z, ry: 0, hp: DEVDEF.hp, alive: false, mode: 'idle', tx: x, tz: z, timer: 2, flee: 0, fx: 0, fz: 0, phase: 0, spd: 0, flash: 0, respawn: 1e15, m, rx: x, rz: z, rry: 0 }); m.g.position.set(x, getH(x, z), z); }
 const animalById = id => animals.find(a => a.id === id);
 const simLocal = () => net.host || !(net.hostConn && net.hostConn.open);
 function okGround(an, x, z) { const h = getH(x, z); return h >= an.def.lo - .2 && h <= an.def.hi + .5; }
 function simAnimals(dt) {
   const now = Date.now();
   for (const an of animals) {
+    if (an.type === 'dev') { const want = !!(story.done.q_ses && !story.done.q_dev); if (want && !an.alive && !an.woke) { an.woke = 1; an.alive = true; an.hp = an.def.hp; an.x = an.hx; an.z = an.hz; } if (!want && an.alive) an.alive = false; if (!an.alive) continue;
+      if (!(an.charge > 0)) { const pl = nearestPlayer(an.x, an.z); if (pl && Math.hypot(pl.x - an.x, pl.z - an.z) < 11) { an.charge = 5; an.cd = Math.max(an.cd || 0, .4); } else if (Math.hypot(an.x - an.hx, an.z - an.hz) > 14) { an.mode = 'walk'; an.tx = an.hx; an.tz = an.hz; an.timer = 6; } } }
     if (!an.alive) { if (now > an.respawn) { an.alive = true; an.hp = an.def.hp; an.x = an.hx; an.z = an.hz; an.mode = 'idle'; } continue; }
     an.timer -= dt; let sp = 0;
     if (an.charge > 0) {
@@ -2000,7 +2023,7 @@ function simAnimals(dt) {
       const dx = an.tx - an.x, dz = an.tz - an.z, d = Math.hypot(dx, dz) || 1;
       const nx = an.x + dx / d * sp * dt, nz = an.z + dz / d * sp * dt;
       if (okGround(an, nx, nz)) { an.x = nx; an.z = nz; } else { an.flee = 0; an.mode = 'idle'; an.timer = .5; }
-      const want = Math.atan2(dx, dz) + (an.type === 'crab' ? Math.PI / 2 : 0); an.ry += angDiff(an.ry, want) * Math.min(1, dt * 6);
+      const want = Math.atan2(dx, dz) + (an.type === 'crab' || an.type === 'dev' ? Math.PI / 2 : 0); an.ry += angDiff(an.ry, want) * Math.min(1, dt * 6);
     }
     an.spd = sp;
   }
@@ -2035,18 +2058,140 @@ function nearestPlayer(x, z) {
   return best;
 }
 function bitePlayer(id, an) {
-  const dmg = 9 + Math.floor(Math.random() * 6);
+  const dmg = an.type === 'dev' ? 13 + Math.floor(Math.random() * 7) : 9 + Math.floor(Math.random() * 6); if (an.type === 'dev') sfx('scream');
   if (id === 'me') hurt(dmg, an.def.name + ' sana saldırdı! Kanıyorsun', Math.random() < .4 ? 2 : 1);
   else { const c = net.conns.find(c => c.peer === id && c.open); if (c) try { c.send({ k: 'hurt', dmg, why: an.def.name + ' sana saldırdı! Kanıyorsun', b: Math.random() < .4 ? 2 : 1 }); } catch { } }
 }
 function hitAnimal(an, dmg, fromX, fromZ) {
   if (!an || !an.alive) return 0;
   an.hp -= dmg; an.flee = 4; an.fx = fromX; an.fz = fromZ; an.mode = 'walk';
+  if (an.type === 'dev') { an.flee = 0; if (an.hp > 0) { an.charge = 5; an.cd = Math.max(an.cd || 0, .5); } else { an.alive = false; an.respawn = Date.now() + 1e13; storyDone('q_dev'); return an.def.loot; } }
   if (an.type === 'boar' && an.hp > 0 && Math.random() < .65) { an.flee = 0; an.charge = 3.5; an.cd = .6; }
   if (an.hp <= 0) { an.alive = false; an.respawn = Date.now() + an.def.resp * 1000; return an.def.loot; }
   return 0;
 }
 function gotLoot(an, n) { if (!n) return; addItem('et', n); toast(`${an.def.name} avlandı: +${n} Çiğ et`); burst(an.x, getH(an.x, an.z) + .5, an.z, '#a33', 12); }
+
+/* ---------- story: chapters and step-by-step objectives (shared by both players, host keeps it) ---------- */
+const story = { ch: 1, done: {} };
+const CHAPTERS = { 1: ['Bölüm 1', 'Kaza', 'Hayatta kal. Önce su, alet ve bir sığınak.'], 2: ['Bölüm 2', 'İlk izler', 'O çığlık bir hayvandan gelmedi. Ya da bildiğin bir hayvandan…'], 3: ['Bölüm 3', 'Laboratuvar', 'Devamı yakında.'] };
+const bcount = (t, f = () => true) => Object.values(builds).filter(b => b.type === t && f(b)).length;
+const QUESTS = [
+  { id: 'q_enkaz', ch: 1, t: 'Enkazı ara: ilk yardım çantasını ve suyu al', ok: () => st.flags.enkaz || st.inv.ilkyardim || st.inv.sargi || st.inv.su || st.inv.kraker || st.inv.balta },
+  { id: 'q_topla', ch: 1, t: 'Malzeme topla: 4 çubuk, 3 taş, 4 yaprak', ok: () => st.inv.balta || ((st.inv.cubuk || 0) >= 4 && (st.inv.tas || 0) >= 3 && (st.inv.yaprak || 0) >= 4) },
+  { id: 'q_ip', ch: 1, t: 'Yapraklardan ip ör (R: Üret › Aletler)', ok: () => st.inv.ip > 0 || st.inv.balta },
+  { id: 'q_balta', ch: 1, t: 'Taş balta yap', ok: () => st.inv.balta > 0 },
+  { id: 'q_kutuk', ch: 1, t: 'Baltayla ağaç kes: 2 kütük topla', ok: () => (st.inv.kutuk || 0) >= 2 || bcount('ates') },
+  { id: 'q_ates', ch: 1, t: 'Kamp ateşi kur (gece ısınmak ve et pişirmek için)', ok: () => bcount('ates') },
+  { id: 'q_kova', ch: 1, t: 'Kova yap (Üret › Su)', ok: () => st.inv.kova || st.inv.tuzlu || st.inv.temiz || st.flags.temiz },
+  { id: 'q_su', ch: 1, t: 'Denizden su al, su arıtıcı kur ve arıtılmış suyu iç', ok: () => st.flags.temiz },
+  { id: 'q_barinak', ch: 1, t: 'Bir barınak ya da çatılı bir ev kur', ok: () => bcount('barinak', isDone) || bcount('cati') },
+  { id: 'q_uyku', ch: 1, t: 'Barınağında ya da evinde dinlenene kadar uyu (Z)', ok: () => st.flags.uyku },
+  { id: 'q_kutu', ch: 1, t: 'Enkazın yanında turuncu bir şey parlıyor: kara kutuyu al', ok: () => st.inv.karakutu > 0 },
+  { id: 'q_mizrak', ch: 2, t: 'Kendini koru: mızrak yap (Üret › Aletler)', ok: () => st.inv.mizrak > 0 || drops.length },
+  { id: 'q_erzak', ch: 2, t: 'Yola çıkmadan erzak hazırla: 3 pişmiş ya da tütsülenmiş et', ok: () => (st.inv.pismis || 0) + (st.inv.tutsu || 0) >= 3 },
+  { id: 'q_ses', ch: 2, t: 'Çığlığın geldiği yere, tepelere git', ok: () => Math.hypot(me.pos.x - SITE.x, me.pos.z - SITE.z) < 12, dir: true },
+  { id: 'q_dev', ch: 2, t: 'Çitlerin arasındaki dev yengeci öldür (mızrak fırlat, Q)', ok: () => false },
+  { id: 'q_kasa', ch: 2, t: 'Şirket logolu kasayı baltayla kır', ok: () => false },
+  { id: 'q_gunluk', ch: 2, t: 'Kasanın yanındaki pilot günlüğünü oku', ok: () => false },
+];
+const curQuest = () => QUESTS.find(q => q.ch === story.ch && !story.done[q.id]);
+function reportDone(id) { if (story.done[id]) return; if (simLocal()) storyDone(id); else sendNet({ k: 'qd', id }); }
+function storyDone(id) {
+  const q = QUESTS.find(x => x.id === id); if (!q || story.done[id] || q.ch !== story.ch) return;
+  const ns = { ch: story.ch, done: { ...story.done, [id]: 1 } };
+  if (!QUESTS.some(x => x.ch === ns.ch && !ns.done[x.id])) ns.ch++;
+  applyStory(ns); if (net.host) { sendAll({ k: 'qs', s: story }); saveWorldLocal(); } else if (!net.hostConn) dirty = true;
+}
+function applyStory(ns, quiet) {
+  if (!ns || typeof ns !== 'object' || !isFinite(ns.ch)) return;
+  const prevCh = story.ch, prev = { ...story.done };
+  story.ch = Math.max(1, Math.min(3, Math.floor(+ns.ch))); story.done = {}; for (const k in (ns.done || {})) if (QUESTS.some(q => q.id === k)) story.done[k] = 1;
+  if (quiet) { renderQuest(); if (SPROPS.length) updateStoryProps(); return; }
+  for (const k in story.done) if (!prev[k]) onQuestDone(k);
+  if (story.ch > prevCh) setTimeout(() => chapterCard(story.ch), story.done.q_kutu && !prev.q_kutu ? 8500 : 1200);
+  renderQuest(); updateStoryProps();
+}
+function onQuestDone(id) {
+  const q = QUESTS.find(x => x.id === id); if (q) { toast('Görev tamam: ' + q.t.split(':')[0].split('(')[0].trim()); sfx('craft'); }
+  if (id === 'q_kutu') setTimeout(() => { sfx('scream'); setTimeout(() => sfx('scream'), 900); chapterCard(0, 'Uzaklardan, tepelerin ardından insan sesine hiç benzemeyen bir çığlık yükseldi…'); }, 2500);
+  if (id === 'q_ses') { sfx('sting'); chapterCard(0, 'Paslı çitler… Üzerinde bir şirket logosu var. Ve çitlerin arasında bir şey kıpırdıyor.'); }
+  if (id === 'q_dev') toast('Dev yengeç öldü. Bu boyda bir yengeç doğal olamaz…');
+}
+let chapT = 0;
+function chapterCard(n, text) {
+  const c = CHAPTERS[n]; $('chapS').textContent = c ? c[0] : ''; $('chapH').textContent = c ? c[1] : ''; $('chapP').textContent = c ? c[2] : text || '';
+  $('chapH').style.display = c ? '' : 'none'; const el = $('chap'); el.style.display = 'grid'; requestAnimationFrame(() => el.classList.add('on'));
+  clearTimeout(chapT); chapT = setTimeout(() => { el.classList.remove('on'); setTimeout(() => el.style.display = 'none', 900); }, c ? 4200 : 5200);
+}
+const ARROWS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
+function survivalTip() {
+  if (st.bleed) return ['Kanıyorsun! Elindeyken sargı ya da ilk yardım çantası kullan (E)', 1];
+  if (st.pois > 0) return ['Zehirlendin. Temiz su iç, dinlen', 1];
+  if (st.hp < 30) return ['Sağlığın düşük. Ateşin yanında dinlen, pişmiş et ye', 1];
+  if (st.wt < 25) return ['Çok susadın. Hindistan cevizi ya da temiz su iç', 1];
+  if (st.fd < 25) return ['Çok acıktın. Böğürtlen ya da pişmiş et ye', 1];
+  if (st.tmp < 35.8) return ['Üşüyorsun. Ateşin yanına git, kurulan, kıyafet giy', 0];
+  if (st.tmp > 38.3) return ['Güneş çarpıyor. Gölgeye geç, şapka tak', 0];
+  if (st.en < 20) return ['Çok yorgunsun. Barınağında uyu (Z)', 0];
+  if (st.wound && !st.band) return ['Yaran açık. Sargıyla sar', 0];
+  return null;
+}
+let questT = 0;
+function renderQuest() {
+  const el = $('quest'); if (!started) { el.style.display = 'none'; return; }
+  const c = CHAPTERS[story.ch] || CHAPTERS[1], q = curQuest(), qs = QUESTS.filter(x => x.ch === story.ch), last = [...qs].reverse().find(x => story.done[x.id]);
+  let h = `<h4>${c[0]} · ${c[1]}</h4>`;
+  if (last && q) h += `<div class="q ok"><b></b><span>${last.t}</span></div>`;
+  if (q) { h += `<div class="q"><b></b><span>${q.t}</span></div>`; if (q.dir) { const dx = SITE.x - me.pos.x, dz = SITE.z - me.pos.z, d = Math.hypot(dx, dz), rel = angDiff(Math.atan2(-Math.sin(camYaw), -Math.cos(camYaw)), Math.atan2(dx, dz)); h += `<div class="dir">${ARROWS[((Math.round(-rel / (Math.PI / 4)) % 8) + 8) % 8]} yaklaşık ${Math.round(d)} m</div>`; } }
+  else h += `<div class="q"><span>${story.ch >= 3 ? 'Bölüm 3: Laboratuvar çok yakında geliyor. O zamana kadar evini büyüt, erzak biriktir.' : ''}</span></div>`;
+  const tip = survivalTip(); if (tip) h += `<div class="tip${tip[1] ? '' : ' w'}">${tip[0]}</div>`;
+  if (el.innerHTML !== h) el.innerHTML = h; el.style.display = 'block';
+}
+$('quest').addEventListener('click', () => $('quest').classList.toggle('min'));
+function questTick() {
+  const now = performance.now(); if (now < questT) return; questT = now + 500;
+  for (let i = 0; i < 4; i++) { const q = curQuest(); if (!q || !q.ok()) break; reportDone(q.id); if (!simLocal()) break; }
+  renderQuest();
+}
+// story props: black box at the wreck, fences / logo crate / pilot diary at the site
+const SPROPS = [];
+function buildStoryProps() {
+  const orange = new T.MeshStandardMaterial({ color: '#f07a1a', roughness: .5, emissive: '#a03a00', emissiveIntensity: .35 }), white = new T.MeshStandardMaterial({ color: '#f4f4f4' });
+  { const g = new T.Group(); const bx = new T.Mesh(new T.BoxGeometry(.42, .3, .32), orange); bx.position.y = .15; bx.rotation.set(.2, .5, .1); g.add(bx); for (const y of [.08, .22]) { const s_ = new T.Mesh(new T.BoxGeometry(.43, .03, .33), white); s_.position.y = y; s_.rotation.copy(bx.rotation); g.add(s_); }
+    const glow = new T.Sprite(new T.SpriteMaterial({ map: GLOW, color: '#ffb060', transparent: true, blending: T.AdditiveBlending, depthWrite: false, opacity: .7 })); glow.scale.set(1.6, 1.6, 1); glow.position.y = .3; g.add(glow);
+    const [x, z] = [WRECK.c[0] + WRECK.side.x * 5 - WRECK.d.x * 2, WRECK.c[1] + WRECK.side.y * 5 - WRECK.d.y * 2]; g.position.set(x, getH(x, z), z); scene.add(g);
+    SPROPS.push({ id: 'kutu', obj: g, x, z, verb: 'Kara kutuyu al', on: () => story.done.q_uyku && !story.done.q_kutu, use: () => { addItem('karakutu', 1); showDoc('Kara kutu', 'Uçağın uçuş kayıt cihazı. Turuncu kasası ezilmiş, kayıt bölmesi çatlamış.\n\nKaydı okuyabilirsen uçağın neden düştüğünü öğrenebilirsin. Ama bunun için elektrik lazım, bu adada da elektrik olmaz…\n\nYoksa olur mu?'); reportDone('q_kutu'); } }); }
+  const S = SITE, g = new T.Group(); g.position.set(S.x, 0, S.z); scene.add(g);
+  const rust = new T.MeshStandardMaterial({ color: '#7a4a2a', roughness: .8, metalness: .4 }), wire = new T.MeshBasicMaterial({ color: '#4a4a4a' });
+  const fwd = new T.Vector2(Math.sin(S.ang), Math.cos(S.ang)), side = new T.Vector2(-fwd.y, fwd.x);
+  for (const half of [-1, 1]) for (let i = 1; i <= 7; i++) { if (half > 0 && i === 3) continue; const lx = side.x * i * 2.2 * half - fwd.x * 4, lz = side.y * i * 2.2 * half - fwd.y * 4, hy = getH(S.x + lx, S.z + lz); const post = new T.Mesh(new T.CylinderGeometry(.06, .07, 2.2, 6), rust); post.position.set(lx, hy + 1.05, lz); post.rotation.z = (i % 3 - 1) * .12; g.add(post);
+    if (i < 7 && !(half > 0 && i === 2)) for (const wy of [.6, 1.2, 1.8]) { const nx = side.x * (i + 1) * 2.2 * half - fwd.x * 4, nz = side.y * (i + 1) * 2.2 * half - fwd.y * 4, ny = getH(S.x + nx, S.z + nz); const w = new T.Mesh(new T.CylinderGeometry(.012, .012, Math.hypot(nx - lx, nz - lz, ny - hy), 3), wire); w.position.set((lx + nx) / 2, (hy + ny) / 2 + wy, (lz + nz) / 2); w.lookAt(S.x + nx, ny + wy, S.z + nz); w.rotateX(Math.PI / 2); w.position.set((lx + nx) / 2, (hy + ny) / 2 + wy, (lz + nz) / 2); g.add(w); } }
+  const logoTex = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#d8d2c0'; x.fillRect(0, 0, 256, 128); x.fillStyle = '#1d5a6e'; x.beginPath(); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; x.lineTo(46 + Math.cos(a) * 30, 64 + Math.sin(a) * 30); } x.fill(); x.fillStyle = '#d8d2c0'; x.font = 'bold 30px sans-serif'; x.textAlign = 'center'; x.fillText('V', 46, 75); x.fillStyle = '#1d5a6e'; x.font = 'bold 28px sans-serif'; x.textAlign = 'left'; x.fillText('VALEN', 88, 60); x.font = '600 18px sans-serif'; x.fillText('BİYOTEK', 90, 86); x.fillStyle = 'rgba(120,60,20,.35)'; for (let i = 0; i < 40; i++) x.fillRect(Math.random() * 256, Math.random() * 128, 6 + Math.random() * 18, 3 + Math.random() * 8); return new T.CanvasTexture(c); })();
+  { const sx = side.x * 3 - fwd.x * 4.2, sz = side.y * 3 - fwd.y * 4.2, sy = getH(S.x + sx, S.z + sz); const sign = new T.Mesh(new T.PlaneGeometry(1.6, .8), new T.MeshStandardMaterial({ map: logoTex, side: T.DoubleSide, roughness: .7, metalness: .2 })); sign.position.set(sx, sy + 1.4, sz); sign.rotation.y = S.ang + Math.PI; sign.rotation.z = .08; g.add(sign);
+    const warn = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#e8c020'; x.fillRect(0, 0, 256, 64); x.fillStyle = '#111'; x.font = 'bold 24px sans-serif'; x.textAlign = 'center'; x.fillText('GİRİŞ YASAKTIR', 128, 42); return new T.CanvasTexture(c); })();
+    const w2 = new T.Mesh(new T.PlaneGeometry(1.2, .3), new T.MeshStandardMaterial({ map: warn, side: T.DoubleSide })); w2.position.set(sx, sy + .85, sz); w2.rotation.y = S.ang + Math.PI; g.add(w2); }
+  const crateM = new T.MeshStandardMaterial({ color: '#5f6b72', roughness: .6, metalness: .5 }), logoM = new T.MeshStandardMaterial({ map: logoTex });
+  { const cx = fwd.x * 2 + side.x * 2, cz = fwd.y * 2 + side.y * 2, cy = getH(S.x + cx, S.z + cz); const cg = new T.Group(); cg.position.set(cx, cy, cz); cg.rotation.y = S.ang + .4; g.add(cg);
+    const body = new T.Mesh(new T.BoxGeometry(1.1, .62, .7), crateM); body.position.y = .31; cg.add(body); const lid = new T.Mesh(new T.BoxGeometry(1.14, .1, .74), crateM); lid.position.y = .67; cg.add(lid);
+    const lg = new T.Mesh(new T.PlaneGeometry(.7, .35), logoM); lg.position.set(0, .34, .356); cg.add(lg);
+    SPROPS.push({ id: 'kasa', obj: cg, lid, x: S.x + cx, z: S.z + cz, verb: 'Logolu kasayı kır', on: () => story.done.q_dev && !story.done.q_kasa, use: () => {
+      if (st.sel !== 'balta') { toast(st.inv.balta ? 'Önce baltayı eline al' : 'Kasayı kırmak için balta lazım'); return; }
+      wearAxe(3); sfx('chop'); addItem('sargi', 2); addItem('ip', 3); addItem('ilkyardim', 1);
+      showDoc('Valen Biyotek · Saha kasası', 'Kasadan iki sargı, ip ve bir ilk yardım çantası çıktı. Altında ıslanmış bir form var:\n\nVALEN BİYOTEK · SAHA DENEY PROTOKOLÜ\nDenek grubu C (kabuklular): büyüme hormonu dozu 3 katına çıkarıldı.\nNot: C-4 ve C-7 çevre çitinden kaçtı. Saldırgan. Yaklaşmayın.\nOnay: M. Hale · L. Hale\n\nHale… Maya Hale ve Liam Hale. Uçaktaki o ikisi.');
+      reportDone('q_kasa'); } }); }
+  { const dx = fwd.x * 2.5 - side.x * 1.5, dz = fwd.y * 2.5 - side.y * 1.5, dy = getH(S.x + dx, S.z + dz); const dg = new T.Group(); dg.position.set(dx, dy, dz); g.add(dg);
+    const bag = new T.Mesh(new T.BoxGeometry(.45, .55, .25), new T.MeshStandardMaterial({ color: '#4a5a3a', roughness: .9 })); bag.position.set(0, .26, 0); bag.rotation.set(-.4, .3, 0); dg.add(bag);
+    const book = new T.Mesh(new T.BoxGeometry(.22, .04, .3), new T.MeshStandardMaterial({ color: '#6b2a20' })); book.position.set(.4, .03, .2); book.rotation.y = .5; dg.add(book);
+    SPROPS.push({ id: 'gunluk', obj: dg, x: S.x + dx, z: S.z + dz, verb: 'Pilot günlüğünü oku', on: () => story.done.q_kasa && !story.done.q_gunluk, use: () => {
+      showDoc('Kargo pilotu R. Okafor\'un günlüğü', '12. gün.\nValen için ikmal uçuşu yapıyordum. Pist dediğin şey çamur. İndik, bir daha kalkamadık.\n\n15. gün.\nTepenin arkasındaki beton binaya laboratuvar diyorlar. Kapısı jeneratörle çalışıyor. Jeneratörün yakıtı bitmiş, kablolarını da bir şey kemirmiş.\n\n19. gün.\nAkvaryumun camı çatlak. Geceleri koyda büyük bir yüzgeç görüyorum. Çok büyük.\n\n22. gün.\nYakıt bidonlarını eski iskelede sakladım. Kimse benim gibi beklemek zorunda kalmasın.');
+      reportDone('q_gunluk'); } }); }
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+  updateStoryProps();
+}
+function updateStoryProps() { for (const p of SPROPS) { if (p.id === 'kutu') p.obj.visible = !story.done.q_kutu; if (p.id === 'kasa' && story.done.q_kasa) { p.lid.position.set(.5, .1, .6); p.lid.rotation.set(.3, .6, 1.2); } } }
+function showDoc(title, text) { $('loreT').textContent = title; $('loreB').textContent = text; $('loreN').textContent = ''; $('loreP').style.display = 'grid'; sfx('pick'); }
+buildStoryProps();
 
 /* ---------- thrown spears ---------- */
 const spears = [], drops = [];
@@ -2070,7 +2215,7 @@ function updateSpears(dt) {
     const s_ = spears[i], o = s_.obj; s_.t += dt;
     s_.v.y -= 9.8 * dt; o.position.addScaledVector(s_.v, dt); o.quaternion.setFromUnitVectors(UPV, spV.copy(s_.v).normalize());
     let hit = null;
-    if (s_.real) for (const an of animals) { if (!an.alive) continue; const gy = getH(an.rx, an.rz); if ((an.rx - o.position.x) ** 2 + (an.rz - o.position.z) ** 2 < (an.type === 'boar' ? 1 : .6) && o.position.y < gy + 1.3) { hit = an; break; } }
+    if (s_.real) for (const an of animals) { if (!an.alive) continue; const gy = getH(an.rx, an.rz); if ((an.rx - o.position.x) ** 2 + (an.rz - o.position.z) ** 2 < (an.type === 'dev' ? 3 : an.type === 'boar' ? 1 : .6) && o.position.y < gy + (an.type === 'dev' ? 2.2 : 1.3)) { hit = an; break; } }
     const gh = getH(o.position.x, o.position.z), landed = o.position.y <= gh + .1 || s_.t > 4;
     if (hit) {
       sfx('chop'); burst(hit.rx, getH(hit.rx, hit.rz) + .4, hit.rz, '#7a2a20', 6); hit.flash = .25;
@@ -2094,7 +2239,7 @@ function findTarget() {
   if (st.sel && BRAD[st.sel] && st.inv[st.sel] > 0) return { place: st.sel };
   if (st.sel === 'kova' && st.inv.kova > 0 && nearSea()) return { sea: true };
   let best = null, bd = 9;
-  for (const an of animals) { if (!an.alive) continue; const d = (an.rx - me.pos.x) ** 2 + (an.rz - me.pos.z) ** 2, reach = an.type === 'boar' ? 2.6 : 1.9; if (d < reach * reach && d < bd) { bd = d * .5; best = { animal: an }; } }
+  for (const an of animals) { if (!an.alive) continue; const d = (an.rx - me.pos.x) ** 2 + (an.rz - me.pos.z) ** 2, reach = an.type === 'dev' ? 3.4 : an.type === 'boar' ? 2.6 : 1.9; if (d < reach * reach && d < bd) { bd = d * .5; best = { animal: an }; } }
   for (const o of nodes) {
     if (!o.def.item) continue;
     const d = (o.x - me.pos.x) ** 2 + (o.z - me.pos.z) ** 2, reach = o.def.col ? 2.8 : 2.2;
@@ -2104,6 +2249,7 @@ function findTarget() {
     const b = builds[id];
     const d = (b.x - me.pos.x) ** 2 + (b.z - me.pos.z) ** 2 + (PIECES.has(b.type) && b.type !== 'kapi' ? 3 : 0); if (d < 7 && d < bd) { bd = d; best = { build: b }; }
   }
+  for (const sp_ of SPROPS) { if (!sp_.on()) continue; const d = (sp_.x - me.pos.x) ** 2 + (sp_.z - me.pos.z) ** 2; if (d < 7 && d < bd + 3) { bd = d; best = { sprop: sp_ }; } }
   for (const dp of drops) { const d = (dp.x - me.pos.x) ** 2 + (dp.z - me.pos.z) ** 2; if (d < 5 && d < bd + 2) { bd = d; best = { drop: dp }; } }
   for (const w of WRECK.loot) { if (harvest[w.id] > Date.now()) continue; const d = (w.x - me.pos.x) ** 2 + (w.z - me.pos.z) ** 2; if (d < 5 && d < bd) { bd = d * .6; best = { loot: w }; } }
   for (const l of LORE) { const d = (l.x - me.pos.x) ** 2 + (l.z - me.pos.z) ** 2; if (d < 5 && d < bd) { bd = d; best = { lore: l }; } }
@@ -2124,6 +2270,7 @@ function promptText(t) {
   if (t.raft) return t.land ? 'Saldan in' : 'Sal: inmek için kıyıya yaklaş';
   if (t.loot) return 'Al: ' + NAMES[t.loot.item];
   if (t.drop) return 'Mızrağı al';
+  if (t.sprop) return t.sprop.verb;
   if (t.build && t.build.type === 'kapi') return t.build.d.o ? 'Kapıyı kapat' : 'Kapıyı aç';
   if (t.build && PIECES.has(t.build.type)) return NAMES[t.build.type];
   if (t.lore) return (st.lore.includes(t.lore.id) ? 'Tekrar oku: ' : 'İncele: ') + t.lore.name;
@@ -2136,6 +2283,7 @@ function promptText(t) {
   return '';
 }
 function useItem(k) {
+  if (k === 'temiz' && st.inv.temiz > 0) st.flags.temiz = 1;
   if (k === 'tuzlu' && st.inv.tuzlu > 0) {
     st.inv.tuzlu--; addItem('kova', 1); if (st.sel === 'tuzlu' && !(st.inv.tuzlu > 0)) select('kova');
     st.wt = Math.max(0, st.wt - 12); st.fd = Math.max(0, st.fd - 10); st.hp = Math.max(1, st.hp - 6); st.pois = Math.max(st.pois, 40);
@@ -2177,7 +2325,7 @@ function act() {
   if (!t && isTouch && (canUse(st.sel) || WEAR[st.sel])) { if (!(me.av.act && me.av.act.t < .8)) useHeld(); return; }
   if (t && t.place) { const k = t.place; if (placeBuild(k)) { st.inv[k]--; if (!(st.inv[k] > 0)) select(null); playAct(me.av, 'pick'); lastAct = 'pick'; swingCount++; sfx('craft'); toast(NAMES[k] + ' kuruldu'); dirty = true; renderSlots(); } return; }
   if (t && t.build && PIECES.has(t.build.type) && t.build.type !== 'kapi') { toast(isTouch ? 'Yerden almak için Taşı butonu' : 'Yerden almak için G'); return; }
-  if (t && (t.sea || t.build || t.raft || t.lore || t.loot || t.drop)) { if (t.raft) { resolveAct(t); return; } if (t.build && t.build.type !== 'ates') me.yaw = Math.atan2(t.build.x - me.pos.x, t.build.z - me.pos.z); playAct(me.av, 'pick'); lastAct = 'pick'; swingCount++; setTimeout(() => resolveAct(t), 330); return; }
+  if (t && (t.sea || t.build || t.raft || t.lore || t.loot || t.drop || t.sprop)) { if (t.raft) { resolveAct(t); return; } if (t.build && t.build.type !== 'ates') me.yaw = Math.atan2(t.build.x - me.pos.x, t.build.z - me.pos.z); playAct(me.av, 'pick'); lastAct = 'pick'; swingCount++; setTimeout(() => resolveAct(t), 330); return; }
   let type = 'hit';
   if (t && t.animal) { type = st.sel === 'mizrak' ? 'hit' : st.inv.balta ? 'chop' : 'hit'; me.yaw = Math.atan2(t.animal.rx - me.pos.x, t.animal.rz - me.pos.z); }
   if (t && t.node) { const d = t.node.def; type = d.needs ? (st.inv[d.needs] ? 'chop' : 'hit') : t.node.type === 'palm' ? 'reach' : 'pick'; me.yaw = Math.atan2(t.node.x - me.pos.x, t.node.z - me.pos.z); }
@@ -2206,6 +2354,7 @@ function resolveAct(t) {
     if (o.type === 'bush' && Math.random() < .15) hurt(3, 'Dikenler eline battı', 1);
     burst(o.x, o.y + (o.type === 'palm' ? 4.5 * o.s : .5), o.z, BURST[d.item] || '#ffffff', 10);
     saveHarvest(o.id, Date.now() + d.resp * 1000);
+  } else if (t.sprop) { t.sprop.use();
   } else if (t.drop) { const i = drops.indexOf(t.drop); if (i >= 0) { drops.splice(i, 1); scene.remove(t.drop.obj); addItem('mizrak', 1); if (!st.sel) select('mizrak'); sfx('pick'); toast('Mızrağı geri aldın'); }
   } else if (t.build && t.build.type === 'kapi') { const b = t.build, id = Object.keys(builds).find(k => builds[k] === b); b.d.o = b.d.o ? 0 : 1; applyDoor(b); sendNet({ k: 'dr', id, o: b.d.o }); saveWorldLocal(); sfx('chop');
   } else if (t.raft) { leaveRaft();
@@ -2501,10 +2650,10 @@ function startSleep(where) {
   $('sleepTxt').textContent = { ev: 'Kendi evinde, çatının altında rahat uyuyorsun.', hamak: 'Hamakta derin uykudasın.', barinak: 'Barınağın altında rahat uyuyorsun.', yer: 'Yerde yatıyorsun. Uyku kalitesi düşük, kâbus görebilirsin.' }[me.sleep];
   dirty = true;
 }
-function wakeUp(msg) { if (!me.sleep) return; me.sleep = null; $('sleepO').style.display = 'none'; if (msg) toast(msg); }
+function wakeUp(msg) { if (!me.sleep) return; if (me.sleep !== 'yer' && st.en > 70) st.flags.uyku = 1; me.sleep = null; $('sleepO').style.display = 'none'; if (msg) toast(msg); }
 function sleepTick(dt) {
   if (!me.sleep) return;
-  const rate = { hamak: 2.2, barinak: 1.3, yer: .6 }[me.sleep]; st.en = Math.min(100, st.en + dt * rate);
+  const rate = { hamak: 2.2, barinak: 1.3, ev: 1.8, yer: .6 }[me.sleep] || 1; st.en = Math.min(100, st.en + dt * rate);
   if (st.fd < 30 || st.wt < 30) st.en -= dt * rate * .4;
   if ((sleepT += dt) > 8) { sleepT = 0; const night = 1 - dayInfo().day;
     const risk = me.sleep === 'yer' ? .14 + night * .08 : me.sleep === 'barinak' ? .03 : me.sleep === 'ev' ? .01 : 0;
@@ -2640,7 +2789,7 @@ function step(dt, now) {
   $('tThrow').style.display = st.sel === 'mizrak' && st.inv.mizrak > 0 ? '' : 'none';
   updateGhost();
   $('tCrouch').textContent = me.crouch ? 'Kalk' : 'Eğil';
-  $('tAct').textContent = target ? (target.animal ? 'Vur' : target.place ? 'Kur' : target.sea ? 'Doldur' : target.raft ? 'İn' : target.lore ? 'İncele' : target.loot || target.drop ? 'Al' : target.build && target.build.type === 'kapi' ? (target.build.d.o ? 'Kapat' : 'Aç') : target.build && !isDone(target.build) ? 'İnşa et' : target.build ? 'Kullan' : target.node.def.needs ? 'Kes' : 'Topla') : canUse(st.sel) ? useLabel(st.sel) : WEAR[st.sel] ? 'Giy' : 'Vur';
+  $('tAct').textContent = target ? (target.animal ? 'Vur' : target.place ? 'Kur' : target.sea ? 'Doldur' : target.raft ? 'İn' : target.lore ? 'İncele' : target.loot || target.drop ? 'Al' : target.sprop ? 'İncele' : target.build && target.build.type === 'kapi' ? (target.build.d.o ? 'Kapat' : 'Aç') : target.build && !isDone(target.build) ? 'İnşa et' : target.build ? 'Kullan' : target.node.def.needs ? 'Kes' : 'Topla') : canUse(st.sel) ? useLabel(st.sel) : WEAR[st.sel] ? 'Giy' : 'Vur';
 }
 function angDiff(a, b) { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; }
 function setBar(id, v) { $(id).querySelector('b').style.width = Math.max(0, Math.min(100, v)) + '%'; }
@@ -2658,7 +2807,7 @@ function loop() {
     const p = u.sparks.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let y = p.getY(i) + dt * (1 + (i % 5) * .3); if (y > 2.6) { y = .4; p.setX(i, (Math.random() - .5) * .4); p.setZ(i, (Math.random() - .5) * .4); } p.setY(i, y); p.setX(i, p.getX(i) + Math.sin(tAcc * 3 + i) * dt * .2); } p.needsUpdate = true; } }
   if (started) {
     if (simLocal()) simAnimals(dt);
-    updateSpears(dt);
+    updateSpears(dt); questTick(dt);
     renderAnimals(dt); animPurifiers(performance.now() / 1000);
     step(dt, now); sendPresence(now); sendAnimals(now);
     if (now - lastSave > 8000) { lastSave = now; persist(); }
@@ -2672,7 +2821,7 @@ function loop() {
   renderer.render(scene, camera);
 }
 addEventListener('visibilitychange', () => { if (document.hidden) { dirty = true; persist(); saveWorldLocal(); } });
-if (location.search.includes('debug')) window.__ada = { placeBuild, snapPiece, throwSpear, spears, drops, groundAt, get camYaw() { return camYaw; }, set camYaw(v) { camYaw = v; }, me, nodes, st, act, builds, craft, RECIPES, harvest, AU, select, remotes, SPAWN, getH, animals, pickUpBuild, useItem, findTarget, resolveAct, purState, hurt, animals, dayInfo, startSleep, wakeUp, LORE, isDone, boardRaft, leaveRaft, readLore, WRECK, playIntro, endIntro, get cine() { return cine; }, get started() { return started; }, get myChar() { return myChar; }, renderer, scene, makeAvatar, CHARS, animateAvatar, T };
+if (location.search.includes('debug')) window.__ada = { story, storyDone, SITE, SPROPS, QUESTS, curQuest, hitAnimal, placeBuild, snapPiece, throwSpear, spears, drops, groundAt, get camYaw() { return camYaw; }, set camYaw(v) { camYaw = v; }, me, nodes, st, act, builds, craft, RECIPES, harvest, AU, select, remotes, SPAWN, getH, animals, pickUpBuild, useItem, findTarget, resolveAct, purState, hurt, animals, dayInfo, startSleep, wakeUp, LORE, isDone, boardRaft, leaveRaft, readLore, WRECK, playIntro, endIntro, get cine() { return cine; }, get started() { return started; }, get myChar() { return myChar; }, renderer, scene, makeAvatar, CHARS, animateAvatar, T };
 loop();
 }
 </script>
