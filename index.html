@@ -857,93 +857,148 @@ let myName = 'Gezgin', myColor = '#ff7a3d';
 const COLORS = ['#ff7a3d', '#e84a7f', '#7b5cff', '#2bb3c0', '#5fbf4a', '#ffd84a'];
 
 /* ---------- avatars ---------- */
+const AVTEX = (() => {
+  const R = mulberry(77);
+  const cloth = canvasTex(128, 128, (x, w, h) => { x.fillStyle = '#e6e6e6'; x.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { const v = 200 + R() * 55 | 0; x.fillStyle = `rgb(${v},${v},${v})`; x.fillRect(R() * w | 0, R() * h | 0, 1, 2); } for (let y = 0; y < h; y += 2) { x.fillStyle = 'rgba(0,0,0,.05)'; x.fillRect(0, y, w, 1); } });
+  const denim = canvasTex(128, 128, (x, w, h) => { x.fillStyle = '#dcdcdc'; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(255,255,255,.35)'; for (let i = -h; i < w; i += 3) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + h, h); x.stroke(); } for (let i = 0; i < 1800; i++) { const v = 170 + R() * 85 | 0; x.fillStyle = `rgba(${v},${v},${v},.5)`; x.fillRect(R() * w | 0, R() * h | 0, 2, 1); } });
+  const hair = canvasTex(64, 256, (x, w, h) => { x.fillStyle = '#d8d8d8'; x.fillRect(0, 0, w, h); for (let i = 0; i < 160; i++) { const v = 150 + R() * 105 | 0, xx = R() * w; x.strokeStyle = `rgba(${v},${v},${v},.8)`; x.lineWidth = .6 + R() * 1.2; x.beginPath(); x.moveTo(xx, 0); x.bezierCurveTo(xx + (R() - .5) * 8, h * .3, xx + (R() - .5) * 8, h * .7, xx + (R() - .5) * 6, h); x.stroke(); } });
+  const skin = canvasTex(64, 64, (x, w, h) => { x.fillStyle = '#f2f2f2'; x.fillRect(0, 0, w, h); for (let i = 0; i < 500; i++) { const v = 225 + R() * 30 | 0; x.fillStyle = `rgba(${v},${v - 6},${v - 6},.5)`; x.beginPath(); x.arc(R() * w, R() * h, R() * 1.4, 0, 7); x.fill(); } });
+  return { cloth, denim, hair, skin };
+})();
 const CHARS = {
-  chloe: { id: 'chloe', name: 'Chloe', female: true, skin: '#efc6a4', hair: '#6b3f22', shirt: '#d9677a', pants: '#3f5f8c', shoe: '#f2efe8', lips: '#c25b6a', eye: '#3f6f4a' },
-  ethan: { id: 'ethan', name: 'Ethan', female: false, skin: '#d9a77f', hair: '#2a1f18', shirt: '#34506e', pants: '#b8a27a', shoe: '#4a3426', lips: '#a8685a', eye: '#4a3324' },
+  chloe: { id: 'chloe', name: 'Chloe', female: true, skin: '#efc6a4', hair: '#6b3f22', shirt: '#d9677a', pants: '#3f5f8c', denim: true, shoe: '#f2efe8', sole: '#d8d2c6', lips: '#c25b6a', eye: '#3f7a52', top: 'tank' },
+  ethan: { id: 'ethan', name: 'Ethan', female: false, skin: '#d9a77f', hair: '#2a1f18', shirt: '#34506e', pants: '#b8a27a', shoe: '#5a3b26', sole: '#2a2420', lips: '#a8685a', eye: '#4a3324', top: 'tee' },
 };
 const NPCS = {
-  maya: { name: 'Maya', female: true, skin: '#f3d3b8', hair: '#e0bf7a', shirt: '#6e4bb8', pants: '#1f1f26', shoe: '#1f1f26', lips: '#b0404e', eye: '#4a6fa0' },
-  liam: { name: 'Liam', female: false, skin: '#e8bf98', hair: '#151210', shirt: '#2b2b30', pants: '#2b2b30', shoe: '#111', lips: '#a8685a', eye: '#3a2a1a' },
-  ex1: { name: '', female: false, skin: '#a8754f', hair: '#1a1410', shirt: '#e9e6df', pants: '#3a3a42', shoe: '#222', lips: '#8a5040', eye: '#2a1a10' },
-  ex2: { name: '', female: true, skin: '#f0c9a8', hair: '#a0522d', shirt: '#2f6f6a', pants: '#e0d8c8', shoe: '#7a5a3a', lips: '#b0505a', eye: '#4a3324' },
+  maya: { name: 'Maya', female: true, skin: '#f3d3b8', hair: '#e0bf7a', shirt: '#6e4bb8', pants: '#1f1f26', shoe: '#1f1f26', sole: '#111', lips: '#b0404e', eye: '#4a6fa0', top: 'tee' },
+  liam: { name: 'Liam', female: false, skin: '#e8bf98', hair: '#151210', shirt: '#2b2b30', pants: '#2b2b30', shoe: '#111', sole: '#111', lips: '#a8685a', eye: '#3a2a1a', top: 'tee' },
+  ex1: { name: '', female: false, skin: '#a8754f', hair: '#1a1410', shirt: '#e9e6df', pants: '#3a3a42', shoe: '#222', sole: '#111', lips: '#8a5040', eye: '#2a1a10', top: 'tee' },
+  ex2: { name: '', female: true, skin: '#f0c9a8', hair: '#a0522d', shirt: '#2f6f6a', pants: '#e0d8c8', shoe: '#7a5a3a', sole: '#3a2a1a', lips: '#b0505a', eye: '#4a3324', top: 'tee' },
 };
 function makeAvatar(look, name) {
-  if (typeof look === 'string') look = { female: false, skin: '#e0b088', hair: '#3b2a20', shirt: look, pants: '#4a4a52', shoe: '#4a3426', lips: '#a8685a', eye: '#3a2a1a' };
+  if (typeof look === 'string') look = { female: false, skin: '#e0b088', hair: '#3b2a20', shirt: look, pants: '#4a4a52', shoe: '#4a3426', sole: '#222', lips: '#a8685a', eye: '#3a2a1a', top: 'tee' };
   const F = !!look.female;
   const g = new T.Group();
-  const M = (c, r = .8) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: 0 });
-  const skin = M(look.skin, .62), shirt = M(look.shirt, .9), pants = M(look.pants, .92), hairM = M(look.hair, .55), shoe = M(look.shoe, .7);
-  const white = M('#f4f1ec', .3), iris = M(look.eye, .25), dark = M('#141010', .4), lip = M(look.lips, .5);
+  const M = (c, r = .8, map) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: 0, map: map || null });
+  const skin = M(look.skin, .58, AVTEX.skin), shirt = M(look.shirt, .92, AVTEX.cloth), pants = M(look.pants, .9, look.denim ? AVTEX.denim : AVTEX.cloth), hairM = M(look.hair, .5, AVTEX.hair), shoe = M(look.shoe, .65), sole = M(look.sole || '#222', .8);
+  const skinD = M(new T.Color(look.skin).multiplyScalar(.82).getStyle(), .6), white = M('#f4f1ec', .25), iris = M(look.eye, .2), dark = M('#120d0b', .35), lip = M(look.lips, .42), brow = M(new T.Color(look.hair).multiplyScalar(.8).getStyle(), .7);
   const add = (geo, m, x, y, z, p = g) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); p.add(o); return o; };
-  const lathe = (pts, m, y0) => { const ge = new T.LatheGeometry(pts.map(([r, y]) => new T.Vector2(r, y - y0)), 18); return new T.Mesh(ge, m); };
-  // torso (shaped)
-  const tPts = F ? [[.15, .88], [.175, .95], [.17, 1.02], [.13, 1.12], [.135, 1.22], [.155, 1.32], [.16, 1.4], [.165, 1.47], [.13, 1.52], [.06, 1.55], [.001, 1.555]]
-    : [[.16, .88], [.17, .95], [.165, 1.04], [.16, 1.14], [.175, 1.26], [.195, 1.38], [.205, 1.46], [.17, 1.52], [.07, 1.555], [.001, 1.56]];
-  const torso = lathe(tPts, shirt, 0); torso.scale.z = F ? .72 : .68; g.add(torso);
-  if (F) for (const s of [-1, 1]) { const b = add(new T.SphereGeometry(.058, 12, 10), shirt, s * .06, 1.335, .06); b.scale.set(1, .85, .55); torso.attach(b); }
-  const hips = lathe([[.001, .8], [.13, .8], [F ? .17 : .16, .86], [F ? .175 : .165, .93], [F ? .16 : .16, .97]], pants, 0); hips.scale.z = F ? .78 : .72; g.add(hips);
-  add(new T.TorusGeometry(F ? .155 : .158, .012, 4, 18), M('#3a2a1a', .6), 0, .95, 0).rotation.x = Math.PI / 2;
-  const neck = add(new T.CylinderGeometry(F ? .045 : .055, F ? .05 : .062, .13, 10), skin, 0, 1.6, 0);
-  // head
+  const lathe = (pts, m, seg = 20) => new T.Mesh(new T.LatheGeometry(pts.map(([r, y]) => new T.Vector2(r, y)), seg), m);
+  // ---------- torso ----------
+  const tPts = F ? [[.15, .88], [.172, .94], [.168, 1.0], [.135, 1.1], [.128, 1.17], [.14, 1.25], [.155, 1.33], [.158, 1.41], [.16, 1.46], [.135, 1.51], [.07, 1.545], [.001, 1.55]]
+    : [[.158, .88], [.168, .95], [.162, 1.03], [.158, 1.12], [.17, 1.22], [.19, 1.32], [.2, 1.41], [.205, 1.46], [.178, 1.51], [.08, 1.55], [.001, 1.555]];
+  const torso = lathe(tPts, shirt); torso.scale.z = F ? .7 : .66; g.add(torso);
+  if (F) for (const s of [-1, 1]) { const b = add(new T.SphereGeometry(.056, 14, 10), shirt, s * .058, 1.33, .058); b.scale.set(1, .85, .55); torso.attach(b); }
+  else { for (const s of [-1, 1]) { const pec = add(new T.SphereGeometry(.08, 14, 10), shirt, s * .07, 1.37, .05); pec.scale.set(1.05, .6, .45); torso.attach(pec); } }
+  // collar / straps
+  if (look.top === 'tank') { for (const s of [-1, 1]) { const st_ = add(new T.BoxGeometry(.028, .12, .012), shirt, s * .09, 1.5, .045); st_.rotation.z = s * -.15; const st2 = st_.clone(); st2.position.z = -.05; g.add(st2); } }
+  else { const col = add(new T.TorusGeometry(F ? .058 : .068, .012, 6, 18), shirt, 0, 1.535, .0); col.rotation.x = Math.PI / 2; col.scale.y = .8; }
+  const hips = lathe([[.001, .79], [.12, .79], [F ? .168 : .158, .84], [F ? .175 : .165, .9], [F ? .162 : .162, .97]], pants); hips.scale.z = F ? .78 : .72; g.add(hips);
+  const belt = add(new T.TorusGeometry(F ? .156 : .16, .014, 5, 22), M('#3a2a1a', .5), 0, .955, 0); belt.rotation.x = Math.PI / 2; belt.scale.y = F ? .78 : .72;
+  add(new T.BoxGeometry(.04, .03, .01), M('#c9b07a', .3), 0, .955, F ? .125 : .118).material.metalness = .7;
+  for (const s of [-1, 1]) add(new T.BoxGeometry(.07, .08, .006), M(new T.Color(look.pants).multiplyScalar(.85).getStyle(), .9), s * .075, .87, -.118);
+  // ---------- neck & head ----------
+  const neck = add(new T.CylinderGeometry(F ? .043 : .058, F ? .05 : .068, .15, 14), skin, 0, 1.6, -.005);
+  if (!F) { const ad = add(new T.SphereGeometry(.009, 8, 6), skin, 0, 1.6, .047); ad.scale.set(1, 1.3, .7); }
   const headG = new T.Group(); headG.position.y = 1.74; g.add(headG);
-  const skull = add(new T.SphereGeometry(.118, 22, 18), skin, 0, .0, 0, headG); skull.scale.set(F ? .88 : .92, 1.08, 1);
-  const jaw = add(new T.SphereGeometry(.1, 18, 14), skin, 0, -.055, .02, headG); jaw.scale.set(F ? .78 : .86, .78, .95);
-  add(new T.ConeGeometry(.018, .05, 8), skin, 0, -.02, .118, headG).rotation.x = Math.PI / 2 - .25;
+  const H = (geo, m, x, y, z) => add(geo, m, x, y, z, headG);
+  // one sculpted head mesh: base sphere shaped into skull, jaw, nose, sockets, cheeks, lips, chin
+  const HR = .115, hg = new T.SphereGeometry(HR, 48, 40), hp = hg.attributes.position;
+  const ga = (x, y, cx, cy, sx, sy) => Math.exp(-((x - cx) ** 2 / (sx * sx) + (y - cy) ** 2 / (sy * sy)));
+  for (let i = 0; i < hp.count; i++) {
+    let x = hp.getX(i), y = hp.getY(i), z = hp.getZ(i);
+    x *= F ? .82 : .86; y *= 1.1; z *= .98;
+    if (y < 0) { const k = Math.min(1, -y / (HR * 1.1)); x *= 1 - (F ? .36 : .28) * k * k; if (z > 0) z += (F ? .008 : .014) * k * k * (z / HR); else z *= 1 - .25 * k; }
+    if (z > 0) {
+      const w = Math.pow(z / (HR * .98), 2);
+      let dz = (F ? .017 : .02) * ga(x, y, 0, -.026, .015, .024) + .008 * ga(x, y, 0, .0, .009, .03)
+        + .007 * (ga(x, y, .014, -.038, .009, .008) + ga(x, y, -.014, -.038, .009, .008))
+        - .014 * (ga(x, y, .037, .012, .02, .014) + ga(x, y, -.037, .012, .02, .014))
+        + (F ? .003 : .008) * (ga(x, y, .036, .037, .028, .009) + ga(x, y, -.036, .037, .028, .009))
+        + .007 * (ga(x, y, .054, -.022, .022, .018) + ga(x, y, -.054, -.022, .022, .018))
+        + (F ? .007 : .005) * ga(x, y, 0, -.064, .022, .011)
+        + (F ? .008 : .013) * ga(x, y, 0, -.108, F ? .02 : .028, .018);
+      z += dz * w;
+    }
+    hp.setXYZ(i, x, y, z);
+  }
+  hg.computeVertexNormals();
+  H(hg, skin, 0, 0, 0);
+  const surfZ = (x, y) => { let best = 0, bd = 1e9; for (let i = 0; i < hp.count; i++) { const z = hp.getZ(i); if (z <= 0) continue; const d = (hp.getX(i) - x) ** 2 + (hp.getY(i) - y) ** 2; if (d < bd) { bd = d; best = z; } } return best; };
+  const lids = [];
   for (const s of [-1, 1]) {
-    add(new T.SphereGeometry(.024, 10, 8), skin, s * .108, -.005, 0, headG).scale.set(.45, 1, .75);
-    add(new T.SphereGeometry(.016, 12, 10), white, s * .04, .012, .1, headG).scale.set(1.2, .8, .6);
-    add(new T.SphereGeometry(.009, 10, 8), iris, s * .04, .012, .108, headG);
-    add(new T.SphereGeometry(.0042, 6, 5), dark, s * .04, .012, .1165, headG);
-    const br = add(new T.BoxGeometry(.04, F ? .006 : .01, .01), hairM, s * .042, .042, .105, headG); br.rotation.z = s * (F ? -.12 : -.05);
-    if (F) { const ls = add(new T.BoxGeometry(.036, .004, .008), dark, s * .041, .024, .112, headG); ls.rotation.z = s * -.1; }
+    const ex = s * .037, ey = .012, ez = surfZ(ex, ey) - .007;
+    H(new T.SphereGeometry(.0145, 16, 12), white, ex, ey, ez);
+    H(new T.CircleGeometry(.0086, 18), iris, ex, ey, ez + .0143);
+    H(new T.CircleGeometry(.0041, 12), dark, ex, ey, ez + .0146);
+    H(new T.CircleGeometry(.0016, 8), M('#ffffff', .1), ex + .003, ey + .003, ez + .0148);
+    const lid = H(new T.SphereGeometry(.0156, 16, 8, 0, Math.PI * 2, 0, Math.PI * .5), skin, ex, ey, ez); lid.rotation.x = -.55; lid.userData.base = -.55; lids.push(lid);
+    const low = H(new T.SphereGeometry(.0153, 16, 6, 0, Math.PI * 2, Math.PI * .74, Math.PI * .26), skin, ex, ey, ez); low.rotation.x = .15;
+    if (F) { const lash = H(new T.TorusGeometry(.0153, .0016, 4, 14, Math.PI), dark, ex, ey + .001, ez + .002); lash.rotation.x = -.75; lid.add(lash); lash.position.set(0, 0, 0); lash.rotation.set(Math.PI / 2, 0, 0); }
+    const bz = surfZ(ex, .04);
+    const br = H(new T.CapsuleGeometry(F ? .003 : .0048, .03, 3, 8), brow, ex + s * .002, .041, bz + .001); br.rotation.z = Math.PI / 2 + s * (F ? .16 : .06); br.rotation.y = s * .3;
+    const ear = H(new T.SphereGeometry(.026, 14, 10), skin, s * (F ? .093 : .097), -.004, -.006); ear.scale.set(.3, .95, .62); const ein = H(new T.SphereGeometry(.013, 8, 6), skinD, s * (F ? .097 : .101), -.006, -.004); ein.scale.set(.2, .7, .5);
   }
-  const mouth = add(new T.SphereGeometry(.026, 12, 8), lip, 0, -.068, .098, headG); mouth.scale.set(1.15, F ? .32 : .22, .45);
-  // hair
-  const cap = add(new T.SphereGeometry(.126, 22, 14, 0, Math.PI * 2, 0, Math.PI * (F ? .55 : .46)), hairM, 0, .012, -.008, headG); cap.scale.set(F ? .93 : .96, 1.1, 1.05); cap.rotation.x = -.22;
+  const lz = surfZ(0, -.064);
+  const ul = H(new T.CapsuleGeometry(.0048, .027, 4, 10), lip, 0, -.0595, lz - .007); ul.rotation.z = Math.PI / 2; ul.scale.z = .5;
+  const ll = H(new T.CapsuleGeometry(F ? .0062 : .0055, .023, 4, 10), lip, 0, -.0705, lz - .008); ll.rotation.z = Math.PI / 2; ll.scale.z = .5;
+  H(new T.BoxGeometry(.032, .0018, .003), M('#5a2a26', .6), 0, -.0648, lz + .002);
+  // ---------- hair ----------
+  const cap = H(new T.SphereGeometry(.12, 26, 16, 0, Math.PI * 2, 0, Math.PI * (F ? .52 : .45)), hairM, 0, .018, -.01); cap.scale.set(F ? .93 : .97, 1.08, 1.07); cap.rotation.x = -.25;
   if (F) {
-    const back = add(new T.CapsuleGeometry(.095, .2, 6, 14), hairM, 0, -.1, -.06, headG); back.scale.set(1.15, 1, .55);
-    for (const s of [-1, 1]) { const side = add(new T.CapsuleGeometry(.03, .16, 4, 8), hairM, s * .1, -.07, -.005, headG); side.rotation.z = s * .12; }
-    const fringe = add(new T.SphereGeometry(.07, 12, 8, 0, Math.PI * 2, 0, Math.PI * .4), hairM, .03, .085, .07, headG); fringe.rotation.set(1.05, 0, -.4); fringe.scale.set(1.3, 1, .6);
+    const backH = H(new T.CapsuleGeometry(.092, .2, 6, 16), hairM, 0, -.1, -.058); backH.scale.set(1.18, 1, .55);
+    for (let i = 0; i < 9; i++) { const a = -1.9 + i * (3.8 / 8), lk = H(new T.CapsuleGeometry(.03, .26 + Math.abs(Math.sin(a * 2)) * .04, 5, 10), hairM, Math.sin(a) * .098, -.12, Math.cos(a) * .08 - .055); lk.scale.set(1.5, 1, .55); lk.rotation.set(-Math.cos(a) * .12, a, Math.sin(a) * .16); }
+    for (const s of [-1, 1]) { const sd = H(new T.CapsuleGeometry(.024, .2, 4, 8), hairM, s * .094, -.09, .035); sd.rotation.z = s * .1; sd.scale.set(.9, 1, 1.2); }
+    const fr = H(new T.CapsuleGeometry(.022, .09, 4, 10), hairM, .03, .075, .085); fr.rotation.set(.4, 0, 1.2); fr.scale.set(1, 1, .4);
+    const fr2 = H(new T.CapsuleGeometry(.026, .07, 4, 10), hairM, -.055, .065, .085); fr2.rotation.set(.35, 0, -.5); fr2.scale.set(1, 1, .45);
   } else {
-    add(new T.SphereGeometry(.123, 18, 12, Math.PI * 1.08, Math.PI * .84, Math.PI * .3, Math.PI * .34), hairM, 0, .0, -.008, headG).scale.set(.95, 1.06, 1.04);
-    const stub = add(new T.SphereGeometry(.101, 16, 10, Math.PI * .12, Math.PI * .76, Math.PI * .6, Math.PI * .22), M(new T.Color(look.skin).multiplyScalar(.84).getStyle(), .8), 0, -.055, .021, headG); stub.scale.set(.87, .8, .96);
+    for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2, r = i % 2 ? .065 : .085, tuft = H(new T.SphereGeometry(.03, 10, 8), hairM, Math.sin(a) * r * .9, .09 + (i % 2) * .012, Math.cos(a) * r * .9 - .012); tuft.scale.set(1.2, .42, 1.3); tuft.rotation.set(Math.cos(a) * .45, a, Math.sin(a) * .45); }
+    const quiff = H(new T.SphereGeometry(.045, 12, 8), hairM, .01, .1, .065); quiff.scale.set(1.5, .55, .8); quiff.rotation.x = -.35;
+    const back = H(new T.SphereGeometry(.118, 20, 10, Math.PI * 1.1, Math.PI * .8, Math.PI * .32, Math.PI * .3), hairM, 0, 0, -.008); back.scale.set(.96, 1.06, 1.05);
+    
   }
-  // arms (pivot at shoulder)
-  const sx = F ? .19 : .225;
+  // ---------- arms ----------
+  const sx = F ? .185 : .222;
   const arm = (s) => {
     const p = new T.Group(); p.position.set(s * sx, 1.47, 0); g.add(p);
-    add(new T.SphereGeometry(F ? .058 : .068, 12, 10), shirt, 0, 0, 0, p);
-    add(new T.CapsuleGeometry(F ? .04 : .048, .22, 4, 10), skin, 0, -.16, 0, p);
-    add(new T.CylinderGeometry(F ? .058 : .066, F ? .05 : .058, .14, 12), shirt, 0, -.06, 0, p);
-    add(new T.SphereGeometry(F ? .038 : .045, 10, 8), skin, 0, -.31, 0, p);
-    add(new T.CapsuleGeometry(F ? .033 : .04, .2, 4, 10), skin, 0, -.43, .0, p);
-    const hand = add(new T.SphereGeometry(.04, 10, 8), skin, 0, -.58, .01, p); hand.scale.set(F ? .75 : .85, 1.35, .55);
-    add(new T.CapsuleGeometry(.011, .03, 3, 6), skin, s * -.03, -.565, .03, p).rotation.z = s * .6;
+    const sleeve = look.top === 'tank' ? skin : shirt;
+    if (look.top === 'tank') { const dl = lathe([[.001, .035], [.03, .03], [.045, .01], [.05, -.03], [.045, -.08]], skin, 14); p.add(dl); } else add(new T.SphereGeometry(F ? .056 : .07, 14, 12), sleeve, 0, -.005, 0, p).scale.set(1, .95, .9);
+    const up = lathe([[.001, 0], [F ? .042 : .05, -.02], [F ? .043 : .054, -.1], [F ? .038 : .046, -.2], [F ? .033 : .039, -.29], [.001, -.31]], skin, 14); p.add(up);
+    if (look.top !== 'tank') add(new T.CylinderGeometry(F ? .056 : .066, F ? .05 : .06, .15, 14, 1, true), shirt, 0, -.07, 0, p);
+    add(new T.SphereGeometry(F ? .031 : .037, 12, 10), skin, 0, -.3, 0, p);
+    const fa = lathe([[.001, -.3], [F ? .034 : .042, -.32], [F ? .036 : .045, -.38], [F ? .027 : .033, -.49], [F ? .022 : .027, -.535], [.001, -.545]], skin, 14); p.add(fa);
+    const hand = new T.Group(); hand.position.set(0, -.555, .005); p.add(hand);
+    const palm = add(new T.SphereGeometry(.036, 12, 10), skin, 0, -.025, 0, hand); palm.scale.set(F ? .82 : .95, 1.15, .5);
+    for (let i = 0; i < 4; i++) { const fx = (i - 1.5) * (F ? .0135 : .016), fl = [.04, .046, .044, .036][i] * (F ? .92 : 1), fg = add(new T.CapsuleGeometry(F ? .0062 : .0075, fl, 3, 6), skin, fx, -.07 - fl * .4, .006, hand); fg.rotation.x = .25; }
+    const th = add(new T.CapsuleGeometry(F ? .007 : .0085, .03, 3, 6), skin, s * -.028, -.035, .02, hand); th.rotation.set(.4, 0, s * .7);
     return p;
   };
   const armL = arm(-1), armR = arm(1);
   armL.rotation.z = -.08; armR.rotation.z = .08;
-  // legs (pivot at hip)
+  // ---------- legs ----------
   const leg = s => {
     const p = new T.Group(); p.position.set(s * (F ? .085 : .095), .82, 0); g.add(p);
-    const th = add(new T.CapsuleGeometry(F ? .068 : .075, .3, 4, 12), pants, 0, -.19, 0, p); th.scale.z = .95;
+    const th = lathe([[.001, .02], [F ? .078 : .08, 0], [F ? .076 : .08, -.08], [F ? .066 : .07, -.22], [F ? .056 : .06, -.36], [.001, -.4]], pants, 16); th.scale.z = .95; p.add(th);
     const kn = new T.Group(); kn.position.y = -.4; p.add(kn);
-    add(new T.SphereGeometry(F ? .06 : .066, 12, 10), pants, 0, 0, 0, kn);
-    add(new T.CapsuleGeometry(F ? .052 : .06, .28, 4, 12), pants, 0, -.18, 0, kn);
-    add(new T.CylinderGeometry(.045, .05, .06, 10), skin, 0, -.34, 0, kn);
-    const ft = add(new T.CapsuleGeometry(.045, .13, 4, 10), shoe, 0, -.385, .05, kn); ft.rotation.x = Math.PI / 2; ft.scale.set(F ? .9 : 1, 1, .75);
+    add(new T.SphereGeometry(F ? .054 : .057, 12, 10), pants, 0, .005, 0, kn).scale.set(1, 1.1, .95);
+    const sh = lathe([[.001, 0], [F ? .054 : .058, -.02], [F ? .056 : .062, -.1], [F ? .046 : .05, -.22], [F ? .044 : .048, -.32], [.001, -.33]], pants, 16); kn.add(sh);
+    add(new T.CylinderGeometry(.04, .045, .04, 10), skin, 0, -.335, 0, kn);
+    const up = add(new T.CapsuleGeometry(.042, .12, 4, 10), shoe, 0, -.37, .045, kn); up.rotation.x = Math.PI / 2; up.scale.set(F ? .92 : 1.05, 1, .75);
+    const so = add(new T.BoxGeometry(F ? .075 : .088, .02, .22), sole, 0, -.405, .045, kn);
+    for (let i = 0; i < 3; i++) add(new T.BoxGeometry(.04, .004, .006), M('#f0ece4', .6), 0, -.34, .05 + i * .025, kn);
     p.knee = kn; return p;
   };
   const legL = leg(-1), legR = leg(1);
   const upper = new T.Group(); g.add(upper); [torso, neck, headG, armL, armR].forEach(o => upper.attach(o));
+  g.children.filter(o => o.isMesh && o !== hips && o.position.y > 1).forEach(o => upper.attach(o));
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   const blob = new T.Mesh(new T.CircleGeometry(.36, 16), new T.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .2, depthWrite: false })); blob.rotation.x = -Math.PI / 2; blob.position.y = .04; g.add(blob);
   if (F) g.scale.setScalar(.95);
   if (name) { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d'); x.font = '600 34px Fredoka, sans-serif'; x.textAlign = 'center'; x.fillStyle = 'rgba(13,33,48,.7)'; const w = Math.min(250, x.measureText(name).width + 30); x.beginPath(); x.roundRect?.(128 - w / 2, 8, w, 48, 22); x.fill(); x.fillStyle = '#fff'; x.fillText(name, 128, 44); const label = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false })); label.scale.set(1.1, .275, 1); label.position.y = 2.18; g.add(label); }
   scene.add(g);
-  const hat = new T.Group(); { const hm = new T.MeshStandardMaterial({ color: '#e0c06a', roughness: .9 }); const br = new T.Mesh(new T.CylinderGeometry(.27, .28, .015, 20), hm); const cr = new T.Mesh(new T.CylinderGeometry(.1, .135, .11, 16), hm); cr.position.y = .06; const band = new T.Mesh(new T.CylinderGeometry(.137, .137, .025, 16), new T.MeshStandardMaterial({ color: '#8b5a2b' })); band.position.y = .02; hat.add(br, cr, band); hat.position.set(0, .1, -.01); hat.rotation.x = -.1; hat.visible = false; headG.add(hat); }
+  const hat = new T.Group(); { const hm = new T.MeshStandardMaterial({ color: '#e0c06a', roughness: .9 }); const br = new T.Mesh(new T.CylinderGeometry(.27, .28, .015, 20), hm); const cr = new T.Mesh(new T.CylinderGeometry(.1, .135, .11, 16), hm); cr.position.y = .06; const band = new T.Mesh(new T.CylinderGeometry(.137, .137, .025, 16), new T.MeshStandardMaterial({ color: '#8b5a2b' })); band.position.y = .02; hat.add(br, cr, band); hat.position.set(0, .11, -.01); hat.rotation.x = -.1; hat.visible = false; headG.add(hat); }
   const cape = new T.Mesh(new T.CylinderGeometry(.2, .32, .62, 12, 1, true, Math.PI * .55, Math.PI * .9), new T.MeshStandardMaterial({ map: TEX.leaves, color: '#6faa4c', side: T.DoubleSide, alphaTest: .3, roughness: .9 })); cape.position.set(0, 1.22, -.02); cape.visible = false; upper.add(cape);
-  return { g, legL, legR, armL, armR, headG, upper, hat, cape, phase: 0, blob, cr: 0, spd: 0, idle: Math.random() * 9, act: null, look };
+  return { g, legL, legR, armL, armR, headG, upper, hat, cape, lids, blink: 2 + Math.random() * 3, phase: 0, blob, cr: 0, spd: 0, idle: Math.random() * 9, act: null, look };
 }
 function layDown(a, on, h, dt, reset) {
   a.lay = (a.lay || 0) + ((on ? 1 : 0) - (a.lay || 0)) * Math.min(1, dt * 4);
@@ -1005,6 +1060,7 @@ function animateAvatar(a, speed, dt, swimming, crouch) {
   }
   L(a.headG, headX);
   a.headG.position.y = 1.74 + Math.sin(a.idle * 1.3) * .008;
+  if (a.lids) { a.blink -= dt; const c = a.blink < .12 && a.blink > 0 ? 1 : 0; if (a.blink <= 0) a.blink = 2.5 + Math.random() * 3.5; for (const l of a.lids) l.rotation.x = l.userData.base + c * 1.25; }
 }
 function playAct(av, type) { av.act = { type, t: 0, d: { pick: .65, chop: .55, hit: .45, reach: .7, eat: .8 }[type] || .5 }; }
 
@@ -2357,7 +2413,7 @@ function loop() {
   renderer.render(scene, camera);
 }
 addEventListener('visibilitychange', () => { if (document.hidden) { dirty = true; persist(); saveWorldLocal(); } });
-if (location.search.includes('debug')) window.__ada = { me, nodes, st, act, builds, craft, RECIPES, harvest, AU, select, remotes, SPAWN, getH, animals, pickUpBuild, useItem, findTarget, resolveAct, purState, hurt, animals, dayInfo, startSleep, wakeUp, LORE, isDone, boardRaft, leaveRaft, readLore, WRECK, playIntro, endIntro, get cine() { return cine; }, get started() { return started; }, get myChar() { return myChar; } };
+if (location.search.includes('debug')) window.__ada = { me, nodes, st, act, builds, craft, RECIPES, harvest, AU, select, remotes, SPAWN, getH, animals, pickUpBuild, useItem, findTarget, resolveAct, purState, hurt, animals, dayInfo, startSleep, wakeUp, LORE, isDone, boardRaft, leaveRaft, readLore, WRECK, playIntro, endIntro, get cine() { return cine; }, get started() { return started; }, get myChar() { return myChar; }, renderer, scene, makeAvatar, CHARS, animateAvatar, T };
 loop();
 }
 </script>
