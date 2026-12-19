@@ -637,9 +637,9 @@ function animateAvatar(a, speed, dt, swimming, crouch) {
   let kneeL = Math.max(0, Math.sin(ph - 1.2)) * (.45 + .35 * run) * walk, kneeR = Math.max(0, Math.sin(ph + Math.PI - 1.2)) * (.45 + .35 * run) * walk;
   // body: bob, twist, forward lean, breathing when idle
   let upY = -.34 * a.cr + Math.abs(cB) * .012 * walk * (1 + run);
-  let upRX = .22 * a.cr + .08 * run, upRY = sL * .035 * walk;
+  let upRX = .32 * a.cr + .08 * run, upRY = sL * .035 * walk;
   const breathe = Math.sin(a.idle * 2.2) * .012 * (1 - walk);
-  let armLX = -sL * (.45 + .35 * run) * walk, armRX = sL * (.45 + .35 * run) * walk;
+  let armLX = -sL * (.45 + .35 * run) * walk * (1 - .5 * a.cr) - .5 * a.cr, armRX = sL * (.45 + .35 * run) * walk * (1 - .5 * a.cr) - .5 * a.cr;
   let armLZ = -.1, armRZ = .1;
   let headX = 0;
   if (swimming) {
@@ -656,7 +656,8 @@ function animateAvatar(a, speed, dt, swimming, crouch) {
     if (t >= 1) a.act = null;
   }
   const L = (o, v) => o.rotation.x += (v - o.rotation.x) * Math.min(1, dt * 18);
-  for (const [l, h, kn] of [[a.legL, hipL, kneeL], [a.legR, hipR, kneeR]]) { l.position.y = .82 - .34 * a.cr; l.scale.y = 1 - .42 * a.cr; L(l, h); L(l.knee, kn); }
+  const cs = 1 - .55 * a.cr;
+  for (const [l, h, kn] of [[a.legL, hipL, kneeL], [a.legR, hipR, kneeR]]) { l.position.y = .82 - .34 * a.cr; l.scale.y = 1; L(l, h * cs - 1.0 * a.cr); L(l.knee, kn * cs + 2.0 * a.cr); }
   a.upper.position.y = upY; L(a.upper, upRX); a.upper.rotation.y = upRY;
   a.upper.scale.set(1 + breathe, 1 + breathe, 1 + breathe);
   L(a.armL, armLX); L(a.armR, armRX); a.armL.rotation.z = armLZ; a.armR.rotation.z = armRZ;
