@@ -46,6 +46,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffd84a;outline-offse
 .slot u{position:absolute;left:5px;top:2px;font-size:11px;opacity:.6;text-decoration:none}
 .slot.use{box-shadow:inset 0 0 0 2px rgba(123,211,107,.6)}.slot.sel{outline:3px solid #ffd84a;outline-offset:1px;background:rgba(40,60,80,.9)}
 #bagBtn{background:var(--sea);padding:0 14px;height:58px;font-weight:600}
+#bagSlots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-bottom:6px}#bagSlots .slot{width:auto;height:56px}
+.slot{touch-action:none}.slot.empty,.slot.ghost{opacity:.45}.slot.lifted{opacity:.3}.slot.over{outline:3px dashed #ffd84a;outline-offset:1px}.slot.dragging{position:fixed;z-index:50;pointer-events:none;opacity:.9;transform:scale(1.1)}
 #bagGrid{display:grid;gap:8px;margin-bottom:8px}#bagGrid .item{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:10px}#bagGrid .item.sel{outline:3px solid #ffd84a}#bagGrid h3{margin:0;font-size:18px}#bagGrid h3 span{color:#55606a;font-weight:500}#bagGrid p{margin:2px 0 0;font-size:14px}#bagGrid .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}#bagGrid .acts button{background:var(--sea);color:#fff;padding:0 14px}#bagGrid .acts .eat{background:var(--accent)}
 body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;font-size:14px;background:var(--panel)}
 #craftBtn{background:var(--accent);padding:0 16px;height:58px;font-weight:600}
@@ -152,6 +154,10 @@ body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;fon
   <div class="box">
     <h2>Çanta</h2>
     <p>Eşyayı ele al, elindeyken arkadaşın da görür. Yiyecekleri buradan yiyebilirsin.</p>
+    <h3 style="margin:0 0 6px;font-size:18px">Hızlı erişim slotları</h3>
+    <p style="font-size:14px">Bir eşyayı tutup başka bir slota sürükleyerek yerlerini değiştir. Oyundaki alt çubukta da çalışır.</p>
+    <div id="bagSlots"></div>
+    <h3 style="margin:12px 0 6px;font-size:18px">Tüm eşyalar</h3>
     <div id="bagGrid"></div>
     <button id="closeB">Kapat</button>
   </div>
@@ -181,6 +187,7 @@ body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;fon
         <dt>Ele al</dt><dd>Alttaki eşyaya dokun</dd>
         <dt>Ye / İç</dt><dd>Yiyecek elindeyken turuncu butona ya da eşyaya tekrar dokun</dd>
         <dt>Çanta</dt><dd>Çanta butonu</dd>
+        <dt>Slot yerini değiştir</dt><dd>Eşyayı basılı tutup başka slota sürükle</dd>
         <dt>Ayarlar</dt><dd>Sağ üstteki Ayarlar butonu</dd>
       </dl></div>
       <div><h4>Bilgisayar</h4><dl>
@@ -195,6 +202,7 @@ body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;fon
         <dt>Ele al</dt><dd>1-8 ya da alttaki eşyaya tıkla</dd>
         <dt>Ye / İç</dt><dd>Yiyecek elindeyken F</dd>
         <dt>Çanta</dt><dd>I</dd>
+        <dt>Slot yerini değiştir</dt><dd>Eşyayı tutup başka slota sürükle</dd>
         <dt>Ayarlar</dt><dd>Esc</dd>
       </dl></div>
     </div>
@@ -747,11 +755,11 @@ function renderBag() {
     d.append(bx); el.append(d);
   }
 }
-function openBag() { renderBag(); $('bagP').style.display = 'grid'; }
+function openBag() { renderBag(); renderSlots(); $('bagP').style.display = 'grid'; }
 function closeBag() { $('bagP').style.display = 'none'; }
 
 /* ---------- game state ---------- */
-const st = { inv: {}, hp: 100, fd: 100, wt: 100, home: null, sel: null };
+const st = { inv: {}, hp: 100, fd: 100, wt: 100, home: null, sel: null, order: null };
 let dirty = false, invGained = {};
 function addItem(k, n) { st.inv[k] = (st.inv[k] || 0) + n; invGained[k] = (invGained[k] || 0) + n; dirty = true; renderSlots(); }
 function has(need) { return Object.entries(need).every(([k, n]) => (st.inv[k] || 0) >= n); }
@@ -960,13 +968,13 @@ function startGuest(code) {
   p.on('error', e => { if (e.type === 'peer-unavailable') { setStatus('nohost'); } else if (!net.hostConn) setStatus('offline'); });
   p.on('disconnected', () => setTimeout(() => { if (!p.destroyed && p.disconnected) p.reconnect(); }, 3000));
 }
-function saveData() { return { sel: st.sel, inv: st.inv, hp: Math.round(st.hp), fd: Math.round(st.fd), wt: Math.round(st.wt), home: st.home, p: [+me.pos.x.toFixed(1), +me.pos.y.toFixed(1), +me.pos.z.toFixed(1)], ts: Date.now() }; }
+function saveData() { return { order: st.order, sel: st.sel, inv: st.inv, hp: Math.round(st.hp), fd: Math.round(st.fd), wt: Math.round(st.wt), home: st.home, p: [+me.pos.x.toFixed(1), +me.pos.y.toFixed(1), +me.pos.z.toFixed(1)], ts: Date.now() }; }
 function persist() { if (!dirty || !started) return; dirty = false; lsSet('ada_save_' + net.code, saveData()); }
 function applySave(s) {
   if (!s || typeof s !== 'object') return;
   const inv = {}; for (const k of ORDER) inv[k] = Math.max(0, Math.floor(+(s.inv && s.inv[k]) || 0));
   if (inv.balta > 1) inv.balta = 1;
-  st.inv = inv; st.sel = ORDER.includes(s.sel) && inv[s.sel] > 0 ? s.sel : null; ['hp', 'fd', 'wt'].forEach(k => { if (isFinite(s[k])) st[k] = Math.min(100, Math.max(10, +s[k])); });
+  st.order = Array.isArray(s.order) ? s.order.slice(0, 8) : null; st.inv = inv; st.sel = ORDER.includes(s.sel) && inv[s.sel] > 0 ? s.sel : null; ['hp', 'fd', 'wt'].forEach(k => { if (isFinite(s[k])) st[k] = Math.min(100, Math.max(10, +s[k])); });
   if (Array.isArray(s.home) && isFinite(s.home[0]) && isFinite(s.home[1])) st.home = [+s.home[0], +s.home[1]];
   if (Array.isArray(s.p) && s.p.every(isFinite) && Math.hypot(s.p[0], s.p[2]) < LIMIT) me.pos.set(+s.p[0], getH(+s.p[0], +s.p[2]) + .3, +s.p[2]);
   renderSlots();
@@ -1007,15 +1015,57 @@ function sendPresence(now) {
 
 /* ---------- UI ---------- */
 function toast(msg) { const d = document.createElement('div'); d.textContent = msg; $('toast').append(d); setTimeout(() => d.remove(), 2700); }
+function ensureOrder() {
+  if (!Array.isArray(st.order) || st.order.length !== 8) st.order = Array(8).fill(null);
+  st.order = st.order.map(k => ORDER.includes(k) ? k : null);
+  st.order.forEach((k, i) => { if (k && st.order.indexOf(k) !== i) st.order[i] = null; });
+  for (const k of ORDER) if (st.inv[k] > 0 && !st.order.includes(k)) { const i = st.order.indexOf(null); if (i >= 0) st.order[i] = k; }
+}
+function slotEl(k, i, inBag) {
+  const n = k ? st.inv[k] || 0 : 0;
+  const b = document.createElement('button'); b.dataset.i = i;
+  b.className = 'slot' + (!k ? ' empty' : '') + (k && !n ? ' ghost' : '') + (k && n && FOOD[k] ? ' use' : '') + (k && n && st.sel === k ? ' sel' : '');
+  b.title = k ? NAMES[k] + (FOOD[k] ? ' (seçiliyken tekrar bas: ye/iç)' : '') + ' · sürükleyip yerini değiştir' : 'Boş slot';
+  b.innerHTML = (k ? svg(k) : '') + `<small>${k && n && k !== 'balta' ? n : ''}</small><u>${i + 1}</u>`;
+  b.addEventListener('pointerdown', e => slotDown(e, i, b));
+  return b;
+}
 function renderSlots() {
-  const el = $('slots'); el.textContent = '';
+  ensureOrder();
   if (st.sel && !(st.inv[st.sel] > 0)) { st.sel = null; if (me.av) setHeld(me.av, null); }
-  ORDER.forEach((k, i) => {
-    const n = st.inv[k] || 0; if (!n) return;
-    const b = document.createElement('button'); b.className = 'slot' + (FOOD[k] ? ' use' : '') + (st.sel === k ? ' sel' : ''); b.title = NAMES[k] + (FOOD[k] ? ' (seçiliyken tekrar bas: ye/iç)' : '');
-    b.innerHTML = svg(k) + `<small>${k === 'balta' ? '' : n}</small><u>${i + 1}</u>`;
-    b.onclick = () => { if (st.sel === k && FOOD[k]) useItem(k); else select(st.sel === k ? null : k); }; el.append(b);
-  });
+  const el = $('slots'); el.textContent = '';
+  const last = st.order.reduce((m, k, i) => k ? i : m, -1);
+  st.order.forEach((k, i) => { if (i <= Math.max(last, 3)) el.append(slotEl(k, i)); });
+  const bs = $('bagSlots'); if (bs) { bs.textContent = ''; st.order.forEach((k, i) => bs.append(slotEl(k, i, true))); }
+}
+function tapSlot(i) { const k = st.order[i]; if (!k || !(st.inv[k] > 0)) return; if (st.sel === k && FOOD[k]) useItem(k); else select(st.sel === k ? null : k); }
+// drag a slot onto another to swap them (mouse and touch)
+let drag = null;
+function slotDown(e, i, b) {
+  e.preventDefault(); e.stopPropagation();
+  drag = { i, x: e.clientX, y: e.clientY, b, moved: false, ghost: null };
+  addEventListener('pointermove', slotMove); addEventListener('pointerup', slotUp, { once: true }); addEventListener('pointercancel', slotCancel, { once: true });
+}
+function slotMove(e) {
+  if (!drag) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8 && st.order[drag.i]) {
+    drag.moved = true; const g = drag.ghost = drag.b.cloneNode(true); g.className += ' dragging'; document.body.append(g); drag.b.classList.add('lifted');
+  }
+  if (drag.moved) {
+    drag.ghost.style.left = (e.clientX - 27) + 'px'; drag.ghost.style.top = (e.clientY - 29) + 'px';
+    document.querySelectorAll('.slot.over').forEach(s => s.classList.remove('over'));
+    const t = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.slot[data-i]'); if (t) t.classList.add('over');
+  }
+}
+function slotCancel() { removeEventListener('pointermove', slotMove); if (drag?.ghost) drag.ghost.remove(); drag = null; renderSlots(); }
+function slotUp(e) {
+  removeEventListener('pointermove', slotMove);
+  const d = drag; drag = null; if (!d) return;
+  if (!d.moved) { tapSlot(d.i); return; }
+  d.ghost.remove();
+  const t = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.slot[data-i]');
+  if (t) { const j = +t.dataset.i; [st.order[d.i], st.order[j]] = [st.order[j], st.order[d.i]]; dirty = true; sfx('ui'); }
+  renderSlots();
 }
 function renderRecipes() {
   const el = $('recipes'); el.textContent = '';
@@ -1127,7 +1177,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyQ' || e.code === 'Tab') { e.preventDefault(); $('panel').style.display === 'grid' ? closePanel() : openPanel(); }
   if (e.code === 'KeyC' && !e.repeat) me.crouch = !me.crouch;
   if (e.code === 'Escape') { if ($('bagP').style.display === 'grid') closeBag(); else if ($('panel').style.display === 'grid') closePanel(); else $('setP').style.display = $('setP').style.display === 'grid' ? 'none' : 'grid'; }
-  if (/^Digit[1-8]$/.test(e.code)) { const k = ORDER[+e.code.slice(5) - 1]; if (k && st.inv[k]) select(st.sel === k ? null : k); }
+  if (/^Digit[1-8]$/.test(e.code)) tapSlot(+e.code.slice(5) - 1);
   if (e.code === 'KeyF' && st.sel && FOOD[st.sel]) useItem(st.sel);
   if (e.code === 'KeyI') { $('bagP').style.display === 'grid' ? closeBag() : openBag(); }
   if (e.code === 'Space') e.preventDefault();
