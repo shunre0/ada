@@ -30,7 +30,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffd84a;outline-offse
 #online em{width:10px;height:10px;border-radius:50%;display:inline-block}
 #setBtn{background:var(--panel);border-radius:12px;padding:0 12px;min-height:36px;font-size:14px}
 .qrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 14px}.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px}.ctl>div{background:#fff;border-radius:14px;padding:10px 12px}.ctl h4{margin:0 0 6px;font-size:17px}.ctl dl{margin:0;display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:4px 10px;font-size:14px}.ctl dt{font-weight:600}.ctl dd{margin:0;color:#55606a}#setP .box{max-height:88vh}
-#devRow{grid-template-columns:1fr 1fr;margin:0 0 12px}#devLbl{font-size:14px;color:#3d4a52;margin-bottom:6px}.qrow button{background:#fff;color:var(--ink);border:2px solid #0d355022;font-weight:600}.qrow button.on{background:var(--sea);color:#fff;border-color:var(--sea)}
+#devRow{grid-template-columns:1fr 1fr;margin:0 0 12px}#nameLbl{display:block;font-size:15px;font-weight:600;margin-bottom:6px;color:var(--deep)}
+#devLbl{font-size:14px;color:#3d4a52;margin-bottom:6px}.qrow button{background:#fff;color:var(--ink);border:2px solid #0d355022;font-weight:600}.qrow button.on{background:var(--sea);color:#fff;border-color:var(--sea)}
 #roomBtn{background:var(--panel);border-radius:12px;padding:0 12px;min-height:36px;font-size:14px}
 #prompt{left:50%;top:58%;transform:translateX(-50%);background:var(--panel);padding:8px 16px;border-radius:999px;font-size:16px;display:none;white-space:nowrap}
 #prompt kbd{background:var(--accent);color:#fff;border-radius:6px;padding:1px 7px;margin-right:6px;font:600 14px Fredoka}
@@ -102,7 +103,8 @@ body.touch #tbtns #craftBtn{width:60px;height:60px;border-radius:50%;padding:0;f
     </svg>
     <h1>Issız Ada</h1>
     <p>İkiniz, bir ada ve yeterince hindistan cevizi.</p>
-    <input id="name" maxlength="16" placeholder="Adın" autocomplete="off">
+    <label for="name" id="nameLbl">Takma adın (başının üstünde bu yazacak)</label>
+    <input id="name" maxlength="16" placeholder="Takma ad yaz" autocomplete="off">
     <div id="colors"></div>
     <div id="devLbl"></div>
     <div class="qrow" id="devRow"><button data-d="m">Mobil</button><button data-d="pc">Bilgisayar</button></div>
@@ -882,7 +884,9 @@ let started = false, dead = false;
   COLORS.forEach(c => { const b = document.createElement('button'); b.style.background = c; b.setAttribute('aria-label', 'Renk ' + c); b.className = c === myColor ? 'on' : ''; b.onclick = () => { myColor = c; [...box.children].forEach(x => x.className = x === b ? 'on' : ''); }; box.append(b); });
 }
 function begin(asHost, code) {
-  myName = ($('name').value.trim() || 'Gezgin').slice(0, 16);
+  const nm = $('name').value.trim();
+  if (!nm) { $('name').focus(); $('nameLbl').textContent = 'Önce bir takma ad yaz'; $('nameLbl').style.color = '#d13b2c'; return; }
+  myName = nm.slice(0, 16);
   lsSet('ada_profile', { n: myName, c: myColor, host: asHost ? code : (lsGet('ada_profile') || {}).host });
   $('start').style.display = 'none';
   me.av = makeAvatar(myColor, null);
