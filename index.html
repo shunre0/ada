@@ -64,7 +64,7 @@ body.incine .hud{display:none!important}
 #bagGrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-content:start;padding:2px}#bagGrid .tile{position:relative}#bagGrid .tile b{position:absolute;right:8px;top:6px;font-size:13px;color:#55606a}#bagGrid .tile.held{box-shadow:inset 0 -4px 0 #ffd84a}#bagGrid .empty{grid-column:1/-1;color:#55606a}
 #bdet{background:#fff;border-radius:16px;padding:14px;overflow:auto;display:flex;flex-direction:column;gap:8px}#bdet h4{margin:0;font-size:14px;color:#7a8590;font-weight:600}
 .wear{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.wear button{display:grid;justify-items:center;gap:2px;background:#f4ecd8;color:var(--ink);border-radius:12px;padding:6px 2px;min-height:74px;font-size:12px;font-weight:600;border:2px dashed #d8ccb0}.wear button.on{background:#e4f1e0;border:2px solid #5fbf4a}.wear button svg{width:34px;height:34px}.wear button i{font-style:normal;color:#7a8590;font-weight:500}
-#bdet .big{display:flex;gap:10px;align-items:center;margin-top:6px}#bdet .big svg{width:56px;height:56px}#bdet h3{margin:0;font-size:20px}#bdet .cat{font-size:12px;color:#7a8590}#bdet p{margin:0;color:#55606a;font-size:14px}#bdet .bb{margin-top:auto;display:grid;gap:6px}#bdet .bb button{background:var(--sea);color:#fff;min-height:46px;font-size:17px;font-weight:600}#bdet .bb .eat{background:var(--accent)}#bdet .bb .wr{background:#2f8f5a}#bdet .hint{font-size:12px;color:#7a8590;text-align:center}
+#bdet .big{display:flex;gap:10px;align-items:center;margin-top:6px}#bdet .big svg{width:56px;height:56px}#bdet h3{margin:0;font-size:20px}#bdet .cat{font-size:12px;color:#7a8590}#bdet p{margin:0;color:#55606a;font-size:14px}#bdet .bb{margin-top:auto;display:grid;gap:6px}#bdet .bb button{background:var(--sea);color:#fff;min-height:46px;font-size:17px;font-weight:600}#bdet .bb .eat{background:var(--accent)}#bdet .bb .wr{background:#2f8f5a}#bdet .bb .sl{background:#fff;color:var(--deep);border:2px solid #c9d6de;min-height:40px;font-size:15px}#bdet .hint{font-size:12px;color:#7a8590;text-align:center}
 @media (max-width:720px){.bagw{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto}#bcats{flex-direction:row;overflow-x:auto}#bcats button{flex:none;min-height:36px;gap:6px}#bagGrid{grid-template-columns:repeat(3,minmax(0,1fr))}#bdet{max-height:40vh}#bagP .tile{min-height:80px;font-size:13px}#bagP .tile svg{width:36px;height:36px}.bmid h3,#bagSlots{display:none}}
 body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;font-size:14px;background:var(--panel)}
 #craftBtn{background:var(--accent);padding:0 16px;height:58px;font-weight:600}
@@ -190,7 +190,7 @@ body.touch #tbtns #bagBtn{width:60px;height:60px;border-radius:50%;padding:0;fon
 <div id="bagP" role="dialog" aria-label="Çanta">
   <div class="box">
     <div class="phead"><h2>Çanta</h2><button id="closeB" aria-label="Kapat">Kapat</button></div>
-    <div class="bagw"><nav id="bcats"></nav><div class="bmid"><div id="bagGrid"></div><h3>Hızlı erişim slotları (sürükleyerek yer değiştir)</h3><div id="bagSlots"></div></div><aside id="bdet"></aside></div>
+    <div class="bagw"><nav id="bcats"></nav><div class="bmid"><div id="bagGrid"></div><h3>Hızlı erişim slotları (sürükleyerek yer değiştir, çantaya bırakarak çıkar)</h3><div id="bagSlots"></div></div><aside id="bdet"></aside></div>
   </div>
 </div>
 <div id="setP" class="panel" role="dialog" aria-label="Ayarlar">
@@ -845,7 +845,7 @@ function renderBag() {
   if (!list.includes(bagSel)) bagSel = list.includes(st.sel) ? st.sel : list[0] || null;
   const el = $('bagGrid'); el.textContent = '';
   if (!list.length) el.innerHTML = `<p class="empty">${owned.length ? 'Bu kategoride eşyan yok.' : 'Çantan boş. Yerden çubuk, taş ve yaprak toplayarak başla.'}</p>`;
-  for (const k of list) { const t = document.createElement('button'); t.className = 'tile' + (k === bagSel ? ' sel' : '') + (st.sel === k ? ' held' : ''); t.innerHTML = `${svg(k, 44)}<span>${NAMES[k]}</span><b>×${st.inv[k]}</b>`; t.onclick = () => { bagSel = k; renderBag(); }; t.ondblclick = () => select(st.sel === k ? null : k); el.append(t); }
+  for (const k of list) { const t = document.createElement('button'); t.className = 'tile' + (k === bagSel ? ' sel' : '') + (st.sel === k ? ' held' : ''); t.innerHTML = `${svg(k, 44)}<span>${NAMES[k]}</span><b>×${st.inv[k]}</b>`; t.style.touchAction = 'none'; t.addEventListener('pointerdown', e => tileDown(e, k, t)); t.onclick = () => { if (t.dataset.nc) return; bagSel = k; renderBag(); }; t.ondblclick = () => select(st.sel === k ? null : k); el.append(t); }
   const d = $('bdet'); d.textContent = '';
   const h = document.createElement('h4'); h.textContent = 'Üzerindekiler'; const w = document.createElement('div'); w.className = 'wear';
   for (const [sl, nm] of WSLOTS) { const k = st.wear[sl], b = document.createElement('button'); b.className = k ? 'on' : ''; b.innerHTML = k ? `${svg(k, 34)}<span>${nm}</span><i>Çıkar</i>` : `<span style="height:34px;display:grid;place-items:center;font-size:22px;color:#c9bc9c">+</span><span>${nm}</span><i>boş</i>`; b.title = k ? NAMES[k] + ' (çıkarmak için dokun)' : nm + ' boş'; if (k) b.onclick = () => unwear(sl); w.append(b); }
@@ -858,6 +858,7 @@ function renderBag() {
   if (WEAR[k]) { const b = document.createElement('button'); b.className = 'wr'; b.textContent = st.wear[WEAR[k]] ? 'Giy (üzerindekiyle değiştir)' : 'Giy'; b.onclick = () => wearItem(k); bb.append(b); }
   const b1 = document.createElement('button'); b1.textContent = st.sel === k ? 'Elden bırak' : 'Ele al'; b1.onclick = () => select(st.sel === k ? null : k); bb.append(b1);
   if (canUse(k)) { const b2 = document.createElement('button'); b2.className = 'eat'; b2.textContent = useLabel(k); b2.onclick = () => { useItem(k); renderBag(); }; bb.append(b2); }
+  const onBar = st.order.includes(k), b3 = document.createElement('button'); b3.className = 'sl'; b3.textContent = onBar ? 'Hızlı slottan çıkar' : 'Hızlı slota koy'; b3.onclick = () => onBar ? unslotItem(k) : slotItem(k); bb.append(b3);
   const hint = document.createElement('div'); hint.className = 'hint'; hint.textContent = isTouch ? 'Elindeyken turuncu butonla da kullanabilirsin.' : 'Elindeyken E ile de kullanabilir ya da giyebilirsin.'; if (canUse(k) || WEAR[k]) bb.append(hint);
   d.append(bb);
 }
@@ -865,7 +866,7 @@ function openBag() { renderBag(); renderSlots(); $('bagP').style.display = 'grid
 function closeBag() { $('bagP').style.display = 'none'; }
 
 /* ---------- game state ---------- */
-const st = { wear: {}, inv: {}, hp: 100, fd: 100, wt: 100, home: null, sel: null, order: null, tmp: 37, wet: 0, bleed: 0, wound: 0, band: 0, heal: 0, inf: 0, pois: 0, en: 100, dur: 100, fresh: {}, lore: [] };
+const st = { unslot: [], wear: {}, inv: {}, hp: 100, fd: 100, wt: 100, home: null, sel: null, order: null, tmp: 37, wet: 0, bleed: 0, wound: 0, band: 0, heal: 0, inf: 0, pois: 0, en: 100, dur: 100, fresh: {}, lore: [] };
 const BODY_KEYS = ['tmp', 'wet', 'bleed', 'wound', 'band', 'heal', 'inf', 'pois', 'en', 'dur'];
 const PERISH = { et: 300, pismis: 720, meyve: 540 };
 let spoilT = 0;
@@ -1622,7 +1623,7 @@ function startGuest(code) {
   p.on('error', e => { if (e.type === 'peer-unavailable') { setStatus('nohost'); } else if (!net.hostConn) setStatus('offline'); });
   p.on('disconnected', () => setTimeout(() => { if (!p.destroyed && p.disconnected) p.reconnect(); }, 3000));
 }
-function saveData() { return { wear: st.wear, order: st.order, sel: st.sel, inv: st.inv, hp: Math.round(st.hp), fd: Math.round(st.fd), wt: Math.round(st.wt), home: st.home, fresh: st.fresh, lore: st.lore, body: Object.fromEntries(BODY_KEYS.map(k => [k, +(+st[k]).toFixed(2)])), p: [+me.pos.x.toFixed(1), +me.pos.y.toFixed(1), +me.pos.z.toFixed(1)], ts: Date.now() }; }
+function saveData() { return { unslot: st.unslot, wear: st.wear, order: st.order, sel: st.sel, inv: st.inv, hp: Math.round(st.hp), fd: Math.round(st.fd), wt: Math.round(st.wt), home: st.home, fresh: st.fresh, lore: st.lore, body: Object.fromEntries(BODY_KEYS.map(k => [k, +(+st[k]).toFixed(2)])), p: [+me.pos.x.toFixed(1), +me.pos.y.toFixed(1), +me.pos.z.toFixed(1)], ts: Date.now() }; }
 function persist() { if (!dirty || !started) return; dirty = false; lsSet('ada_save_' + net.code, saveData()); upsertSave(net.code, { ch: myChar, host: net.host }); }
 addEventListener('visibilitychange', () => { if (document.hidden && started) { dirty = true; persist(); } });
 function applySave(s) {
@@ -1632,6 +1633,7 @@ function applySave(s) {
   st.order = Array.isArray(s.order) ? s.order.slice(0, 8) : null; st.inv = inv; st.sel = ORDER.includes(s.sel) && inv[s.sel] > 0 ? s.sel : null; ['hp', 'fd', 'wt'].forEach(k => { if (isFinite(s[k])) st[k] = Math.min(100, Math.max(10, +s[k])); });
   if (s.body && typeof s.body === 'object') for (const k of BODY_KEYS) if (isFinite(s.body[k])) st[k] = +s.body[k];
   st.tmp = Math.min(40, Math.max(34.5, st.tmp)); st.en = Math.max(15, Math.min(100, st.en)); st.dur = Math.max(1, Math.min(100, st.dur));
+  st.unslot = Array.isArray(s.unslot) ? s.unslot.filter(k => ORDER.includes(k)) : [];
   st.wear = {}; if (s.wear && typeof s.wear === 'object') { for (const [k, sl] of Object.entries(WEAR)) if (s.wear[sl] === k) st.wear[sl] = k; } else for (const k of ['sapka', 'pelerin']) if (st.inv[k] > 0) { st.inv[k]--; st.wear[WEAR[k]] = k; }
   st.lore = Array.isArray(s.lore) ? s.lore.filter(x => typeof x === 'string').slice(0, 20) : [];
   st.fresh = {}; if (s.fresh && typeof s.fresh === 'object') for (const k in PERISH) if (isFinite(s.fresh[k])) st.fresh[k] = Math.max(5, +s.fresh[k]);
@@ -1679,7 +1681,8 @@ function ensureOrder() {
   if (!Array.isArray(st.order) || st.order.length !== 8) st.order = Array(8).fill(null);
   st.order = st.order.map(k => ORDER.includes(k) ? k : null);
   st.order.forEach((k, i) => { if (k && st.order.indexOf(k) !== i) st.order[i] = null; });
-  for (const k of ORDER) if (st.inv[k] > 0 && !st.order.includes(k)) { let i = st.order.indexOf(null); if (i < 0) i = st.order.findIndex(q => !(st.inv[q] > 0)); if (i >= 0) st.order[i] = k; }
+  st.unslot = st.unslot.filter(k => st.inv[k] > 0);
+  for (const k of ORDER) if (st.inv[k] > 0 && !st.order.includes(k) && !st.unslot.includes(k)) { let i = st.order.indexOf(null); if (i < 0) i = st.order.findIndex(q => !(st.inv[q] > 0)); if (i >= 0) st.order[i] = k; }
 }
 function slotEl(k, i, inBag) {
   const n = k ? st.inv[k] || 0 : 0;
@@ -1725,9 +1728,46 @@ function slotUp(e) {
   const d = drag; drag = null; if (!d) return;
   if (!d.moved) { tapSlot(d.i); return; }
   d.ghost.remove();
-  const t = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.slot[data-i]');
+  const el = document.elementFromPoint(e.clientX, e.clientY), t = el?.closest?.('.slot[data-i]');
   if (t) { const j = +t.dataset.i; [st.order[d.i], st.order[j]] = [st.order[j], st.order[d.i]]; dirty = true; sfx('ui'); }
+  else if (el?.closest?.('#bagGrid,#bcats,#bdet') && st.order[d.i]) unslotItem(st.order[d.i]);
   renderSlots();
+}
+// take an item off the quick bar (it stays in the bag) or put it back on
+function unslotItem(k) {
+  const i = st.order.indexOf(k); if (i < 0) return;
+  st.order[i] = null; if (!st.unslot.includes(k)) st.unslot.push(k); if (st.sel === k) select(null);
+  dirty = true; sfx('ui'); toast(NAMES[k] + ' çantaya kondu'); renderSlots(); if ($('bagP').style.display === 'grid') renderBag();
+}
+function slotItem(k, j) {
+  if (j === undefined) { j = st.order.findIndex(q => !q || !(st.inv[q] > 0)); if (j < 0) { toast('Boş slot yok. Önce bir eşyayı slottan çıkar.'); return; } }
+  const old = st.order[j], from = st.order.indexOf(k);
+  if (from >= 0) st.order[from] = old && old !== k ? old : null; else if (old && old !== k && st.inv[old] > 0 && !st.unslot.includes(old)) st.unslot.push(old);
+  st.order[j] = k; st.unslot = st.unslot.filter(q => q !== k);
+  dirty = true; sfx('ui'); renderSlots(); if ($('bagP').style.display === 'grid') renderBag();
+}
+// drag a bag tile onto a quick slot
+let tdrag = null;
+function tileDown(e, k, b) {
+  if (e.button > 0) return;
+  tdrag = { k, x: e.clientX, y: e.clientY, b, ghost: null };
+  addEventListener('pointermove', tileMove); addEventListener('pointerup', tileUp, { once: true }); addEventListener('pointercancel', tileUp, { once: true });
+}
+function tileMove(e) {
+  if (!tdrag) return;
+  if (!tdrag.ghost && Math.hypot(e.clientX - tdrag.x, e.clientY - tdrag.y) > 10) { const g = tdrag.ghost = document.createElement('div'); g.className = 'slot dragging'; g.innerHTML = svg(tdrag.k); document.body.append(g); }
+  if (tdrag.ghost) {
+    tdrag.ghost.style.left = (e.clientX - 27) + 'px'; tdrag.ghost.style.top = (e.clientY - 29) + 'px';
+    document.querySelectorAll('.slot.over').forEach(s => s.classList.remove('over'));
+    const t = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.slot[data-i]'); if (t) t.classList.add('over');
+  }
+}
+function tileUp(e) {
+  removeEventListener('pointermove', tileMove); const d = tdrag; tdrag = null; if (!d || !d.ghost) return;
+  d.ghost.remove(); document.querySelectorAll('.slot.over').forEach(s => s.classList.remove('over'));
+  const t = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.slot[data-i]');
+  if (t) slotItem(d.k, +t.dataset.i);
+  d.b.dataset.nc = '1'; setTimeout(() => { delete d.b.dataset.nc; }, 50);
 }
 const CATS = [['all', 'Tümü'], ['saglik', 'Sağlık'], ['yemek', 'Yemek'], ['su', 'Su'], ['alet', 'Aletler'], ['barinak', 'Barınak'], ['kiyafet', 'Kıyafet'], ['tekne', 'Tekne']];
 let craftCat = 'all', craftSel = null;
